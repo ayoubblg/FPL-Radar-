@@ -110,4 +110,5 @@ def main():
         is_mine = name.lower() in watched
         if is_mine:
             my_players_info.append((ep_next + form * 0.5, name, status))
-            if status in ("
+            if status in ("i", "s", "u") or (status == "d" and news):
+                
