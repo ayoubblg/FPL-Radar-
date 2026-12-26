@@ -1,0 +1,4804 @@
+{
+  "1": {
+    "name": "Raya",
+    "status": "a",
+    "news": "",
+    "price": 6.2,
+    "net_transfers": 1277
+  },
+  "2": {
+    "name": "Arrizabalaga",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -29
+  },
+  "3": {
+    "name": "Meslier",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 4
+  },
+  "4": {
+    "name": "Gabriel",
+    "status": "a",
+    "news": "",
+    "price": 8.3,
+    "net_transfers": 5882
+  },
+  "5": {
+    "name": "J.Timber",
+    "status": "a",
+    "news": "",
+    "price": 6.5,
+    "net_transfers": -200
+  },
+  "6": {
+    "name": "Saliba",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": 436
+  },
+  "7": {
+    "name": "Lewis-Skelly",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -62
+  },
+  "8": {
+    "name": "Calafiori",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -13834
+  },
+  "9": {
+    "name": "Hincapie",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 469
+  },
+  "10": {
+    "name": "White",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 3053
+  },
+  "11": {
+    "name": "Mosquera",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -108
+  },
+  "12": {
+    "name": "Saka",
+    "status": "i",
+    "news": "Thigh injury - Expected back 30 Dec",
+    "price": 9.4,
+    "net_transfers": -604
+  },
+  "13": {
+    "name": "Rice",
+    "status": "a",
+    "news": "",
+    "price": 7.4,
+    "net_transfers": -676
+  },
+  "14": {
+    "name": "Eze",
+    "status": "a",
+    "news": "",
+    "price": 6.2,
+    "net_transfers": -513
+  },
+  "15": {
+    "name": "Ødegaard",
+    "status": "a",
+    "news": "",
+    "price": 6.8,
+    "net_transfers": 9773
+  },
+  "16": {
+    "name": "Madueke",
+    "status": "a",
+    "news": "",
+    "price": 6.2,
+    "net_transfers": -565
+  },
+  "17": {
+    "name": "Merino",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -36
+  },
+  "18": {
+    "name": "Martinelli",
+    "status": "u",
+    "news": "Has joined Al Hilal permanently",
+    "price": 6.3,
+    "net_transfers": 0
+  },
+  "19": {
+    "name": "Zubimendi",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -15
+  },
+  "20": {
+    "name": "Dowman",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -6
+  },
+  "22": {
+    "name": "Nwaneri",
+    "status": "u",
+    "news": "Has joined Borussia Dortmund on loan for the rest of the season",
+    "price": 5.4,
+    "net_transfers": 0
+  },
+  "23": {
+    "name": "Fábio Vieira",
+    "status": "u",
+    "news": "Has joined Hamburger SV permanently",
+    "price": 5.5,
+    "net_transfers": 0
+  },
+  "24": {
+    "name": "Nelson",
+    "status": "u",
+    "news": "has departed the club as a free agent.",
+    "price": 5.5,
+    "net_transfers": 0
+  },
+  "25": {
+    "name": "Gyökeres",
+    "status": "a",
+    "news": "",
+    "price": 6.9,
+    "net_transfers": -248
+  },
+  "26": {
+    "name": "Havertz",
+    "status": "a",
+    "news": "",
+    "price": 7.5,
+    "net_transfers": 9232
+  },
+  "27": {
+    "name": "G.Jesus",
+    "status": "u",
+    "news": "Has joined FC Barcelona permanently",
+    "price": 5.9,
+    "net_transfers": -6
+  },
+  "31": {
+    "name": "Konsa",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -5960
+  },
+  "452": {
+    "name": "Bruno G.",
+    "status": "a",
+    "news": "",
+    "price": 6.7,
+    "net_transfers": -250
+  },
+  "557": {
+    "name": "Tzolis",
+    "status": "a",
+    "news": "",
+    "price": 6.0,
+    "net_transfers": 1643
+  },
+  "29": {
+    "name": "M.Bizot",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -14
+  },
+  "30": {
+    "name": "Digne",
+    "status": "u",
+    "news": "Has joined Paris Saint-Germain permanently",
+    "price": 4.5,
+    "net_transfers": -4
+  },
+  "32": {
+    "name": "Cash",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -62
+  },
+  "33": {
+    "name": "Mings",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 75
+  },
+  "34": {
+    "name": "Pau",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -319
+  },
+  "35": {
+    "name": "Bogarde",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -13
+  },
+  "36": {
+    "name": "Maatsen",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 947
+  },
+  "37": {
+    "name": "Lindelöf",
+    "status": "i",
+    "news": "Hamstring injury - Expected back 2 Jan",
+    "price": 4.5,
+    "net_transfers": -575
+  },
+  "38": {
+    "name": "A.García",
+    "status": "u",
+    "news": "Has joined Getafe on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -294
+  },
+  "39": {
+    "name": "Nedeljkovic",
+    "status": "u",
+    "news": "Has joined Rangers on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -13
+  },
+  "41": {
+    "name": "Buendía",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -184
+  },
+  "44": {
+    "name": "Bailey",
+    "status": "u",
+    "news": "Has joined Olympiakos permanently",
+    "price": 5.4,
+    "net_transfers": -5
+  },
+  "45": {
+    "name": "McGinn",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -2517
+  },
+  "46": {
+    "name": "Barkley",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 16
+  },
+  "47": {
+    "name": "Kamara",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 5
+  },
+  "48": {
+    "name": "Onana",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.9,
+    "net_transfers": -5
+  },
+  "49": {
+    "name": "Iling Jr",
+    "status": "u",
+    "news": "Has joined Bolton Wanderers on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "50": {
+    "name": "Burrowes",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -106
+  },
+  "51": {
+    "name": "George Hemmings",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 256
+  },
+  "52": {
+    "name": "Alysson",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 5.1,
+    "net_transfers": -5055
+  },
+  "53": {
+    "name": "Manzambi",
+    "status": "a",
+    "news": "",
+    "price": 6.2,
+    "net_transfers": 57340
+  },
+  "54": {
+    "name": "Gomes",
+    "status": "s",
+    "news": "Suspended until 2 Jan",
+    "price": 5.5,
+    "net_transfers": -355
+  },
+  "55": {
+    "name": "Watkins",
+    "status": "u",
+    "news": "Has joined Al Hilal permanently",
+    "price": 7.8,
+    "net_transfers": -142
+  },
+  "56": {
+    "name": "Abraham",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -23
+  },
+  "160": {
+    "name": "Garnacho",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -16
+  },
+  "166": {
+    "name": "N.Jackson",
+    "status": "a",
+    "news": "",
+    "price": 7.0,
+    "net_transfers": 54328
+  },
+  "582": {
+    "name": "Madjo",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -324
+  },
+  "596": {
+    "name": "Ruggeri",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -1
+  },
+  "597": {
+    "name": "Suzuki",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": 818
+  },
+  "606": {
+    "name": "Rowe",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -19
+  },
+  "607": {
+    "name": "Lynch",
+    "status": "u",
+    "news": "Has joined Oxford United on loan until January",
+    "price": 4.5,
+    "net_transfers": -7
+  },
+  "611": {
+    "name": "Wan-Bissaka",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -56
+  },
+  "618": {
+    "name": "Goretzka",
+    "status": "i",
+    "news": "Unspecified injury - Expected back 16 Jan",
+    "price": 5.9,
+    "net_transfers": -73
+  },
+  "630": {
+    "name": "Harwood-Bellis",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 182
+  },
+  "631": {
+    "name": "Mbaye",
+    "status": "a",
+    "news": "",
+    "price": 6.0,
+    "net_transfers": -288
+  },
+  "667": {
+    "name": "Wright",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -96
+  },
+  "672": {
+    "name": "Cissé",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -5
+  },
+  "57": {
+    "name": "Petrović",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 45
+  },
+  "58": {
+    "name": "Forster",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -462
+  },
+  "59": {
+    "name": "Dennis",
+    "status": "u",
+    "news": "Has joined MK Dons permanently",
+    "price": 4.0,
+    "net_transfers": -20
+  },
+  "60": {
+    "name": "Hill",
+    "status": "a",
+    "news": "",
+    "price": 6.0,
+    "net_transfers": 5016
+  },
+  "61": {
+    "name": "Truffert",
+    "status": "s",
+    "news": "Suspended until 2 Jan",
+    "price": 5.4,
+    "net_transfers": -7495
+  },
+  "62": {
+    "name": "Diakité",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -10
+  },
+  "63": {
+    "name": "Milosavljević",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 6
+  },
+  "64": {
+    "name": "Smith",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -18
+  },
+  "65": {
+    "name": "J.Araujo",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 17
+  },
+  "66": {
+    "name": "Soler",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 6
+  },
+  "67": {
+    "name": "Rayan",
+    "status": "a",
+    "news": "",
+    "price": 6.3,
+    "net_transfers": -1159
+  },
+  "68": {
+    "name": "Tavernier",
+    "status": "a",
+    "news": "",
+    "price": 6.8,
+    "net_transfers": -48642
+  },
+  "69": {
+    "name": "Scott",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": -213
+  },
+  "70": {
+    "name": "Kluivert",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": -800
+  },
+  "71": {
+    "name": "Cook",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -33
+  },
+  "72": {
+    "name": "Gannon-Doak",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 0
+  },
+  "73": {
+    "name": "Adams",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 188
+  },
+  "74": {
+    "name": "Brooks",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -10
+  },
+  "75": {
+    "name": "Christie",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -20
+  },
+  "76": {
+    "name": "Tóth.A",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.8,
+    "net_transfers": -1
+  },
+  "77": {
+    "name": "Adli",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 11
+  },
+  "78": {
+    "name": "Kroupi.Jr",
+    "status": "a",
+    "news": "",
+    "price": 7.3,
+    "net_transfers": -422
+  },
+  "79": {
+    "name": "Evanilson",
+    "status": "a",
+    "news": "",
+    "price": 6.7,
+    "net_transfers": -72606
+  },
+  "80": {
+    "name": "Enes Ünal",
+    "status": "u",
+    "news": "Has joined Getafe permanently",
+    "price": 5.5,
+    "net_transfers": -5
+  },
+  "81": {
+    "name": "Rodríguez",
+    "status": "a",
+    "news": "",
+    "price": 6.0,
+    "net_transfers": 49
+  },
+  "566": {
+    "name": "Silva",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 1456
+  },
+  "573": {
+    "name": "Sanchez",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 4.3,
+    "net_transfers": -16
+  },
+  "608": {
+    "name": "Jebbison",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -3
+  },
+  "615": {
+    "name": "Di Gregorio",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -6
+  },
+  "82": {
+    "name": "Kelleher",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -1680
+  },
+  "83": {
+    "name": "Valdimarsson",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -415
+  },
+  "84": {
+    "name": "Collins",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 5.4,
+    "net_transfers": -115
+  },
+  "85": {
+    "name": "Van den Berg",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 2541
+  },
+  "86": {
+    "name": "Lewis-Potter",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": 2332
+  },
+  "87": {
+    "name": "Ajer",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 6597
+  },
+  "88": {
+    "name": "Kayode",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 2765
+  },
+  "89": {
+    "name": "Henry",
+    "status": "i",
+    "news": "Hip injury - Unknown return date",
+    "price": 4.3,
+    "net_transfers": -28
+  },
+  "90": {
+    "name": "Hickey",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.4,
+    "net_transfers": -11
+  },
+  "92": {
+    "name": "Ji-soo",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -4
+  },
+  "93": {
+    "name": "Schuster",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 4.3,
+    "net_transfers": -138
+  },
+  "94": {
+    "name": "Schade",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -6078
+  },
+  "95": {
+    "name": "O.Dango",
+    "status": "a",
+    "news": "",
+    "price": 6.4,
+    "net_transfers": 3846
+  },
+  "96": {
+    "name": "Damsgaard",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 153
+  },
+  "97": {
+    "name": "Jensen",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -5
+  },
+  "98": {
+    "name": "Janelt",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -199
+  },
+  "99": {
+    "name": "Milambo",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 5
+  },
+  "100": {
+    "name": "Carvalho",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "102": {
+    "name": "Yarmoliuk",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": -29
+  },
+  "103": {
+    "name": "Dasilva",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 5
+  },
+  "105": {
+    "name": "Anthony",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": 347
+  },
+  "106": {
+    "name": "Thiago",
+    "status": "a",
+    "news": "",
+    "price": 7.9,
+    "net_transfers": 2650
+  },
+  "107": {
+    "name": "Furo",
+    "status": "d",
+    "news": "Foot injury - 75% chance of playing",
+    "price": 4.4,
+    "net_transfers": -99
+  },
+  "108": {
+    "name": "Wilson",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 5.3,
+    "net_transfers": -95
+  },
+  "565": {
+    "name": "M.Sangaré",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -1035
+  },
+  "620": {
+    "name": "Diouf",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -3
+  },
+  "657": {
+    "name": "Nunes",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 9
+  },
+  "660": {
+    "name": "Fredrick",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 8
+  },
+  "661": {
+    "name": "Balcombe",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 532
+  },
+  "109": {
+    "name": "Verbruggen",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 6903
+  },
+  "111": {
+    "name": "Steele",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": -622
+  },
+  "113": {
+    "name": "F.Kadıoğlu",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": 485
+  },
+  "114": {
+    "name": "Boscagli",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 578
+  },
+  "115": {
+    "name": "De Cuyper",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": 15521
+  },
+  "116": {
+    "name": "Dunk",
+    "status": "i",
+    "news": "Hip injury - Unknown return date",
+    "price": 4.4,
+    "net_transfers": -674
+  },
+  "117": {
+    "name": "Coppola",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "118": {
+    "name": "Igor",
+    "status": "u",
+    "news": "Has joined Burnley permanently",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "119": {
+    "name": "Costinha",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -58
+  },
+  "120": {
+    "name": "Svoboda",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 3
+  },
+  "121": {
+    "name": "Mitoma",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 5.9,
+    "net_transfers": 2
+  },
+  "122": {
+    "name": "Minteh",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": -18
+  },
+  "123": {
+    "name": "Hinshelwood",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": 4181
+  },
+  "124": {
+    "name": "Groß",
+    "status": "a",
+    "news": "",
+    "price": 6.4,
+    "net_transfers": -1303
+  },
+  "125": {
+    "name": "Georginio",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": -130
+  },
+  "126": {
+    "name": "O'Riley",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -1
+  },
+  "127": {
+    "name": "Gomez",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": 8247
+  },
+  "128": {
+    "name": "Buonanotte",
+    "status": "u",
+    "news": "Has joined Elche on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "129": {
+    "name": "Ayari",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -1130
+  },
+  "130": {
+    "name": "Wieffer",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -9
+  },
+  "132": {
+    "name": "Howell",
+    "status": "u",
+    "news": "Has joined Leicester City on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -3
+  },
+  "133": {
+    "name": "Watson",
+    "status": "u",
+    "news": "Has joined Leicester City on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "134": {
+    "name": "Oriola",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -62
+  },
+  "135": {
+    "name": "Yohanna",
+    "status": "i",
+    "news": "Unspecified injury - Unknown return date",
+    "price": 4.7,
+    "net_transfers": -3
+  },
+  "137": {
+    "name": "Tzimas",
+    "status": "d",
+    "news": "Lack of match fitness - 50% chance of playing",
+    "price": 5.4,
+    "net_transfers": 0
+  },
+  "138": {
+    "name": "Kostoulas",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": 5331
+  },
+  "139": {
+    "name": "Ferguson",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 4.9,
+    "net_transfers": -2
+  },
+  "328": {
+    "name": "Struijk",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 165
+  },
+  "504": {
+    "name": "Vuskovic",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": 6500
+  },
+  "594": {
+    "name": "David",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": -33
+  },
+  "600": {
+    "name": "Osman",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -4
+  },
+  "605": {
+    "name": "Yalcouyé",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.2,
+    "net_transfers": -712
+  },
+  "614": {
+    "name": "Hadjam",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -7
+  },
+  "624": {
+    "name": "Cozier-Duberry",
+    "status": "u",
+    "news": "Has joined Middlesbrough on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "639": {
+    "name": "Andrés",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 6
+  },
+  "652": {
+    "name": "Azeez",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -2
+  },
+  "658": {
+    "name": "Ibrahim",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 4
+  },
+  "28": {
+    "name": "Martinez",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 795
+  },
+  "40": {
+    "name": "Rogers",
+    "status": "a",
+    "news": "",
+    "price": 8.0,
+    "net_transfers": 3576
+  },
+  "101": {
+    "name": "Henderson",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -365
+  },
+  "136": {
+    "name": "Welbeck",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": 40
+  },
+  "140": {
+    "name": "Sánchez",
+    "status": "u",
+    "news": "Has joined Como on loan for the rest of the season",
+    "price": 4.9,
+    "net_transfers": -49
+  },
+  "141": {
+    "name": "Jörgensen",
+    "status": "u",
+    "news": "Has joined RC Strasbourg on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "142": {
+    "name": "James",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 5.2,
+    "net_transfers": -368
+  },
+  "143": {
+    "name": "Chalobah",
+    "status": "u",
+    "news": "Has joined Como permanently",
+    "price": 5.5,
+    "net_transfers": -4
+  },
+  "144": {
+    "name": "Gusto",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 3
+  },
+  "145": {
+    "name": "Fofana",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -33
+  },
+  "146": {
+    "name": "B.Badiashile",
+    "status": "u",
+    "news": "Has joined Napoli on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": 0
+  },
+  "148": {
+    "name": "Hato",
+    "status": "i",
+    "news": "Back injury - Unknown return date",
+    "price": 4.4,
+    "net_transfers": -114
+  },
+  "149": {
+    "name": "Colwill",
+    "status": "s",
+    "news": "Suspended until 30 Dec",
+    "price": 4.8,
+    "net_transfers": -1398
+  },
+  "150": {
+    "name": "M.Sarr",
+    "status": "u",
+    "news": "Has joined Real Sociedad on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -3
+  },
+  "151": {
+    "name": "Acheampong",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 656
+  },
+  "152": {
+    "name": "Palestra",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 41
+  },
+  "154": {
+    "name": "Palmer",
+    "status": "a",
+    "news": "",
+    "price": 9.5,
+    "net_transfers": -2289
+  },
+  "156": {
+    "name": "Neto",
+    "status": "a",
+    "news": "",
+    "price": 6.6,
+    "net_transfers": 3193
+  },
+  "157": {
+    "name": "Estêvão",
+    "status": "a",
+    "news": "",
+    "price": 6.3,
+    "net_transfers": -134
+  },
+  "158": {
+    "name": "Gittens",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 5.8,
+    "net_transfers": -4
+  },
+  "159": {
+    "name": "Caicedo",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 1054
+  },
+  "161": {
+    "name": "Lavia",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 32
+  },
+  "163": {
+    "name": "D.Essugo",
+    "status": "u",
+    "news": "Has joined RC Strasbourg on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -8
+  },
+  "164": {
+    "name": "Quenda",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 2
+  },
+  "165": {
+    "name": "João Pedro",
+    "status": "a",
+    "news": "",
+    "price": 7.5,
+    "net_transfers": 55961
+  },
+  "168": {
+    "name": "Marc Guiu",
+    "status": "u",
+    "news": "Has joined RB Leipzig permanently",
+    "price": 5.0,
+    "net_transfers": -18
+  },
+  "169": {
+    "name": "Mheuka",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -47
+  },
+  "170": {
+    "name": "Emegha",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.9,
+    "net_transfers": -1959
+  },
+  "200": {
+    "name": "Lacroix",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": -16
+  },
+  "560": {
+    "name": "Penders",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -101
+  },
+  "561": {
+    "name": "Anselmino",
+    "status": "i",
+    "news": "Thigh injury - Unknown return date",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "568": {
+    "name": "Barco",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -5
+  },
+  "583": {
+    "name": "Chavarria",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 157
+  },
+  "662": {
+    "name": "Nicoll-Jazuli",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -5
+  },
+  "669": {
+    "name": "Sharman-Lowe",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 14
+  },
+  "670": {
+    "name": "Subuloye",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 4
+  },
+  "91": {
+    "name": "Pinnock",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 11
+  },
+  "104": {
+    "name": "Onyeka",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 11
+  },
+  "110": {
+    "name": "Rushworth",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 173
+  },
+  "171": {
+    "name": "Dovin",
+    "status": "u",
+    "news": "not included in squad.",
+    "price": 4.0,
+    "net_transfers": -139
+  },
+  "172": {
+    "name": "Wilson",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -6
+  },
+  "173": {
+    "name": "Thomas",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -892
+  },
+  "174": {
+    "name": "Kitching",
+    "status": "u",
+    "news": "Has joined Sheffield United on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -35
+  },
+  "175": {
+    "name": "van Ewijk",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": -347
+  },
+  "176": {
+    "name": "Dasilva",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -311
+  },
+  "177": {
+    "name": "Kesler-Hayden",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -11
+  },
+  "178": {
+    "name": "Bidwell",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -3
+  },
+  "179": {
+    "name": "Latibeaudiere",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -4
+  },
+  "180": {
+    "name": "Woolfenden",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 3.9,
+    "net_transfers": -25
+  },
+  "181": {
+    "name": "Brau",
+    "status": "u",
+    "news": "Has joined Academico de Viseu on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -2
+  },
+  "182": {
+    "name": "Amenda",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": 123
+  },
+  "183": {
+    "name": "Rudoni",
+    "status": "d",
+    "news": "Shoulder injury - 75% chance of playing",
+    "price": 5.1,
+    "net_transfers": -7897
+  },
+  "184": {
+    "name": "Grimes",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -18
+  },
+  "185": {
+    "name": "Sakamoto",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 3
+  },
+  "186": {
+    "name": "Mason-Clark",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -5
+  },
+  "187": {
+    "name": "Eccles",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 4.7,
+    "net_transfers": -2
+  },
+  "188": {
+    "name": "Torp",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 10
+  },
+  "189": {
+    "name": "Shepherd",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 182
+  },
+  "190": {
+    "name": "Tchaouna",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -4
+  },
+  "191": {
+    "name": "Borges Rodrigues",
+    "status": "u",
+    "news": "Has joined Burton Albion on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -8
+  },
+  "192": {
+    "name": "Andrews",
+    "status": "u",
+    "news": "Has joined Oxford United on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -31
+  },
+  "193": {
+    "name": "Wright",
+    "status": "i",
+    "news": "Lack of match fitness - Unknown return date",
+    "price": 5.3,
+    "net_transfers": -7
+  },
+  "194": {
+    "name": "Thomas-Asante",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 219
+  },
+  "195": {
+    "name": "Simms",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 28
+  },
+  "196": {
+    "name": "Markelo",
+    "status": "u",
+    "news": "Has joined Shabab Al-Ahli Dubai permanently",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "197": {
+    "name": "Bassette",
+    "status": "u",
+    "news": "Has joined KVC Westerlo on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "492": {
+    "name": "Awoniyi",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 5.3,
+    "net_transfers": -77
+  },
+  "575": {
+    "name": "Yirenkyi",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": -5
+  },
+  "584": {
+    "name": "Hamer",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -1
+  },
+  "599": {
+    "name": "Cherif",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -88
+  },
+  "623": {
+    "name": "Bentley",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 34
+  },
+  "655": {
+    "name": "Gboho",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -9
+  },
+  "656": {
+    "name": "Mfuni",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 22
+  },
+  "42": {
+    "name": "Guessand",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -7
+  },
+  "153": {
+    "name": "Disasi",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 31
+  },
+  "198": {
+    "name": "Henderson",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -39
+  },
+  "199": {
+    "name": "Benitez",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -14
+  },
+  "202": {
+    "name": "Richards",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -28
+  },
+  "203": {
+    "name": "Canvot",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -20
+  },
+  "204": {
+    "name": "Mitchell",
+    "status": "d",
+    "news": "Knee injury - 50% chance of playing",
+    "price": 4.2,
+    "net_transfers": -1910
+  },
+  "205": {
+    "name": "Sosa",
+    "status": "u",
+    "news": "Has joined FC Cologne on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "206": {
+    "name": "Chadi Riad",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.3,
+    "net_transfers": 0
+  },
+  "207": {
+    "name": "Mingueza",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 6
+  },
+  "208": {
+    "name": "Sarr",
+    "status": "i",
+    "news": "Groin injury - Unknown return date",
+    "price": 6.1,
+    "net_transfers": -48
+  },
+  "210": {
+    "name": "Wharton",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -37
+  },
+  "211": {
+    "name": "Yeremy",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 169
+  },
+  "212": {
+    "name": "Hughes",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": -1061
+  },
+  "213": {
+    "name": "Lerma",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 2
+  },
+  "214": {
+    "name": "Kamada",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -167
+  },
+  "215": {
+    "name": "Devenny",
+    "status": "u",
+    "news": "Has joined Stoke City permanently",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "216": {
+    "name": "Esse",
+    "status": "u",
+    "news": "Has joined Millwall on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "217": {
+    "name": "M.França",
+    "status": "u",
+    "news": "Has joined Alverca on loan for the rest of the season",
+    "price": 4.9,
+    "net_transfers": 0
+  },
+  "218": {
+    "name": "Doucouré",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 4.7,
+    "net_transfers": -20
+  },
+  "219": {
+    "name": "J.Rak-Sakyi",
+    "status": "u",
+    "news": "has joined  Kasimpasa on loan for the rest of the seaon.",
+    "price": 4.9,
+    "net_transfers": 0
+  },
+  "220": {
+    "name": "Cardines",
+    "status": "u",
+    "news": "Has joined Bristol City on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": 0
+  },
+  "221": {
+    "name": "Drakes-Thomas",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -3
+  },
+  "222": {
+    "name": "Strand Larsen",
+    "status": "d",
+    "news": "Ankle injury - 75% chance of playing",
+    "price": 5.9,
+    "net_transfers": -280
+  },
+  "223": {
+    "name": "Mateta",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 6.4,
+    "net_transfers": -12121
+  },
+  "224": {
+    "name": "Nketiah",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -11
+  },
+  "225": {
+    "name": "Uche",
+    "status": "u",
+    "news": "has returned to Getafe CF",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "241": {
+    "name": "McNeil",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -8
+  },
+  "555": {
+    "name": "Matthews",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -193
+  },
+  "577": {
+    "name": "Tomiyasu",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -10
+  },
+  "588": {
+    "name": "Khalaili",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -49
+  },
+  "595": {
+    "name": "Gozo",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 2
+  },
+  "633": {
+    "name": "Ahanor",
+    "status": "i",
+    "news": "Hamstring injury - Expected back 6 Jan",
+    "price": 4.5,
+    "net_transfers": -16
+  },
+  "643": {
+    "name": "Chilwell",
+    "status": "i",
+    "news": "Calf injury - Unknown return date",
+    "price": 4.3,
+    "net_transfers": -144
+  },
+  "644": {
+    "name": "Timber",
+    "status": "i",
+    "news": "Ankle injury - Expected back 2 Jan",
+    "price": 4.9,
+    "net_transfers": -22
+  },
+  "647": {
+    "name": "Osorio",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": 867
+  },
+  "686": {
+    "name": "Benetton",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 13
+  },
+  "21": {
+    "name": "Nørgaard",
+    "status": "i",
+    "news": "Achilles injury - Unknown return date",
+    "price": 4.8,
+    "net_transfers": -19
+  },
+  "209": {
+    "name": "Johnson",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -14
+  },
+  "226": {
+    "name": "Pickford",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -4680
+  },
+  "227": {
+    "name": "Travers",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -19
+  },
+  "228": {
+    "name": "King",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -2
+  },
+  "229": {
+    "name": "Tarkowski",
+    "status": "a",
+    "news": "",
+    "price": 6.1,
+    "net_transfers": -8532
+  },
+  "230": {
+    "name": "Branthwaite",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -1502
+  },
+  "231": {
+    "name": "Keane",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": -129
+  },
+  "232": {
+    "name": "O'Brien",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -140
+  },
+  "233": {
+    "name": "Mykolenko",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -3394
+  },
+  "234": {
+    "name": "Patterson",
+    "status": "u",
+    "news": "Has joined Torino permanently",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "235": {
+    "name": "Aznou",
+    "status": "u",
+    "news": "Has joined Malaga on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -9
+  },
+  "236": {
+    "name": "Dewsbury-Hall",
+    "status": "a",
+    "news": "",
+    "price": 6.7,
+    "net_transfers": -13294
+  },
+  "238": {
+    "name": "Grealish",
+    "status": "a",
+    "news": "",
+    "price": 6.5,
+    "net_transfers": -129
+  },
+  "239": {
+    "name": "Garner",
+    "status": "a",
+    "news": "",
+    "price": 6.0,
+    "net_transfers": -135
+  },
+  "242": {
+    "name": "George",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -149
+  },
+  "243": {
+    "name": "Alcaraz",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -4
+  },
+  "244": {
+    "name": "Armstrong",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -64
+  },
+  "245": {
+    "name": "Dibling",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -3
+  },
+  "246": {
+    "name": "Röhl",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -5
+  },
+  "247": {
+    "name": "Hackney",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -21
+  },
+  "248": {
+    "name": "Beto",
+    "status": "u",
+    "news": "Has joined Fiorentina permanently",
+    "price": 5.4,
+    "net_transfers": -41
+  },
+  "249": {
+    "name": "Barry",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -20372
+  },
+  "649": {
+    "name": "Maitland-Niles",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -375
+  },
+  "654": {
+    "name": "Graham",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -10
+  },
+  "676": {
+    "name": "G. Pickford",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 125
+  },
+  "250": {
+    "name": "Leno",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -1391
+  },
+  "251": {
+    "name": "Lecomte",
+    "status": "i",
+    "news": "Achilles injury - Unknown return date",
+    "price": 3.9,
+    "net_transfers": -214
+  },
+  "252": {
+    "name": "McNally",
+    "status": "u",
+    "news": "Has joined York City on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -14
+  },
+  "253": {
+    "name": "Andersen",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -6
+  },
+  "254": {
+    "name": "Robinson",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -777
+  },
+  "255": {
+    "name": "J.Cuenca",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 0
+  },
+  "256": {
+    "name": "Tete",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -46
+  },
+  "257": {
+    "name": "Bassey",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -493
+  },
+  "258": {
+    "name": "Castagne",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -466
+  },
+  "261": {
+    "name": "Iwobi",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -632
+  },
+  "262": {
+    "name": "Smith Rowe",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -8
+  },
+  "263": {
+    "name": "Kevin",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": -13
+  },
+  "264": {
+    "name": "Bobb",
+    "status": "i",
+    "news": "Groin injury - Expected back 16 Jan",
+    "price": 5.4,
+    "net_transfers": -172
+  },
+  "265": {
+    "name": "Berge",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -38
+  },
+  "266": {
+    "name": "Cairney",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 2
+  },
+  "268": {
+    "name": "King",
+    "status": "i",
+    "news": "Ankle injury - Expected back 16 Jan",
+    "price": 5.1,
+    "net_transfers": -1040
+  },
+  "269": {
+    "name": "Sessegnon",
+    "status": "i",
+    "news": "Thigh injury - Unknown return date",
+    "price": 4.3,
+    "net_transfers": -77
+  },
+  "270": {
+    "name": "Reed",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": -67
+  },
+  "271": {
+    "name": "Muniz",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -1334
+  },
+  "272": {
+    "name": "Kusi-Asare",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 282
+  },
+  "569": {
+    "name": "Gonzalo",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -633
+  },
+  "570": {
+    "name": "Palacios",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -27
+  },
+  "580": {
+    "name": "Charles",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -54
+  },
+  "610": {
+    "name": "De Fougerolles",
+    "status": "u",
+    "news": "has joined  Real Salt Lake on loan for the rest of the seaon.",
+    "price": 4.0,
+    "net_transfers": -11
+  },
+  "626": {
+    "name": "Zepa",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -95
+  },
+  "635": {
+    "name": "Larsson",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 2
+  },
+  "636": {
+    "name": "Ángel",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -1
+  },
+  "650": {
+    "name": "Affengruber",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -222
+  },
+  "674": {
+    "name": "Kaiser",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 6
+  },
+  "680": {
+    "name": "Casey",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 13
+  },
+  "240": {
+    "name": "Iroegbunam",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 5.0,
+    "net_transfers": -23
+  },
+  "273": {
+    "name": "Phillips",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -213
+  },
+  "274": {
+    "name": "Butland",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -3
+  },
+  "275": {
+    "name": "Cartwright",
+    "status": "u",
+    "news": "Has joined Grimsby Town on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": 0
+  },
+  "276": {
+    "name": "Lo-Tutala",
+    "status": "u",
+    "news": "Has joined Colchester United on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -6
+  },
+  "277": {
+    "name": "Egan",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 768
+  },
+  "278": {
+    "name": "Hughes",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -11
+  },
+  "279": {
+    "name": "Ajayi",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 2612
+  },
+  "280": {
+    "name": "Coyle",
+    "status": "i",
+    "news": "Concussion - Expected back 29 Dec",
+    "price": 4.0,
+    "net_transfers": -563
+  },
+  "281": {
+    "name": "Drameh",
+    "status": "u",
+    "news": "Has joined Genoa permanently",
+    "price": 4.0,
+    "net_transfers": -8
+  },
+  "282": {
+    "name": "Giles",
+    "status": "d",
+    "news": "Calf injury - 50% chance of playing",
+    "price": 4.0,
+    "net_transfers": -1360
+  },
+  "283": {
+    "name": "Jacob",
+    "status": "u",
+    "news": "Has joined Newport County on loan until January",
+    "price": 4.0,
+    "net_transfers": -2
+  },
+  "284": {
+    "name": "McCarthy",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 7
+  },
+  "285": {
+    "name": "McNair",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 11
+  },
+  "286": {
+    "name": "Belloumi",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -2420
+  },
+  "287": {
+    "name": "Millar",
+    "status": "u",
+    "news": "Has joined Birmingham on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": -2
+  },
+  "288": {
+    "name": "Dowell",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 199
+  },
+  "289": {
+    "name": "Crooks",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": 272
+  },
+  "290": {
+    "name": "Slater",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 10
+  },
+  "291": {
+    "name": "Matazo",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "292": {
+    "name": "Ömür",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -4
+  },
+  "293": {
+    "name": "Kamara",
+    "status": "u",
+    "news": "Has joined Portsmouth permanently",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "294": {
+    "name": "Zambrano",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -8
+  },
+  "295": {
+    "name": "McBurnie",
+    "status": "i",
+    "news": "Thigh injury - Unknown return date",
+    "price": 5.5,
+    "net_transfers": -5240
+  },
+  "296": {
+    "name": "Akintola",
+    "status": "u",
+    "news": "Has joined Omonoia FC permanently",
+    "price": 5.0,
+    "net_transfers": -1
+  },
+  "297": {
+    "name": "Gyabi",
+    "status": "d",
+    "news": "Thigh injury - 75% chance of playing",
+    "price": 4.4,
+    "net_transfers": -6
+  },
+  "298": {
+    "name": "Destan",
+    "status": "u",
+    "news": "Has joined Konyaspor permanently",
+    "price": 4.5,
+    "net_transfers": -31
+  },
+  "299": {
+    "name": "Burstow",
+    "status": "u",
+    "news": "Has joined Sheffield Wednesday on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -7
+  },
+  "340": {
+    "name": "Gelhardt",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 4
+  },
+  "556": {
+    "name": "Targett",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 3.8,
+    "net_transfers": -102
+  },
+  "563": {
+    "name": "Morita",
+    "status": "i",
+    "news": "Groin injury - Unknown return date",
+    "price": 4.9,
+    "net_transfers": -1
+  },
+  "572": {
+    "name": "Tzolakis",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 4742
+  },
+  "574": {
+    "name": "Hjertø-Dahl",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 2
+  },
+  "576": {
+    "name": "Stroud",
+    "status": "i",
+    "news": "Calf injury - Unknown return date",
+    "price": 4.8,
+    "net_transfers": -27
+  },
+  "585": {
+    "name": "Herrington",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -36
+  },
+  "586": {
+    "name": "Mendy",
+    "status": "d",
+    "news": "Thigh injury - 75% chance of playing",
+    "price": 4.1,
+    "net_transfers": -786
+  },
+  "589": {
+    "name": "Gourna-Douath",
+    "status": "s",
+    "news": "Suspended until 2 Jan",
+    "price": 4.9,
+    "net_transfers": -6
+  },
+  "617": {
+    "name": "Cho",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -6
+  },
+  "632": {
+    "name": "Ansah",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 264
+  },
+  "637": {
+    "name": "Vaz",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -6
+  },
+  "638": {
+    "name": "Norton-Cuffy",
+    "status": "s",
+    "news": "Suspended until 2 Jan",
+    "price": 3.9,
+    "net_transfers": -193
+  },
+  "642": {
+    "name": "Thomas",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 137
+  },
+  "645": {
+    "name": "Mouzakitis",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 3
+  },
+  "259": {
+    "name": "Diop",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": -394
+  },
+  "267": {
+    "name": "Lukić",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -4
+  },
+  "300": {
+    "name": "Walton",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 6
+  },
+  "301": {
+    "name": "Palmer",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -701
+  },
+  "302": {
+    "name": "Button",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -65
+  },
+  "303": {
+    "name": "Kipré",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": -73
+  },
+  "304": {
+    "name": "O'Shea",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -350
+  },
+  "305": {
+    "name": "Davis",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -1416
+  },
+  "306": {
+    "name": "Greaves",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": -129
+  },
+  "307": {
+    "name": "Johnson",
+    "status": "u",
+    "news": "Has joined Stoke City on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -10
+  },
+  "308": {
+    "name": "Furlong",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 3.9,
+    "net_transfers": -162
+  },
+  "309": {
+    "name": "Núñez",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -9
+  },
+  "310": {
+    "name": "Matusiwa",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 1
+  },
+  "311": {
+    "name": "Burns",
+    "status": "u",
+    "news": "Has joined Leicester City permanently",
+    "price": 5.0,
+    "net_transfers": -1
+  },
+  "312": {
+    "name": "Taylor",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -8
+  },
+  "313": {
+    "name": "Clarke",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -22
+  },
+  "314": {
+    "name": "Ogbene",
+    "status": "u",
+    "news": "Has joined Lincoln City on loan until January",
+    "price": 4.9,
+    "net_transfers": 0
+  },
+  "315": {
+    "name": "Fatawu",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -19
+  },
+  "316": {
+    "name": "Emersonn",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 5.3,
+    "net_transfers": -1189
+  },
+  "317": {
+    "name": "Hirst",
+    "status": "u",
+    "news": "Has joined Stoke City permanently",
+    "price": 5.0,
+    "net_transfers": -10
+  },
+  "318": {
+    "name": "Philogene",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -4
+  },
+  "319": {
+    "name": "Szmodics",
+    "status": "u",
+    "news": "Has joined Derby County on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": -2
+  },
+  "320": {
+    "name": "Akpom",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -100
+  },
+  "321": {
+    "name": "Walle Egeli",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -433
+  },
+  "322": {
+    "name": "Al-Hamadi",
+    "status": "u",
+    "news": "Has joined Sheffield Wednesday on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": -4
+  },
+  "323": {
+    "name": "McAteer",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": 202
+  },
+  "324": {
+    "name": "Mehmeti",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 3
+  },
+  "554": {
+    "name": "Van Oevelen",
+    "status": "u",
+    "news": "Has joined Valencia on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "562": {
+    "name": "Maeda",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": -34
+  },
+  "564": {
+    "name": "Scherpen",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -19
+  },
+  "571": {
+    "name": "Florentino",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 8
+  },
+  "591": {
+    "name": "Enciso",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -953
+  },
+  "592": {
+    "name": "Ouattara",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -30
+  },
+  "602": {
+    "name": "Humphreys",
+    "status": "u",
+    "news": "Has joined Huddersfield Town on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "619": {
+    "name": "Palacios",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.9,
+    "net_transfers": -28
+  },
+  "640": {
+    "name": "Flemming",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": 2
+  },
+  "260": {
+    "name": "Wilson",
+    "status": "a",
+    "news": "",
+    "price": 6.1,
+    "net_transfers": -168
+  },
+  "326": {
+    "name": "Perri",
+    "status": "u",
+    "news": "Has joined Torino on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -18
+  },
+  "327": {
+    "name": "Bijol",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -127
+  },
+  "329": {
+    "name": "Rodon",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": -56
+  },
+  "330": {
+    "name": "Bogle",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 2062
+  },
+  "331": {
+    "name": "Gudmundsson",
+    "status": "d",
+    "news": "Groin injury - 50% chance of playing",
+    "price": 4.5,
+    "net_transfers": -529
+  },
+  "332": {
+    "name": "Justin",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": 64
+  },
+  "333": {
+    "name": "Bornauw",
+    "status": "u",
+    "news": "Has joined Hamburg SV on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": 0
+  },
+  "334": {
+    "name": "Muharemović",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 8220
+  },
+  "335": {
+    "name": "Stach",
+    "status": "d",
+    "news": "Knock - 50% chance of playing",
+    "price": 5.9,
+    "net_transfers": -604
+  },
+  "336": {
+    "name": "Okafor",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -417
+  },
+  "337": {
+    "name": "Aaronson",
+    "status": "i",
+    "news": "Foot injury - Unknown return date",
+    "price": 5.1,
+    "net_transfers": -94
+  },
+  "338": {
+    "name": "Ampadu",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -369
+  },
+  "339": {
+    "name": "Longstaff",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 197
+  },
+  "341": {
+    "name": "Gnonto",
+    "status": "u",
+    "news": "Has joined ACF Fiorentina on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "342": {
+    "name": "Harrison",
+    "status": "u",
+    "news": "Has joined New England Revolution permanently",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "343": {
+    "name": "James",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 13
+  },
+  "344": {
+    "name": "Gruev",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 5
+  },
+  "345": {
+    "name": "Tanaka",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -50
+  },
+  "346": {
+    "name": "Calvert-Lewin",
+    "status": "a",
+    "news": "",
+    "price": 6.5,
+    "net_transfers": 20720
+  },
+  "347": {
+    "name": "Nmecha",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -12
+  },
+  "348": {
+    "name": "Piroe",
+    "status": "u",
+    "news": "Has joined West Ham United on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": -4
+  },
+  "349": {
+    "name": "Mateo Joseph",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.4,
+    "net_transfers": 0
+  },
+  "385": {
+    "name": "Trafford",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 1732
+  },
+  "598": {
+    "name": "Elvedi",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 726
+  },
+  "603": {
+    "name": "Lienou",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -10
+  },
+  "604": {
+    "name": "Cresswell",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -22
+  },
+  "625": {
+    "name": "Cairns",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -15
+  },
+  "629": {
+    "name": "Zetterer",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -107
+  },
+  "641": {
+    "name": "Bard",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 3
+  },
+  "648": {
+    "name": "Bahoya",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -7
+  },
+  "350": {
+    "name": "A.Becker",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -1123
+  },
+  "351": {
+    "name": "Mamardashvili",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -15
+  },
+  "352": {
+    "name": "Woodman",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -119
+  },
+  "353": {
+    "name": "Pecsi",
+    "status": "u",
+    "news": "Has joined TSV Hartberg on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -4
+  },
+  "354": {
+    "name": "Jaros",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.0,
+    "net_transfers": -2
+  },
+  "355": {
+    "name": "Davies",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -9
+  },
+  "356": {
+    "name": "Virgil",
+    "status": "d",
+    "news": "Knee injury - 25% chance of playing",
+    "price": 6.4,
+    "net_transfers": -9472
+  },
+  "357": {
+    "name": "Frimpong",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": 59
+  },
+  "358": {
+    "name": "Kerkez",
+    "status": "s",
+    "news": "Suspended until 2 Jan",
+    "price": 5.2,
+    "net_transfers": -1324
+  },
+  "359": {
+    "name": "Gomez",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 33
+  },
+  "360": {
+    "name": "Bradley",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.9,
+    "net_transfers": -3
+  },
+  "361": {
+    "name": "Lucky",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -15
+  },
+  "362": {
+    "name": "Jacquet",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 1639
+  },
+  "363": {
+    "name": "Leoni",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 20
+  },
+  "364": {
+    "name": "Tsimikas",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 8
+  },
+  "365": {
+    "name": "Ramsay",
+    "status": "u",
+    "news": "Has joined St Mirren on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -7
+  },
+  "366": {
+    "name": "Wirtz",
+    "status": "a",
+    "news": "",
+    "price": 8.1,
+    "net_transfers": -14131
+  },
+  "367": {
+    "name": "Gakpo",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 7.0,
+    "net_transfers": -2676
+  },
+  "368": {
+    "name": "Szoboszlai",
+    "status": "a",
+    "news": "",
+    "price": 6.9,
+    "net_transfers": -1763
+  },
+  "369": {
+    "name": "Ngumoha",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -64
+  },
+  "370": {
+    "name": "Chiesa",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -1
+  },
+  "371": {
+    "name": "Gravenberch",
+    "status": "i",
+    "news": "Foot injury - Unknown return date",
+    "price": 5.8,
+    "net_transfers": -119
+  },
+  "372": {
+    "name": "Mac Allister",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": 737
+  },
+  "373": {
+    "name": "C.Jones",
+    "status": "u",
+    "news": "Has joined Internazionale permanently",
+    "price": 5.5,
+    "net_transfers": 0
+  },
+  "374": {
+    "name": "Endo",
+    "status": "i",
+    "news": "Muscular injury - Expected back 30 Jan",
+    "price": 4.8,
+    "net_transfers": -15
+  },
+  "375": {
+    "name": "Nyoni",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 224
+  },
+  "376": {
+    "name": "Bajcetic",
+    "status": "u",
+    "news": "Has joined Celta Vigo permanently",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "377": {
+    "name": "Munoz",
+    "status": "a",
+    "news": "",
+    "price": 6.4,
+    "net_transfers": -112
+  },
+  "378": {
+    "name": "McConnell",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -7
+  },
+  "379": {
+    "name": "Isak",
+    "status": "a",
+    "news": "",
+    "price": 9.2,
+    "net_transfers": -40692
+  },
+  "380": {
+    "name": "Ekitiké",
+    "status": "i",
+    "news": "Achilles injury - Unknown return date",
+    "price": 7.4,
+    "net_transfers": 4
+  },
+  "381": {
+    "name": "Koumas",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -7
+  },
+  "382": {
+    "name": "Danns",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -13
+  },
+  "383": {
+    "name": "Elliott",
+    "status": "u",
+    "news": "Has joined Valencia on loan for the rest of the season",
+    "price": 5.4,
+    "net_transfers": 0
+  },
+  "579": {
+    "name": "Araujo",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -5435
+  },
+  "627": {
+    "name": "Barcola",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 8.0,
+    "net_transfers": -3330
+  },
+  "678": {
+    "name": "Chambers",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 1
+  },
+  "682": {
+    "name": "Ndiaye",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 14
+  },
+  "155": {
+    "name": "Enzo",
+    "status": "a",
+    "news": "",
+    "price": 6.8,
+    "net_transfers": -20
+  },
+  "237": {
+    "name": "Ndiaye",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -1967
+  },
+  "384": {
+    "name": "Donnarumma",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -1868
+  },
+  "386": {
+    "name": "Bettinelli",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 3
+  },
+  "387": {
+    "name": "O'Reilly",
+    "status": "a",
+    "news": "",
+    "price": 6.1,
+    "net_transfers": -1353
+  },
+  "388": {
+    "name": "Guéhi",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": -2719
+  },
+  "389": {
+    "name": "Matheus N.",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": -190
+  },
+  "390": {
+    "name": "Rúben",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -137
+  },
+  "391": {
+    "name": "Gvardiol",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 3753
+  },
+  "392": {
+    "name": "Aït-Nouri",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": -38
+  },
+  "393": {
+    "name": "Khusanov",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -55
+  },
+  "394": {
+    "name": "Alleyne",
+    "status": "u",
+    "news": "Has joined Burnley on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "395": {
+    "name": "Lewis",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": -5
+  },
+  "396": {
+    "name": "Vitor Reis",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 3
+  },
+  "397": {
+    "name": "Semenyo",
+    "status": "a",
+    "news": "",
+    "price": 8.1,
+    "net_transfers": -374
+  },
+  "398": {
+    "name": "Foden",
+    "status": "a",
+    "news": "",
+    "price": 6.7,
+    "net_transfers": -360
+  },
+  "399": {
+    "name": "Cherki",
+    "status": "a",
+    "news": "",
+    "price": 7.4,
+    "net_transfers": -10395
+  },
+  "400": {
+    "name": "Doku",
+    "status": "a",
+    "news": "",
+    "price": 7.4,
+    "net_transfers": 1264
+  },
+  "402": {
+    "name": "Rodrigo",
+    "status": "u",
+    "news": "Has joined Barcelona permanently",
+    "price": 6.5,
+    "net_transfers": -1
+  },
+  "404": {
+    "name": "Reijnders",
+    "status": "u",
+    "news": "Has joined Al Qadsiah permanently",
+    "price": 6.0,
+    "net_transfers": 0
+  },
+  "406": {
+    "name": "Kovačić",
+    "status": "i",
+    "news": "Unspecified injury - Unknown return date",
+    "price": 5.3,
+    "net_transfers": -20
+  },
+  "407": {
+    "name": "Echeverri",
+    "status": "u",
+    "news": "Has joined Benfica on loan for the rest of the season",
+    "price": 4.9,
+    "net_transfers": -1
+  },
+  "408": {
+    "name": "Phillips",
+    "status": "u",
+    "news": "Has joined Sheffield United on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": 0
+  },
+  "409": {
+    "name": "Mukasa",
+    "status": "u",
+    "news": "has joined West Ham on loan for the rest of the seaon.",
+    "price": 4.5,
+    "net_transfers": -9
+  },
+  "410": {
+    "name": "Monga",
+    "status": "u",
+    "news": "Has joined Swansea City on loan for the rest of the season",
+    "price": 4.9,
+    "net_transfers": -2
+  },
+  "411": {
+    "name": "Haaland",
+    "status": "a",
+    "news": "",
+    "price": 15.9,
+    "net_transfers": 8113
+  },
+  "481": {
+    "name": "Anderson",
+    "status": "a",
+    "news": "",
+    "price": 6.2,
+    "net_transfers": 261
+  },
+  "587": {
+    "name": "Rulli",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -1
+  },
+  "616": {
+    "name": "Bouaddi",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 78
+  },
+  "621": {
+    "name": "McAidoo",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -37
+  },
+  "622": {
+    "name": "Braithwaite",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -39
+  },
+  "628": {
+    "name": "Allan",
+    "status": "a",
+    "news": "",
+    "price": 6.0,
+    "net_transfers": -5
+  },
+  "653": {
+    "name": "Samba",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -4
+  },
+  "43": {
+    "name": "Tielemans",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -250
+  },
+  "131": {
+    "name": "Baleba",
+    "status": "i",
+    "news": "Hamstring injury - Expected back 1 Feb",
+    "price": 4.8,
+    "net_transfers": -45
+  },
+  "162": {
+    "name": "Andrey Santos",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": -55
+  },
+  "325": {
+    "name": "Darlow",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -2
+  },
+  "412": {
+    "name": "Lammens",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -1136
+  },
+  "413": {
+    "name": "Bayindir",
+    "status": "u",
+    "news": "Has joined Celta Vigo on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "414": {
+    "name": "Heaton",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 10
+  },
+  "415": {
+    "name": "Dorgu",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -25
+  },
+  "416": {
+    "name": "De Ligt",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 4.9,
+    "net_transfers": -68
+  },
+  "417": {
+    "name": "Dalot",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": 11
+  },
+  "418": {
+    "name": "Maguire",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -340
+  },
+  "419": {
+    "name": "Martinez",
+    "status": "d",
+    "news": "Unspecified injury - 50% chance of playing",
+    "price": 4.8,
+    "net_transfers": -193
+  },
+  "420": {
+    "name": "Yoro",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.8,
+    "net_transfers": -120
+  },
+  "421": {
+    "name": "Heaven",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": -35
+  },
+  "422": {
+    "name": "Mazraoui",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -33
+  },
+  "423": {
+    "name": "Shaw",
+    "status": "a",
+    "news": "",
+    "price": 4.2,
+    "net_transfers": -181
+  },
+  "424": {
+    "name": "Amass",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -24
+  },
+  "425": {
+    "name": "Fredricson",
+    "status": "u",
+    "news": "Has joined Lausanne-Sport permanently",
+    "price": 4.0,
+    "net_transfers": -2
+  },
+  "426": {
+    "name": "B.Fernandes",
+    "status": "a",
+    "news": "",
+    "price": 11.7,
+    "net_transfers": 6360
+  },
+  "427": {
+    "name": "Mbeumo",
+    "status": "a",
+    "news": "",
+    "price": 7.5,
+    "net_transfers": -2969
+  },
+  "428": {
+    "name": "Cunha",
+    "status": "a",
+    "news": "",
+    "price": 7.7,
+    "net_transfers": -1077
+  },
+  "429": {
+    "name": "Rashford",
+    "status": "a",
+    "news": "",
+    "price": 6.8,
+    "net_transfers": 545
+  },
+  "430": {
+    "name": "Mount",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -3
+  },
+  "431": {
+    "name": "Amad",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -39
+  },
+  "432": {
+    "name": "Mainoo",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -107
+  },
+  "433": {
+    "name": "Ugarte",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 5.0,
+    "net_transfers": 1
+  },
+  "434": {
+    "name": "J.Fletcher",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 1
+  },
+  "435": {
+    "name": "Lacey",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 9
+  },
+  "436": {
+    "name": "Collyer",
+    "status": "u",
+    "news": "Has joined West Brom permanently",
+    "price": 5.0,
+    "net_transfers": -1
+  },
+  "437": {
+    "name": "Bendito Mantato",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -12
+  },
+  "438": {
+    "name": "Fletcher",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -47
+  },
+  "439": {
+    "name": "Šeško",
+    "status": "i",
+    "news": "Shin injury - Unknown return date",
+    "price": 6.8,
+    "net_transfers": -109
+  },
+  "440": {
+    "name": "Zirkzee",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -41
+  },
+  "441": {
+    "name": "Obi",
+    "status": "u",
+    "news": "Has joined Willem II on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -123
+  },
+  "683": {
+    "name": "Armer",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 7
+  },
+  "684": {
+    "name": "Munro",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 7
+  },
+  "405": {
+    "name": "N.Gonzalez",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -10
+  },
+  "442": {
+    "name": "Pope",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -85
+  },
+  "443": {
+    "name": "Gillespie",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -2
+  },
+  "444": {
+    "name": "Jaouen",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.4,
+    "net_transfers": -5
+  },
+  "445": {
+    "name": "Thiaw",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -424
+  },
+  "446": {
+    "name": "Schär",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 5
+  },
+  "447": {
+    "name": "Botman",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -54
+  },
+  "448": {
+    "name": "Burn",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -219
+  },
+  "449": {
+    "name": "Hall",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": 8630
+  },
+  "450": {
+    "name": "Livramento",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 4.8,
+    "net_transfers": -31
+  },
+  "451": {
+    "name": "A.Murphy",
+    "status": "u",
+    "news": "Has joined FC Kaiserslautern on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -5
+  },
+  "453": {
+    "name": "Barnes",
+    "status": "a",
+    "news": "",
+    "price": 6.6,
+    "net_transfers": 37142
+  },
+  "454": {
+    "name": "Elanga",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": -288
+  },
+  "456": {
+    "name": "J.Ramsey",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": 58
+  },
+  "457": {
+    "name": "J.Murphy",
+    "status": "a",
+    "news": "",
+    "price": 5.9,
+    "net_transfers": 421
+  },
+  "458": {
+    "name": "Joelinton",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": 42
+  },
+  "459": {
+    "name": "L.Miley",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": 10
+  },
+  "460": {
+    "name": "Willock",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": -144
+  },
+  "461": {
+    "name": "Touré",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -20
+  },
+  "462": {
+    "name": "Steur",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": -8
+  },
+  "463": {
+    "name": "Woltemade",
+    "status": "u",
+    "news": "Has joined Juventus on loan for the rest of the season",
+    "price": 5.9,
+    "net_transfers": -31
+  },
+  "464": {
+    "name": "Wissa",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -2749
+  },
+  "465": {
+    "name": "Osula",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": -84
+  },
+  "466": {
+    "name": "Neave",
+    "status": "u",
+    "news": "Has joined Wolves on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -71
+  },
+  "559": {
+    "name": "Bamba",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -4
+  },
+  "567": {
+    "name": "Horníček",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 1
+  },
+  "593": {
+    "name": "Dedić",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -418
+  },
+  "609": {
+    "name": "Shahar",
+    "status": "u",
+    "news": "has joined Arouca on loan for the rest of the seaon.",
+    "price": 4.0,
+    "net_transfers": -20
+  },
+  "634": {
+    "name": "Fernandez-Pardo",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": 3306
+  },
+  "659": {
+    "name": "Miley",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 15
+  },
+  "663": {
+    "name": "Pivas",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 3
+  },
+  "664": {
+    "name": "Salia",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -20
+  },
+  "665": {
+    "name": "Mills",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 4
+  },
+  "666": {
+    "name": "Thompson",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 1
+  },
+  "681": {
+    "name": "Bernardinho Cá",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 72
+  },
+  "167": {
+    "name": "Delap",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 4418
+  },
+  "201": {
+    "name": "Muñoz",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -701
+  },
+  "467": {
+    "name": "Sels",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -194
+  },
+  "468": {
+    "name": "John",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -4
+  },
+  "469": {
+    "name": "N.Williams",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -1494
+  },
+  "470": {
+    "name": "Morato",
+    "status": "u",
+    "news": "Has joined West Ham on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": -1
+  },
+  "471": {
+    "name": "Milenković",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -6
+  },
+  "472": {
+    "name": "Murillo",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -196
+  },
+  "473": {
+    "name": "Aina",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -168
+  },
+  "474": {
+    "name": "Jair Cunha",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -17
+  },
+  "475": {
+    "name": "Savona",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 4.5,
+    "net_transfers": 3
+  },
+  "476": {
+    "name": "O.Richards",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": -33
+  },
+  "477": {
+    "name": "Abbott",
+    "status": "u",
+    "news": "Has joined Southampton on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -25
+  },
+  "478": {
+    "name": "Netz",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 2
+  },
+  "479": {
+    "name": "Bindon",
+    "status": "u",
+    "news": "Has joined Charlton Athletic on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -14
+  },
+  "480": {
+    "name": "Gibbs-White",
+    "status": "a",
+    "news": "",
+    "price": 8.0,
+    "net_transfers": -10059
+  },
+  "482": {
+    "name": "Hudson-Odoi",
+    "status": "a",
+    "news": "",
+    "price": 5.7,
+    "net_transfers": -3
+  },
+  "483": {
+    "name": "Ndoye",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": 277
+  },
+  "484": {
+    "name": "Hutchinson",
+    "status": "u",
+    "news": "Has joined AC Milan on loan for the rest of the season",
+    "price": 5.4,
+    "net_transfers": -4
+  },
+  "485": {
+    "name": "Bakwa",
+    "status": "u",
+    "news": "Has joined Lille on loan for the rest of the season",
+    "price": 5.5,
+    "net_transfers": -1
+  },
+  "486": {
+    "name": "McAtee",
+    "status": "d",
+    "news": "Hamstring injury - 75% chance of playing",
+    "price": 5.5,
+    "net_transfers": -23
+  },
+  "487": {
+    "name": "Dominguez",
+    "status": "d",
+    "news": "Muscular injury - 75% chance of playing",
+    "price": 4.7,
+    "net_transfers": -5
+  },
+  "488": {
+    "name": "I.Sangaré",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": 48
+  },
+  "489": {
+    "name": "Yates",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -85
+  },
+  "490": {
+    "name": "Wood",
+    "status": "i",
+    "news": "Hamstring injury - Expected back 5 Jan",
+    "price": 5.6,
+    "net_transfers": -281
+  },
+  "491": {
+    "name": "Igor Jesus",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": 59
+  },
+  "493": {
+    "name": "Kalimuendo",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -6
+  },
+  "558": {
+    "name": "Schlager",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": 89
+  },
+  "581": {
+    "name": "Diomande",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -6
+  },
+  "590": {
+    "name": "Benda",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "679": {
+    "name": "McDonnell",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 11
+  },
+  "112": {
+    "name": "Van Hecke",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -3398
+  },
+  "147": {
+    "name": "Tosin",
+    "status": "i",
+    "news": "Calf injury - Expected back 6 Jan",
+    "price": 4.3,
+    "net_transfers": -24
+  },
+  "401": {
+    "name": "Marmoush",
+    "status": "a",
+    "news": "",
+    "price": 7.0,
+    "net_transfers": -1060
+  },
+  "403": {
+    "name": "Sávio",
+    "status": "i",
+    "news": "Hamstring injury - Unknown return date",
+    "price": 6.4,
+    "net_transfers": -58
+  },
+  "455": {
+    "name": "Tonali",
+    "status": "a",
+    "news": "",
+    "price": 5.1,
+    "net_transfers": -486
+  },
+  "494": {
+    "name": "Vicario",
+    "status": "u",
+    "news": "Has joined Juventus on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -12
+  },
+  "495": {
+    "name": "Austin",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -118
+  },
+  "496": {
+    "name": "Kinsky",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -152
+  },
+  "497": {
+    "name": "Dubravka",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": -631
+  },
+  "498": {
+    "name": "Senesi",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -584
+  },
+  "499": {
+    "name": "Pedro Porro",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -218
+  },
+  "500": {
+    "name": "Romero",
+    "status": "u",
+    "news": "Has joined Atletico Madrid permanently",
+    "price": 5.0,
+    "net_transfers": -4
+  },
+  "502": {
+    "name": "Robertson",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -1916
+  },
+  "503": {
+    "name": "Van de Ven",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 179
+  },
+  "505": {
+    "name": "Spence",
+    "status": "u",
+    "news": "Has joined Internazionale permanently",
+    "price": 4.5,
+    "net_transfers": -14
+  },
+  "506": {
+    "name": "Udogie",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 25
+  },
+  "507": {
+    "name": "Phillips",
+    "status": "u",
+    "news": "Has joined Middlesbrough permanently",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "508": {
+    "name": "Davies",
+    "status": "a",
+    "news": "",
+    "price": 3.8,
+    "net_transfers": 306
+  },
+  "509": {
+    "name": "Byfield",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -9
+  },
+  "510": {
+    "name": "Rowswell",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 11
+  },
+  "511": {
+    "name": "Souza",
+    "status": "u",
+    "news": "Has joined FC Porto on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -28
+  },
+  "512": {
+    "name": "Kudus",
+    "status": "a",
+    "news": "",
+    "price": 6.4,
+    "net_transfers": -1360
+  },
+  "513": {
+    "name": "Xavi",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 5.9,
+    "net_transfers": 0
+  },
+  "514": {
+    "name": "Tel",
+    "status": "a",
+    "news": "",
+    "price": 5.6,
+    "net_transfers": -63
+  },
+  "515": {
+    "name": "Maddison",
+    "status": "a",
+    "news": "",
+    "price": 6.2,
+    "net_transfers": 14159
+  },
+  "516": {
+    "name": "Bentancur",
+    "status": "a",
+    "news": "",
+    "price": 5.4,
+    "net_transfers": -7
+  },
+  "517": {
+    "name": "Odobert",
+    "status": "i",
+    "news": "Knee injury - Unknown return date",
+    "price": 5.5,
+    "net_transfers": 1
+  },
+  "518": {
+    "name": "P.M.Sarr",
+    "status": "u",
+    "news": "Has joined Juventus on loan for the rest of the season",
+    "price": 4.9,
+    "net_transfers": -4
+  },
+  "519": {
+    "name": "Gallagher",
+    "status": "a",
+    "news": "",
+    "price": 5.2,
+    "net_transfers": -45
+  },
+  "520": {
+    "name": "Bergvall",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -5
+  },
+  "521": {
+    "name": "Kulusevski",
+    "status": "a",
+    "news": "",
+    "price": 6.5,
+    "net_transfers": -17
+  },
+  "522": {
+    "name": "Gray",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -75
+  },
+  "523": {
+    "name": "Moore",
+    "status": "u",
+    "news": "Has joined FC Köln on loan for the rest of the season",
+    "price": 5.0,
+    "net_transfers": -5
+  },
+  "524": {
+    "name": "Olusesi",
+    "status": "a",
+    "news": "",
+    "price": 4.3,
+    "net_transfers": -133
+  },
+  "525": {
+    "name": "Fernandes",
+    "status": "a",
+    "news": "",
+    "price": 5.5,
+    "net_transfers": -96
+  },
+  "526": {
+    "name": "Solanke",
+    "status": "a",
+    "news": "",
+    "price": 5.8,
+    "net_transfers": -172
+  },
+  "527": {
+    "name": "Richarlison",
+    "status": "u",
+    "news": "not included in squad.",
+    "price": 5.9,
+    "net_transfers": -31
+  },
+  "528": {
+    "name": "Scarlett",
+    "status": "u",
+    "news": "Has joined Leyton Orient permanently",
+    "price": 4.5,
+    "net_transfers": -172
+  },
+  "578": {
+    "name": "Mudryk",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 5.2,
+    "net_transfers": -4
+  },
+  "601": {
+    "name": "Williams-Barnett",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -37
+  },
+  "671": {
+    "name": "Gunter",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": -10
+  },
+  "501": {
+    "name": "Danso",
+    "status": "a",
+    "news": "",
+    "price": 5.0,
+    "net_transfers": 201
+  },
+  "529": {
+    "name": "Roefs",
+    "status": "a",
+    "news": "",
+    "price": 4.8,
+    "net_transfers": -366
+  },
+  "530": {
+    "name": "Patterson",
+    "status": "u",
+    "news": "Has joined Wrexham permanently",
+    "price": 4.0,
+    "net_transfers": -16
+  },
+  "531": {
+    "name": "Ellborg",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": -3
+  },
+  "532": {
+    "name": "Ballard",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": -38
+  },
+  "533": {
+    "name": "Mukiele",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 355
+  },
+  "534": {
+    "name": "Hume",
+    "status": "a",
+    "news": "",
+    "price": 4.1,
+    "net_transfers": 5192
+  },
+  "535": {
+    "name": "Alderete",
+    "status": "d",
+    "news": "Illness - 75% chance of playing",
+    "price": 4.8,
+    "net_transfers": -39
+  },
+  "536": {
+    "name": "Reinildo",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 20
+  },
+  "537": {
+    "name": "Seelt",
+    "status": "u",
+    "news": "Has joined Swansea City on loan for the rest of the season",
+    "price": 4.5,
+    "net_transfers": -2
+  },
+  "538": {
+    "name": "Hjelde",
+    "status": "u",
+    "news": "Has joined KV Mechelen on loan for the rest of the season",
+    "price": 4.0,
+    "net_transfers": -5
+  },
+  "539": {
+    "name": "O'Nien",
+    "status": "a",
+    "news": "",
+    "price": 3.9,
+    "net_transfers": 1567
+  },
+  "540": {
+    "name": "Masuaku",
+    "status": "u",
+    "news": "Has joined Konyaspor permanently",
+    "price": 4.0,
+    "net_transfers": -31
+  },
+  "541": {
+    "name": "Meunier",
+    "status": "d",
+    "news": "Muscular injury - 25% chance of playing",
+    "price": 4.4,
+    "net_transfers": -56
+  },
+  "542": {
+    "name": "E.Le Fée",
+    "status": "d",
+    "news": "Knee injury - 50% chance of playing",
+    "price": 5.6,
+    "net_transfers": -800
+  },
+  "543": {
+    "name": "Diarra",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 7
+  },
+  "544": {
+    "name": "Xhaka",
+    "status": "i",
+    "news": "Calf injury - Unknown return date",
+    "price": 5.2,
+    "net_transfers": -521
+  },
+  "545": {
+    "name": "Sadiki",
+    "status": "a",
+    "news": "",
+    "price": 4.7,
+    "net_transfers": 529
+  },
+  "546": {
+    "name": "Adingra",
+    "status": "u",
+    "news": "Has joined Ajax on loan for the rest of the season",
+    "price": 4.9,
+    "net_transfers": -1
+  },
+  "547": {
+    "name": "Mundle",
+    "status": "i",
+    "news": "Knee injury - Expected back 2 Jan",
+    "price": 4.8,
+    "net_transfers": 1
+  },
+  "548": {
+    "name": "Rigg",
+    "status": "d",
+    "news": "Unspecified injury - 75% chance of playing",
+    "price": 4.7,
+    "net_transfers": -17
+  },
+  "549": {
+    "name": "Talbi",
+    "status": "i",
+    "news": "Hamstring injury - Expected back 16 Jan",
+    "price": 5.2,
+    "net_transfers": -27
+  },
+  "550": {
+    "name": "Jocelin.T",
+    "status": "a",
+    "news": "",
+    "price": 4.9,
+    "net_transfers": -2
+  },
+  "551": {
+    "name": "N.Angulo",
+    "status": "s",
+    "news": "Suspended until 2 Jan",
+    "price": 4.9,
+    "net_transfers": -21
+  },
+  "552": {
+    "name": "Brobbey",
+    "status": "i",
+    "news": "Unspecified injury - Unknown return date",
+    "price": 5.6,
+    "net_transfers": -1867
+  },
+  "553": {
+    "name": "Isidor",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": 58
+  },
+  "612": {
+    "name": "Methalie",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": -1
+  },
+  "613": {
+    "name": "Ahoka",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 329
+  },
+  "646": {
+    "name": "Fofana",
+    "status": "a",
+    "news": "",
+    "price": 5.3,
+    "net_transfers": -14
+  },
+  "651": {
+    "name": "J.Angulo",
+    "status": "a",
+    "news": "",
+    "price": 4.4,
+    "net_transfers": 128
+  },
+  "668": {
+    "name": "Tutierov",
+    "status": "a",
+    "news": "",
+    "price": 4.6,
+    "net_transfers": 26
+  },
+  "673": {
+    "name": "Browne",
+    "status": "i",
+    "news": "Ankle injury - Unknown return date",
+    "price": 4.5,
+    "net_transfers": -4
+  },
+  "675": {
+    "name": "Proctor",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 9
+  },
+  "677": {
+    "name": "Jones",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 12
+  },
+  "685": {
+    "name": "Whittaker",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 16
+  }
+}
