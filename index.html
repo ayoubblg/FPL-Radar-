@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <title>FPL Radar — رادار الفانتازي</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#0f172a; color:#f8fafc; margin:0; padding:16px; }
+    .card { background:#1e293b; border-radius:14px; padding:14px; margin-bottom:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:10px; }
+    .player { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px; text-align:center; }
+    .player img { width:76px; height:96px; object-fit:cover; border-radius:8px; background:#1e293b; }
+    .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#334155; margin-top:6px; }
+    .status-i, .status-s, .status-u { background:#7f1d1d; color:#fecaca; }
+    .status-d { background:#78350f; color:#fde68a; }
+    .status-a { background:#14532d; color:#bbf7d0; }
+    .meta { color:#94a3b8; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin:0 0 6px;">رادار الفانتازي</h2>
+    <div id="updated" class="meta">جاري التحميل...</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;">التنبيهات والتغييرات</h3>
+    <ul id="alerts" style="margin:0; padding-right:18px;"></ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;">توصية المدرب والكابتن</h3>
+    <div id="captain" style="font-weight:700; margin-bottom:8px;"></div>
+    <ul id="advice" style="margin:0; padding-right:18px;"></ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px;">التشكيلة</h3>
+    <div id="squad" class="grid"></div>
+  </div>
+
+  <script>
+    const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='96'%3E%3Crect width='100%25' height='100%25' fill='%23334155'/%3E%3Ctext x='50%25' y='52%25' fill='%23cbd5e1' font-size='12' text-anchor='middle'%3EPL%3C/text%3E%3C/svg%3E";
+
+    fetch("./latest_report.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById("updated").textContent =
+          `آخر تحديث: ${new Date(data.updated_at).toLocaleString("ar")} | البنك: £${data.bank_millions ?? 0}m`;
+
+        const fillList = (id, items, emptyText) => {
+          const el = document.getElementById(id);
+          const list = (items && items.length) ? items : [emptyText];
+          el.innerHTML = list.map(x => `<li>${x}</li>`).join("");
+        };
+
+        fillList("alerts", data.alerts, "لا توجد تغييرات جديدة حالياً.");
+        fillList("advice", data.advice, "لا توجد تبديلات اضطرارية الآن.");
+        document.getElementById("captain").textContent = data.captain_tip || "";
+
+        const squadEl = document.getElementById("squad");
+        squadEl.innerHTML = (data.squad || []).map(p => `
+          <div class="player">
+            <img src="${p.photo_url || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${p.name}" />
+            <div style="font-weight:700; margin-top:6px;">${p.name}</div>
+            <div class="meta">${p.pos_label} · £${p.price}m · xPts ${p.ep_next}</div>
+            <span class="badge status-${(p.status || 'a').toLowerCase()}">${p.status_label || p.status}</span>
+          </div>
+        `).join("");
+      })
+      .catch(() => {
+        document.getElementById("updated").textContent = "تعذر تحميل latest_report.json — شغّل الـ workflow أولاً.";
+      });
+  </script>
+</body>
+</html>
