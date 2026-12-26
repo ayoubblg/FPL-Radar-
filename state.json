@@ -1989,8 +1989,8 @@
   },
   "238": {
     "name": "Grealish",
-    "status": "a",
-    "news": "",
+    "status": "n",
+    "news": "Ineligible to face parent club - Expected back 1 Jan",
     "price": 6.5,
     "net_transfers": -129
   },
@@ -3058,6 +3058,13 @@
     "price": 4.8,
     "net_transfers": -7
   },
+  "687": {
+    "name": "Mills",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 0
+  },
   "350": {
     "name": "A.Becker",
     "status": "a",
@@ -3323,6 +3330,13 @@
     "news": "",
     "price": 4.0,
     "net_transfers": 14
+  },
+  "688": {
+    "name": "Wright",
+    "status": "a",
+    "news": "",
+    "price": 4.5,
+    "net_transfers": 0
   },
   "155": {
     "name": "Enzo",
@@ -4555,6 +4569,13 @@
     "news": "",
     "price": 4.0,
     "net_transfers": -10
+  },
+  "689": {
+    "name": "Knightbridge",
+    "status": "a",
+    "news": "",
+    "price": 4.0,
+    "net_transfers": 0
   },
   "501": {
     "name": "Danso",
