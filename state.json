@@ -4,119 +4,119 @@
     "status": "a",
     "news": "",
     "price": 6.2,
-    "net_transfers": 1277
+    "net_transfers": 1274
   },
   "2": {
     "name": "Arrizabalaga",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -29
+    "net_transfers": -33
   },
   "3": {
     "name": "Meslier",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 4
+    "net_transfers": 3
   },
   "4": {
     "name": "Gabriel",
     "status": "a",
     "news": "",
-    "price": 8.4,
-    "net_transfers": 5882
+    "price": 8.3,
+    "net_transfers": 6048
   },
   "5": {
     "name": "J.Timber",
     "status": "a",
     "news": "",
     "price": 6.5,
-    "net_transfers": -200
+    "net_transfers": -217
   },
   "6": {
     "name": "Saliba",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": 436
+    "net_transfers": 440
   },
   "7": {
     "name": "Lewis-Skelly",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -62
+    "net_transfers": -65
   },
   "8": {
     "name": "Calafiori",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -13834
+    "net_transfers": -14178
   },
   "9": {
     "name": "Hincapie",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 469
+    "net_transfers": 483
   },
   "10": {
     "name": "White",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 3053
+    "net_transfers": 3129
   },
   "11": {
     "name": "Mosquera",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -108
+    "net_transfers": -111
   },
   "12": {
     "name": "Saka",
     "status": "i",
     "news": "Thigh injury - Expected back 30 Dec",
     "price": 9.4,
-    "net_transfers": -604
+    "net_transfers": -609
   },
   "13": {
     "name": "Rice",
     "status": "a",
     "news": "",
     "price": 7.4,
-    "net_transfers": -676
+    "net_transfers": -700
   },
   "14": {
     "name": "Eze",
     "status": "a",
     "news": "",
     "price": 6.2,
-    "net_transfers": -513
+    "net_transfers": -527
   },
   "15": {
     "name": "Ødegaard",
     "status": "a",
     "news": "",
     "price": 6.8,
-    "net_transfers": 9773
+    "net_transfers": 10104
   },
   "16": {
     "name": "Madueke",
     "status": "a",
     "news": "",
     "price": 6.2,
-    "net_transfers": -565
+    "net_transfers": -572
   },
   "17": {
     "name": "Merino",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -36
+    "net_transfers": -37
   },
   "18": {
     "name": "Martinelli",
@@ -137,7 +137,7 @@
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -6
+    "net_transfers": -7
   },
   "22": {
     "name": "Nwaneri",
@@ -165,14 +165,14 @@
     "status": "a",
     "news": "",
     "price": 6.9,
-    "net_transfers": -248
+    "net_transfers": -255
   },
   "26": {
     "name": "Havertz",
     "status": "a",
     "news": "",
     "price": 7.5,
-    "net_transfers": 9232
+    "net_transfers": 9491
   },
   "27": {
     "name": "G.Jesus",
@@ -186,28 +186,28 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -5960
+    "net_transfers": -6120
   },
   "452": {
     "name": "Bruno G.",
     "status": "a",
     "news": "",
     "price": 6.7,
-    "net_transfers": -250
+    "net_transfers": -254
   },
   "557": {
     "name": "Tzolis",
     "status": "a",
     "news": "",
     "price": 6.0,
-    "net_transfers": 1643
+    "net_transfers": 1696
   },
   "29": {
     "name": "M.Bizot",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -14
+    "net_transfers": -15
   },
   "30": {
     "name": "Digne",
@@ -221,7 +221,7 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -62
+    "net_transfers": -69
   },
   "33": {
     "name": "Mings",
@@ -235,7 +235,7 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -319
+    "net_transfers": -326
   },
   "35": {
     "name": "Bogarde",
@@ -249,21 +249,21 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 947
+    "net_transfers": 962
   },
   "37": {
     "name": "Lindelöf",
     "status": "i",
     "news": "Hamstring injury - Expected back 2 Jan",
     "price": 4.5,
-    "net_transfers": -575
+    "net_transfers": -593
   },
   "38": {
     "name": "A.García",
     "status": "u",
     "news": "Has joined Getafe on loan for the rest of the season",
     "price": 4.0,
-    "net_transfers": -294
+    "net_transfers": -302
   },
   "39": {
     "name": "Nedeljkovic",
@@ -277,7 +277,7 @@
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -184
+    "net_transfers": -188
   },
   "44": {
     "name": "Bailey",
@@ -291,21 +291,21 @@
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -2517
+    "net_transfers": -2576
   },
   "46": {
     "name": "Barkley",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 16
+    "net_transfers": 15
   },
   "47": {
     "name": "Kamara",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 5
+    "net_transfers": 3
   },
   "48": {
     "name": "Onana",
@@ -326,49 +326,49 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -106
+    "net_transfers": -107
   },
   "51": {
     "name": "George Hemmings",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 256
+    "net_transfers": 267
   },
   "52": {
     "name": "Alysson",
     "status": "d",
     "news": "Unspecified injury - 75% chance of playing",
     "price": 5.1,
-    "net_transfers": -5055
+    "net_transfers": -5143
   },
   "53": {
     "name": "Manzambi",
     "status": "a",
     "news": "",
     "price": 6.2,
-    "net_transfers": 57340
+    "net_transfers": 58667
   },
   "54": {
     "name": "Gomes",
     "status": "s",
     "news": "Suspended until 2 Jan",
     "price": 5.5,
-    "net_transfers": -355
+    "net_transfers": -365
   },
   "55": {
     "name": "Watkins",
     "status": "u",
     "news": "Has joined Al Hilal permanently",
     "price": 7.8,
-    "net_transfers": -142
+    "net_transfers": -144
   },
   "56": {
     "name": "Abraham",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -23
+    "net_transfers": -24
   },
   "160": {
     "name": "Garnacho",
@@ -382,14 +382,14 @@
     "status": "a",
     "news": "",
     "price": 7.0,
-    "net_transfers": 54328
+    "net_transfers": 55457
   },
   "582": {
     "name": "Madjo",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -324
+    "net_transfers": -328
   },
   "596": {
     "name": "Ruggeri",
@@ -403,14 +403,14 @@
     "status": "a",
     "news": "",
     "price": 5.1,
-    "net_transfers": 818
+    "net_transfers": 841
   },
   "606": {
     "name": "Rowe",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -19
+    "net_transfers": -20
   },
   "607": {
     "name": "Lynch",
@@ -438,21 +438,21 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 182
+    "net_transfers": 185
   },
   "631": {
     "name": "Mbaye",
     "status": "a",
     "news": "",
     "price": 6.0,
-    "net_transfers": -288
+    "net_transfers": -295
   },
   "667": {
     "name": "Wright",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -96
+    "net_transfers": -100
   },
   "672": {
     "name": "Cissé",
@@ -466,14 +466,14 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 45
+    "net_transfers": 41
   },
   "58": {
     "name": "Forster",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -462
+    "net_transfers": -476
   },
   "59": {
     "name": "Dennis",
@@ -487,35 +487,35 @@
     "status": "a",
     "news": "",
     "price": 6.0,
-    "net_transfers": 5016
+    "net_transfers": 5142
   },
   "61": {
     "name": "Truffert",
     "status": "s",
     "news": "Suspended until 2 Jan",
     "price": 5.4,
-    "net_transfers": -7495
+    "net_transfers": -7727
   },
   "62": {
     "name": "Diakité",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -10
+    "net_transfers": -11
   },
   "63": {
     "name": "Milosavljević",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 6
+    "net_transfers": 7
   },
   "64": {
     "name": "Smith",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -18
+    "net_transfers": -20
   },
   "65": {
     "name": "J.Araujo",
@@ -529,35 +529,35 @@
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": 6
+    "net_transfers": 8
   },
   "67": {
     "name": "Rayan",
     "status": "a",
     "news": "",
     "price": 6.3,
-    "net_transfers": -1159
+    "net_transfers": -1190
   },
   "68": {
     "name": "Tavernier",
     "status": "a",
     "news": "",
     "price": 6.8,
-    "net_transfers": -48642
+    "net_transfers": -50042
   },
   "69": {
     "name": "Scott",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": -213
+    "net_transfers": -219
   },
   "70": {
     "name": "Kluivert",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": -800
+    "net_transfers": -815
   },
   "71": {
     "name": "Cook",
@@ -571,14 +571,14 @@
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": 0
+    "net_transfers": 1
   },
   "73": {
     "name": "Adams",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 188
+    "net_transfers": 192
   },
   "74": {
     "name": "Brooks",
@@ -592,7 +592,7 @@
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -20
+    "net_transfers": -21
   },
   "76": {
     "name": "Tóth.A",
@@ -613,14 +613,14 @@
     "status": "a",
     "news": "",
     "price": 7.3,
-    "net_transfers": -422
+    "net_transfers": -429
   },
   "79": {
     "name": "Evanilson",
     "status": "a",
     "news": "",
     "price": 6.7,
-    "net_transfers": -72606
+    "net_transfers": -74294
   },
   "80": {
     "name": "Enes Ünal",
@@ -641,140 +641,140 @@
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 1456
+    "net_transfers": 1453
   },
   "573": {
     "name": "Sanchez",
     "status": "i",
     "news": "Ankle injury - Unknown return date",
     "price": 4.3,
-    "net_transfers": -16
+    "net_transfers": -17
   },
   "608": {
     "name": "Jebbison",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -3
+    "net_transfers": -5
   },
   "615": {
     "name": "Di Gregorio",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -6
+    "net_transfers": -5
   },
   "82": {
     "name": "Kelleher",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -1680
+    "net_transfers": -1655
   },
   "83": {
     "name": "Valdimarsson",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -415
+    "net_transfers": -425
   },
   "84": {
     "name": "Collins",
     "status": "i",
     "news": "Knee injury - Unknown return date",
     "price": 5.4,
-    "net_transfers": -115
+    "net_transfers": -120
   },
   "85": {
     "name": "Van den Berg",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 2541
+    "net_transfers": 2615
   },
   "86": {
     "name": "Lewis-Potter",
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": 2332
+    "net_transfers": 2434
   },
   "87": {
     "name": "Ajer",
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": 6597
+    "net_transfers": 6780
   },
   "88": {
     "name": "Kayode",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 2765
+    "net_transfers": 2840
   },
   "89": {
     "name": "Henry",
     "status": "i",
     "news": "Hip injury - Unknown return date",
     "price": 4.3,
-    "net_transfers": -28
+    "net_transfers": -29
   },
   "90": {
     "name": "Hickey",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 4.4,
-    "net_transfers": -11
+    "net_transfers": -12
   },
   "92": {
     "name": "Ji-soo",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -4
+    "net_transfers": -3
   },
   "93": {
     "name": "Schuster",
     "status": "i",
     "news": "Ankle injury - Unknown return date",
     "price": 4.3,
-    "net_transfers": -138
+    "net_transfers": -141
   },
   "94": {
     "name": "Schade",
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": -6078
+    "net_transfers": -6221
   },
   "95": {
     "name": "O.Dango",
     "status": "a",
     "news": "",
     "price": 6.4,
-    "net_transfers": 3846
+    "net_transfers": 3931
   },
   "96": {
     "name": "Damsgaard",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 153
+    "net_transfers": 157
   },
   "97": {
     "name": "Jensen",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": -5
+    "net_transfers": -4
   },
   "98": {
     "name": "Janelt",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -199
+    "net_transfers": -204
   },
   "99": {
     "name": "Milambo",
@@ -795,7 +795,7 @@
     "status": "a",
     "news": "",
     "price": 4.6,
-    "net_transfers": -29
+    "net_transfers": -31
   },
   "103": {
     "name": "Dasilva",
@@ -809,49 +809,49 @@
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": 347
+    "net_transfers": 357
   },
   "106": {
     "name": "Thiago",
     "status": "a",
     "news": "",
     "price": 7.9,
-    "net_transfers": 2650
+    "net_transfers": 2682
   },
   "107": {
     "name": "Furo",
     "status": "d",
     "news": "Foot injury - 75% chance of playing",
     "price": 4.4,
-    "net_transfers": -99
+    "net_transfers": -101
   },
   "108": {
     "name": "Wilson",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 5.3,
-    "net_transfers": -95
+    "net_transfers": -97
   },
   "565": {
     "name": "M.Sangaré",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -1035
+    "net_transfers": -1067
   },
   "620": {
     "name": "Diouf",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -3
+    "net_transfers": -2
   },
   "657": {
     "name": "Nunes",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 9
+    "net_transfers": 8
   },
   "660": {
     "name": "Fredrick",
@@ -865,49 +865,49 @@
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": 532
+    "net_transfers": 557
   },
   "109": {
     "name": "Verbruggen",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 6903
+    "net_transfers": 7070
   },
   "111": {
     "name": "Steele",
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": -622
+    "net_transfers": -648
   },
   "113": {
     "name": "F.Kadıoğlu",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": 485
+    "net_transfers": 489
   },
   "114": {
     "name": "Boscagli",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 578
+    "net_transfers": 599
   },
   "115": {
     "name": "De Cuyper",
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": 15521
+    "net_transfers": 15869
   },
   "116": {
     "name": "Dunk",
     "status": "i",
     "news": "Hip injury - Unknown return date",
     "price": 4.4,
-    "net_transfers": -674
+    "net_transfers": -684
   },
   "117": {
     "name": "Coppola",
@@ -935,7 +935,7 @@
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 3
+    "net_transfers": 2
   },
   "121": {
     "name": "Mitoma",
@@ -949,28 +949,28 @@
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": -18
+    "net_transfers": -19
   },
   "123": {
     "name": "Hinshelwood",
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": 4181
+    "net_transfers": 4288
   },
   "124": {
     "name": "Groß",
     "status": "a",
     "news": "",
     "price": 6.4,
-    "net_transfers": -1303
+    "net_transfers": -1311
   },
   "125": {
     "name": "Georginio",
     "status": "a",
     "news": "",
     "price": 5.1,
-    "net_transfers": -130
+    "net_transfers": -138
   },
   "126": {
     "name": "O'Riley",
@@ -984,7 +984,7 @@
     "status": "a",
     "news": "",
     "price": 5.1,
-    "net_transfers": 8247
+    "net_transfers": 8465
   },
   "128": {
     "name": "Buonanotte",
@@ -998,14 +998,14 @@
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -1130
+    "net_transfers": -1138
   },
   "130": {
     "name": "Wieffer",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -9
+    "net_transfers": -10
   },
   "132": {
     "name": "Howell",
@@ -1026,7 +1026,7 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -62
+    "net_transfers": -64
   },
   "135": {
     "name": "Yohanna",
@@ -1047,7 +1047,7 @@
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": 5331
+    "net_transfers": 5502
   },
   "139": {
     "name": "Ferguson",
@@ -1061,21 +1061,21 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 165
+    "net_transfers": 167
   },
   "504": {
     "name": "Vuskovic",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": 6500
+    "net_transfers": 6678
   },
   "594": {
     "name": "David",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": -33
+    "net_transfers": -34
   },
   "600": {
     "name": "Osman",
@@ -1089,7 +1089,7 @@
     "status": "i",
     "news": "Knee injury - Unknown return date",
     "price": 4.2,
-    "net_transfers": -712
+    "net_transfers": -736
   },
   "614": {
     "name": "Hadjam",
@@ -1110,7 +1110,7 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 6
+    "net_transfers": 5
   },
   "652": {
     "name": "Azeez",
@@ -1131,28 +1131,28 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 795
+    "net_transfers": 810
   },
   "40": {
     "name": "Rogers",
     "status": "a",
     "news": "",
     "price": 8.0,
-    "net_transfers": 3576
+    "net_transfers": 3809
   },
   "101": {
     "name": "Henderson",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -365
+    "net_transfers": -378
   },
   "136": {
     "name": "Welbeck",
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": 40
+    "net_transfers": 44
   },
   "140": {
     "name": "Sánchez",
@@ -1173,7 +1173,7 @@
     "status": "i",
     "news": "Knee injury - Unknown return date",
     "price": 5.2,
-    "net_transfers": -368
+    "net_transfers": -370
   },
   "143": {
     "name": "Chalobah",
@@ -1187,14 +1187,14 @@
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": 3
+    "net_transfers": 6
   },
   "145": {
     "name": "Fofana",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -33
+    "net_transfers": -32
   },
   "146": {
     "name": "B.Badiashile",
@@ -1208,14 +1208,14 @@
     "status": "i",
     "news": "Back injury - Unknown return date",
     "price": 4.4,
-    "net_transfers": -114
+    "net_transfers": -115
   },
   "149": {
     "name": "Colwill",
     "status": "s",
     "news": "Suspended until 30 Dec",
     "price": 4.8,
-    "net_transfers": -1398
+    "net_transfers": -1428
   },
   "150": {
     "name": "M.Sarr",
@@ -1229,35 +1229,35 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 656
+    "net_transfers": 661
   },
   "152": {
     "name": "Palestra",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 41
+    "net_transfers": 42
   },
   "154": {
     "name": "Palmer",
     "status": "a",
     "news": "",
     "price": 9.5,
-    "net_transfers": -2289
+    "net_transfers": -2321
   },
   "156": {
     "name": "Neto",
     "status": "a",
     "news": "",
     "price": 6.6,
-    "net_transfers": 3193
+    "net_transfers": 3291
   },
   "157": {
     "name": "Estêvão",
     "status": "a",
     "news": "",
     "price": 6.3,
-    "net_transfers": -134
+    "net_transfers": -131
   },
   "158": {
     "name": "Gittens",
@@ -1271,14 +1271,14 @@
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 1054
+    "net_transfers": 1080
   },
   "161": {
     "name": "Lavia",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 32
+    "net_transfers": 34
   },
   "163": {
     "name": "D.Essugo",
@@ -1299,7 +1299,7 @@
     "status": "a",
     "news": "",
     "price": 7.5,
-    "net_transfers": 55961
+    "net_transfers": 57541
   },
   "168": {
     "name": "Marc Guiu",
@@ -1313,28 +1313,28 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -47
+    "net_transfers": -48
   },
   "170": {
     "name": "Emegha",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 4.9,
-    "net_transfers": -1959
+    "net_transfers": -1996
   },
   "200": {
     "name": "Lacroix",
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": -16
+    "net_transfers": -8
   },
   "560": {
     "name": "Penders",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -101
+    "net_transfers": -104
   },
   "561": {
     "name": "Anselmino",
@@ -1355,21 +1355,21 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 157
+    "net_transfers": 162
   },
   "662": {
     "name": "Nicoll-Jazuli",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -5
+    "net_transfers": -6
   },
   "669": {
     "name": "Sharman-Lowe",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": 14
+    "net_transfers": 13
   },
   "670": {
     "name": "Subuloye",
@@ -1383,7 +1383,7 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 11
+    "net_transfers": 12
   },
   "104": {
     "name": "Onyeka",
@@ -1397,28 +1397,28 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 173
+    "net_transfers": 174
   },
   "171": {
     "name": "Dovin",
     "status": "u",
     "news": "not included in squad.",
     "price": 4.0,
-    "net_transfers": -139
+    "net_transfers": -147
   },
   "172": {
     "name": "Wilson",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -6
+    "net_transfers": -7
   },
   "173": {
     "name": "Thomas",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -892
+    "net_transfers": -922
   },
   "174": {
     "name": "Kitching",
@@ -1432,14 +1432,14 @@
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": -347
+    "net_transfers": -362
   },
   "176": {
     "name": "Dasilva",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -311
+    "net_transfers": -318
   },
   "177": {
     "name": "Kesler-Hayden",
@@ -1453,14 +1453,14 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -3
+    "net_transfers": -4
   },
   "179": {
     "name": "Latibeaudiere",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -4
+    "net_transfers": -6
   },
   "180": {
     "name": "Woolfenden",
@@ -1481,14 +1481,14 @@
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": 123
+    "net_transfers": 124
   },
   "183": {
     "name": "Rudoni",
     "status": "d",
     "news": "Shoulder injury - 75% chance of playing",
     "price": 5.1,
-    "net_transfers": -7897
+    "net_transfers": -8117
   },
   "184": {
     "name": "Grimes",
@@ -1523,21 +1523,21 @@
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 10
+    "net_transfers": 11
   },
   "189": {
     "name": "Shepherd",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 182
+    "net_transfers": 188
   },
   "190": {
     "name": "Tchaouna",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -4
+    "net_transfers": -5
   },
   "191": {
     "name": "Borges Rodrigues",
@@ -1572,7 +1572,7 @@
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": 28
+    "net_transfers": 29
   },
   "196": {
     "name": "Markelo",
@@ -1593,7 +1593,7 @@
     "status": "i",
     "news": "Ankle injury - Unknown return date",
     "price": 5.3,
-    "net_transfers": -77
+    "net_transfers": -80
   },
   "575": {
     "name": "Yirenkyi",
@@ -1614,28 +1614,28 @@
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -88
+    "net_transfers": -90
   },
   "623": {
     "name": "Bentley",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": 34
+    "net_transfers": 31
   },
   "655": {
     "name": "Gboho",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -9
+    "net_transfers": -8
   },
   "656": {
     "name": "Mfuni",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": 22
+    "net_transfers": 19
   },
   "42": {
     "name": "Guessand",
@@ -1649,42 +1649,42 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 31
+    "net_transfers": 33
   },
   "198": {
     "name": "Henderson",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -39
+    "net_transfers": -38
   },
   "199": {
     "name": "Benitez",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -14
+    "net_transfers": -15
   },
   "202": {
     "name": "Richards",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -28
+    "net_transfers": -30
   },
   "203": {
     "name": "Canvot",
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": -20
+    "net_transfers": -19
   },
   "204": {
     "name": "Mitchell",
     "status": "d",
     "news": "Knee injury - 50% chance of playing",
     "price": 4.2,
-    "net_transfers": -1910
+    "net_transfers": -1951
   },
   "205": {
     "name": "Sosa",
@@ -1705,7 +1705,7 @@
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 6
+    "net_transfers": 5
   },
   "208": {
     "name": "Sarr",
@@ -1719,35 +1719,35 @@
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -37
+    "net_transfers": -36
   },
   "211": {
     "name": "Yeremy",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 169
+    "net_transfers": 179
   },
   "212": {
     "name": "Hughes",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": -1061
+    "net_transfers": -1083
   },
   "213": {
     "name": "Lerma",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 2
+    "net_transfers": 3
   },
   "214": {
     "name": "Kamada",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -167
+    "net_transfers": -173
   },
   "215": {
     "name": "Devenny",
@@ -1775,7 +1775,7 @@
     "status": "d",
     "news": "Unspecified injury - 75% chance of playing",
     "price": 4.7,
-    "net_transfers": -20
+    "net_transfers": -21
   },
   "219": {
     "name": "J.Rak-Sakyi",
@@ -1803,21 +1803,21 @@
     "status": "d",
     "news": "Ankle injury - 75% chance of playing",
     "price": 5.9,
-    "net_transfers": -280
+    "net_transfers": -285
   },
   "223": {
     "name": "Mateta",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 6.4,
-    "net_transfers": -12121
+    "net_transfers": -12336
   },
   "224": {
     "name": "Nketiah",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -11
+    "net_transfers": -10
   },
   "225": {
     "name": "Uche",
@@ -1838,7 +1838,7 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -193
+    "net_transfers": -202
   },
   "577": {
     "name": "Tomiyasu",
@@ -1852,7 +1852,7 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -49
+    "net_transfers": -48
   },
   "595": {
     "name": "Gozo",
@@ -1873,21 +1873,21 @@
     "status": "i",
     "news": "Calf injury - Unknown return date",
     "price": 4.3,
-    "net_transfers": -144
+    "net_transfers": -149
   },
   "644": {
     "name": "Timber",
     "status": "i",
     "news": "Ankle injury - Expected back 2 Jan",
     "price": 4.9,
-    "net_transfers": -22
+    "net_transfers": -23
   },
   "647": {
     "name": "Osorio",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": 867
+    "net_transfers": 893
   },
   "686": {
     "name": "Benetton",
@@ -1908,14 +1908,14 @@
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": -14
+    "net_transfers": -15
   },
   "226": {
     "name": "Pickford",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -4680
+    "net_transfers": -4780
   },
   "227": {
     "name": "Travers",
@@ -1936,35 +1936,35 @@
     "status": "a",
     "news": "",
     "price": 6.1,
-    "net_transfers": -8532
+    "net_transfers": -8741
   },
   "230": {
     "name": "Branthwaite",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -1502
+    "net_transfers": -1545
   },
   "231": {
     "name": "Keane",
     "status": "a",
     "news": "",
     "price": 4.6,
-    "net_transfers": -129
+    "net_transfers": -134
   },
   "232": {
     "name": "O'Brien",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -140
+    "net_transfers": -143
   },
   "233": {
     "name": "Mykolenko",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -3394
+    "net_transfers": -3475
   },
   "234": {
     "name": "Patterson",
@@ -1985,14 +1985,14 @@
     "status": "a",
     "news": "",
     "price": 6.7,
-    "net_transfers": -13294
+    "net_transfers": -13626
   },
   "238": {
     "name": "Grealish",
     "status": "n",
     "news": "Ineligible to face parent club - Expected back 1 Jan",
     "price": 6.5,
-    "net_transfers": -129
+    "net_transfers": -130
   },
   "239": {
     "name": "Garner",
@@ -2006,7 +2006,7 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -149
+    "net_transfers": -154
   },
   "243": {
     "name": "Alcaraz",
@@ -2020,7 +2020,7 @@
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -64
+    "net_transfers": -66
   },
   "245": {
     "name": "Dibling",
@@ -2034,7 +2034,7 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -5
+    "net_transfers": -6
   },
   "247": {
     "name": "Hackney",
@@ -2055,42 +2055,42 @@
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": -20372
+    "net_transfers": -20864
   },
   "649": {
     "name": "Maitland-Niles",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -375
+    "net_transfers": -385
   },
   "654": {
     "name": "Graham",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -10
+    "net_transfers": -9
   },
   "676": {
     "name": "G. Pickford",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": 125
+    "net_transfers": 130
   },
   "250": {
     "name": "Leno",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -1391
+    "net_transfers": -1423
   },
   "251": {
     "name": "Lecomte",
     "status": "i",
     "news": "Achilles injury - Unknown return date",
     "price": 3.9,
-    "net_transfers": -214
+    "net_transfers": -225
   },
   "252": {
     "name": "McNally",
@@ -2111,7 +2111,7 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -777
+    "net_transfers": -784
   },
   "255": {
     "name": "J.Cuenca",
@@ -2125,28 +2125,28 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -46
+    "net_transfers": -45
   },
   "257": {
     "name": "Bassey",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -493
+    "net_transfers": -507
   },
   "258": {
     "name": "Castagne",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -466
+    "net_transfers": -476
   },
   "261": {
     "name": "Iwobi",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": -632
+    "net_transfers": -646
   },
   "262": {
     "name": "Smith Rowe",
@@ -2167,14 +2167,14 @@
     "status": "i",
     "news": "Groin injury - Expected back 16 Jan",
     "price": 5.4,
-    "net_transfers": -172
+    "net_transfers": -177
   },
   "265": {
     "name": "Berge",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -38
+    "net_transfers": -37
   },
   "266": {
     "name": "Cairney",
@@ -2188,42 +2188,42 @@
     "status": "i",
     "news": "Ankle injury - Expected back 16 Jan",
     "price": 5.1,
-    "net_transfers": -1040
+    "net_transfers": -1065
   },
   "269": {
     "name": "Sessegnon",
     "status": "i",
     "news": "Thigh injury - Unknown return date",
     "price": 4.3,
-    "net_transfers": -77
+    "net_transfers": -79
   },
   "270": {
     "name": "Reed",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": -67
+    "net_transfers": -64
   },
   "271": {
     "name": "Muniz",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -1334
+    "net_transfers": -1373
   },
   "272": {
     "name": "Kusi-Asare",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 282
+    "net_transfers": 289
   },
   "569": {
     "name": "Gonzalo",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -633
+    "net_transfers": -646
   },
   "570": {
     "name": "Palacios",
@@ -2251,7 +2251,7 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -95
+    "net_transfers": -99
   },
   "635": {
     "name": "Larsson",
@@ -2272,7 +2272,7 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -222
+    "net_transfers": -229
   },
   "674": {
     "name": "Kaiser",
@@ -2300,7 +2300,7 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -213
+    "net_transfers": -220
   },
   "274": {
     "name": "Butland",
@@ -2328,28 +2328,28 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": 768
+    "net_transfers": 821
   },
   "278": {
     "name": "Hughes",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -11
+    "net_transfers": -13
   },
   "279": {
     "name": "Ajayi",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 2612
+    "net_transfers": 2721
   },
   "280": {
     "name": "Coyle",
     "status": "i",
     "news": "Concussion - Expected back 29 Dec",
     "price": 4.0,
-    "net_transfers": -563
+    "net_transfers": -576
   },
   "281": {
     "name": "Drameh",
@@ -2363,7 +2363,7 @@
     "status": "d",
     "news": "Calf injury - 50% chance of playing",
     "price": 4.0,
-    "net_transfers": -1360
+    "net_transfers": -1393
   },
   "283": {
     "name": "Jacob",
@@ -2391,7 +2391,7 @@
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -2420
+    "net_transfers": -2474
   },
   "287": {
     "name": "Millar",
@@ -2405,21 +2405,21 @@
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 199
+    "net_transfers": 201
   },
   "289": {
     "name": "Crooks",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": 272
+    "net_transfers": 282
   },
   "290": {
     "name": "Slater",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 10
+    "net_transfers": 18
   },
   "291": {
     "name": "Matazo",
@@ -2454,7 +2454,7 @@
     "status": "i",
     "news": "Thigh injury - Unknown return date",
     "price": 5.5,
-    "net_transfers": -5240
+    "net_transfers": -5346
   },
   "296": {
     "name": "Akintola",
@@ -2475,7 +2475,7 @@
     "status": "u",
     "news": "Has joined Konyaspor permanently",
     "price": 4.5,
-    "net_transfers": -31
+    "net_transfers": -32
   },
   "299": {
     "name": "Burstow",
@@ -2510,7 +2510,7 @@
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": 4742
+    "net_transfers": 4889
   },
   "574": {
     "name": "Hjertø-Dahl",
@@ -2531,21 +2531,21 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -36
+    "net_transfers": -40
   },
   "586": {
     "name": "Mendy",
     "status": "d",
     "news": "Thigh injury - 75% chance of playing",
     "price": 4.1,
-    "net_transfers": -786
+    "net_transfers": -857
   },
   "589": {
     "name": "Gourna-Douath",
     "status": "s",
     "news": "Suspended until 2 Jan",
     "price": 4.9,
-    "net_transfers": -6
+    "net_transfers": -7
   },
   "617": {
     "name": "Cho",
@@ -2559,28 +2559,28 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 264
+    "net_transfers": 267
   },
   "637": {
     "name": "Vaz",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -6
+    "net_transfers": -8
   },
   "638": {
     "name": "Norton-Cuffy",
     "status": "s",
     "news": "Suspended until 2 Jan",
     "price": 3.9,
-    "net_transfers": -193
+    "net_transfers": -198
   },
   "642": {
     "name": "Thomas",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 137
+    "net_transfers": 142
   },
   "645": {
     "name": "Mouzakitis",
@@ -2594,7 +2594,7 @@
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": -394
+    "net_transfers": -398
   },
   "267": {
     "name": "Lukić",
@@ -2608,21 +2608,21 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 6
+    "net_transfers": 3
   },
   "301": {
     "name": "Palmer",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -701
+    "net_transfers": -718
   },
   "302": {
     "name": "Button",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -65
+    "net_transfers": -66
   },
   "303": {
     "name": "Kipré",
@@ -2636,21 +2636,21 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -350
+    "net_transfers": -358
   },
   "305": {
     "name": "Davis",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -1416
+    "net_transfers": -1447
   },
   "306": {
     "name": "Greaves",
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": -129
+    "net_transfers": -132
   },
   "307": {
     "name": "Johnson",
@@ -2664,7 +2664,7 @@
     "status": "i",
     "news": "Knee injury - Unknown return date",
     "price": 3.9,
-    "net_transfers": -162
+    "net_transfers": -167
   },
   "309": {
     "name": "Núñez",
@@ -2692,7 +2692,7 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -8
+    "net_transfers": -6
   },
   "313": {
     "name": "Clarke",
@@ -2713,14 +2713,14 @@
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -19
+    "net_transfers": -20
   },
   "316": {
     "name": "Emersonn",
     "status": "d",
     "news": "Unspecified injury - 75% chance of playing",
     "price": 5.3,
-    "net_transfers": -1189
+    "net_transfers": -1238
   },
   "317": {
     "name": "Hirst",
@@ -2748,14 +2748,14 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -100
+    "net_transfers": -102
   },
   "321": {
     "name": "Walle Egeli",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -433
+    "net_transfers": -445
   },
   "322": {
     "name": "Al-Hamadi",
@@ -2769,7 +2769,7 @@
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": 202
+    "net_transfers": 203
   },
   "324": {
     "name": "Mehmeti",
@@ -2790,35 +2790,35 @@
     "status": "a",
     "news": "",
     "price": 5.1,
-    "net_transfers": -34
+    "net_transfers": -35
   },
   "564": {
     "name": "Scherpen",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -19
+    "net_transfers": -23
   },
   "571": {
     "name": "Florentino",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 8
+    "net_transfers": 9
   },
   "591": {
     "name": "Enciso",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -953
+    "net_transfers": -977
   },
   "592": {
     "name": "Ouattara",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -30
+    "net_transfers": -34
   },
   "602": {
     "name": "Humphreys",
@@ -2839,21 +2839,21 @@
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": 2
+    "net_transfers": 4
   },
   "260": {
     "name": "Wilson",
     "status": "a",
     "news": "",
     "price": 6.1,
-    "net_transfers": -168
+    "net_transfers": -169
   },
   "326": {
     "name": "Perri",
     "status": "u",
     "news": "Has joined Torino on loan for the rest of the season",
     "price": 4.5,
-    "net_transfers": -18
+    "net_transfers": -19
   },
   "327": {
     "name": "Bijol",
@@ -2867,28 +2867,28 @@
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": -56
+    "net_transfers": -58
   },
   "330": {
     "name": "Bogle",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 2062
+    "net_transfers": 2140
   },
   "331": {
     "name": "Gudmundsson",
     "status": "d",
     "news": "Groin injury - 50% chance of playing",
     "price": 4.5,
-    "net_transfers": -529
+    "net_transfers": -545
   },
   "332": {
     "name": "Justin",
     "status": "a",
     "news": "",
     "price": 4.6,
-    "net_transfers": 64
+    "net_transfers": 61
   },
   "333": {
     "name": "Bornauw",
@@ -2902,42 +2902,42 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 8220
+    "net_transfers": 8391
   },
   "335": {
     "name": "Stach",
     "status": "d",
     "news": "Knock - 50% chance of playing",
     "price": 5.9,
-    "net_transfers": -604
+    "net_transfers": -618
   },
   "336": {
     "name": "Okafor",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -417
+    "net_transfers": -438
   },
   "337": {
     "name": "Aaronson",
     "status": "i",
     "news": "Foot injury - Unknown return date",
     "price": 5.1,
-    "net_transfers": -94
+    "net_transfers": -99
   },
   "338": {
     "name": "Ampadu",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -369
+    "net_transfers": -378
   },
   "339": {
     "name": "Longstaff",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 197
+    "net_transfers": 203
   },
   "341": {
     "name": "Gnonto",
@@ -2958,35 +2958,35 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 13
+    "net_transfers": 16
   },
   "344": {
     "name": "Gruev",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 5
+    "net_transfers": 4
   },
   "345": {
     "name": "Tanaka",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -50
+    "net_transfers": -49
   },
   "346": {
     "name": "Calvert-Lewin",
     "status": "a",
     "news": "",
     "price": 6.5,
-    "net_transfers": 20720
+    "net_transfers": 21270
   },
   "347": {
     "name": "Nmecha",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -12
+    "net_transfers": -11
   },
   "348": {
     "name": "Piroe",
@@ -3007,14 +3007,14 @@
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 1732
+    "net_transfers": 1753
   },
   "598": {
     "name": "Elvedi",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 726
+    "net_transfers": 734
   },
   "603": {
     "name": "Lienou",
@@ -3035,14 +3035,14 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -15
+    "net_transfers": -14
   },
   "629": {
     "name": "Zetterer",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -107
+    "net_transfers": -112
   },
   "641": {
     "name": "Bard",
@@ -3070,21 +3070,21 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -1123
+    "net_transfers": -1159
   },
   "351": {
     "name": "Mamardashvili",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -15
+    "net_transfers": -16
   },
   "352": {
     "name": "Woodman",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -119
+    "net_transfers": -122
   },
   "353": {
     "name": "Pecsi",
@@ -3112,21 +3112,21 @@
     "status": "d",
     "news": "Knee injury - 25% chance of playing",
     "price": 6.4,
-    "net_transfers": -9472
+    "net_transfers": -9677
   },
   "357": {
     "name": "Frimpong",
     "status": "a",
     "news": "",
     "price": 5.1,
-    "net_transfers": 59
+    "net_transfers": 60
   },
   "358": {
     "name": "Kerkez",
     "status": "s",
     "news": "Suspended until 2 Jan",
     "price": 5.2,
-    "net_transfers": -1324
+    "net_transfers": -1379
   },
   "359": {
     "name": "Gomez",
@@ -3147,21 +3147,21 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -15
+    "net_transfers": -17
   },
   "362": {
     "name": "Jacquet",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 1639
+    "net_transfers": 1611
   },
   "363": {
     "name": "Leoni",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": 20
+    "net_transfers": 22
   },
   "364": {
     "name": "Tsimikas",
@@ -3182,28 +3182,28 @@
     "status": "a",
     "news": "",
     "price": 8.1,
-    "net_transfers": -14131
+    "net_transfers": -14758
   },
   "367": {
     "name": "Gakpo",
     "status": "d",
     "news": "Unspecified injury - 75% chance of playing",
     "price": 7.0,
-    "net_transfers": -2676
+    "net_transfers": -2828
   },
   "368": {
     "name": "Szoboszlai",
     "status": "a",
     "news": "",
     "price": 6.9,
-    "net_transfers": -1763
+    "net_transfers": -1718
   },
   "369": {
     "name": "Ngumoha",
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": -64
+    "net_transfers": -60
   },
   "370": {
     "name": "Chiesa",
@@ -3217,14 +3217,14 @@
     "status": "i",
     "news": "Foot injury - Unknown return date",
     "price": 5.8,
-    "net_transfers": -119
+    "net_transfers": -120
   },
   "372": {
     "name": "Mac Allister",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": 737
+    "net_transfers": 765
   },
   "373": {
     "name": "C.Jones",
@@ -3245,7 +3245,7 @@
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 224
+    "net_transfers": 226
   },
   "376": {
     "name": "Bajcetic",
@@ -3259,42 +3259,42 @@
     "status": "a",
     "news": "",
     "price": 6.4,
-    "net_transfers": -112
+    "net_transfers": -115
   },
   "378": {
     "name": "McConnell",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -7
+    "net_transfers": -8
   },
   "379": {
     "name": "Isak",
     "status": "a",
     "news": "",
     "price": 9.2,
-    "net_transfers": -40692
+    "net_transfers": -42119
   },
   "380": {
     "name": "Ekitiké",
     "status": "i",
     "news": "Achilles injury - Unknown return date",
     "price": 7.4,
-    "net_transfers": 4
+    "net_transfers": 3
   },
   "381": {
     "name": "Koumas",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -7
+    "net_transfers": -6
   },
   "382": {
     "name": "Danns",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -13
+    "net_transfers": -14
   },
   "383": {
     "name": "Elliott",
@@ -3308,14 +3308,14 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -5435
+    "net_transfers": -5481
   },
   "627": {
     "name": "Barcola",
     "status": "d",
     "news": "Unspecified injury - 75% chance of playing",
     "price": 8.0,
-    "net_transfers": -3330
+    "net_transfers": -3413
   },
   "678": {
     "name": "Chambers",
@@ -3343,63 +3343,63 @@
     "status": "a",
     "news": "",
     "price": 6.8,
-    "net_transfers": -20
+    "net_transfers": -60
   },
   "237": {
     "name": "Ndiaye",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -1967
+    "net_transfers": -2034
   },
   "384": {
     "name": "Donnarumma",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -1868
+    "net_transfers": -1937
   },
   "386": {
     "name": "Bettinelli",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 3
+    "net_transfers": 2
   },
   "387": {
     "name": "O'Reilly",
     "status": "a",
     "news": "",
     "price": 6.1,
-    "net_transfers": -1353
+    "net_transfers": -1396
   },
   "388": {
     "name": "Guéhi",
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": -2719
+    "net_transfers": -2806
   },
   "389": {
     "name": "Matheus N.",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": -190
+    "net_transfers": -200
   },
   "390": {
     "name": "Rúben",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": -137
+    "net_transfers": -142
   },
   "391": {
     "name": "Gvardiol",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 3753
+    "net_transfers": 3952
   },
   "392": {
     "name": "Aït-Nouri",
@@ -3413,7 +3413,7 @@
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -55
+    "net_transfers": -60
   },
   "394": {
     "name": "Alleyne",
@@ -3427,7 +3427,7 @@
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": -5
+    "net_transfers": -4
   },
   "396": {
     "name": "Vitor Reis",
@@ -3441,28 +3441,28 @@
     "status": "a",
     "news": "",
     "price": 8.1,
-    "net_transfers": -374
+    "net_transfers": -386
   },
   "398": {
     "name": "Foden",
     "status": "a",
     "news": "",
     "price": 6.7,
-    "net_transfers": -360
+    "net_transfers": -369
   },
   "399": {
     "name": "Cherki",
     "status": "a",
     "news": "",
     "price": 7.4,
-    "net_transfers": -10395
+    "net_transfers": -10850
   },
   "400": {
     "name": "Doku",
     "status": "a",
     "news": "",
     "price": 7.4,
-    "net_transfers": 1264
+    "net_transfers": 1373
   },
   "402": {
     "name": "Rodrigo",
@@ -3483,7 +3483,7 @@
     "status": "i",
     "news": "Unspecified injury - Unknown return date",
     "price": 5.3,
-    "net_transfers": -20
+    "net_transfers": -21
   },
   "407": {
     "name": "Echeverri",
@@ -3518,28 +3518,28 @@
     "status": "a",
     "news": "",
     "price": 15.9,
-    "net_transfers": 8113
+    "net_transfers": 8380
   },
   "481": {
     "name": "Anderson",
     "status": "a",
     "news": "",
     "price": 6.2,
-    "net_transfers": 261
+    "net_transfers": 289
   },
   "587": {
     "name": "Rulli",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -1
+    "net_transfers": 0
   },
   "616": {
     "name": "Bouaddi",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 78
+    "net_transfers": 79
   },
   "621": {
     "name": "McAidoo",
@@ -3553,7 +3553,7 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -39
+    "net_transfers": -42
   },
   "628": {
     "name": "Allan",
@@ -3574,35 +3574,35 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -250
+    "net_transfers": -256
   },
   "131": {
     "name": "Baleba",
     "status": "i",
     "news": "Hamstring injury - Expected back 1 Feb",
     "price": 4.8,
-    "net_transfers": -45
+    "net_transfers": -43
   },
   "162": {
     "name": "Andrey Santos",
     "status": "a",
     "news": "",
     "price": 4.6,
-    "net_transfers": -55
+    "net_transfers": -56
   },
   "325": {
     "name": "Darlow",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -2
+    "net_transfers": -4
   },
   "412": {
     "name": "Lammens",
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": -1136
+    "net_transfers": -1160
   },
   "413": {
     "name": "Bayindir",
@@ -3637,35 +3637,35 @@
     "status": "a",
     "news": "",
     "price": 4.6,
-    "net_transfers": 11
+    "net_transfers": 9
   },
   "418": {
     "name": "Maguire",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -340
+    "net_transfers": -345
   },
   "419": {
     "name": "Martinez",
     "status": "d",
     "news": "Unspecified injury - 50% chance of playing",
     "price": 4.8,
-    "net_transfers": -193
+    "net_transfers": -199
   },
   "420": {
     "name": "Yoro",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 4.8,
-    "net_transfers": -120
+    "net_transfers": -121
   },
   "421": {
     "name": "Heaven",
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": -35
+    "net_transfers": -34
   },
   "422": {
     "name": "Mazraoui",
@@ -3679,7 +3679,7 @@
     "status": "a",
     "news": "",
     "price": 4.2,
-    "net_transfers": -181
+    "net_transfers": -187
   },
   "424": {
     "name": "Amass",
@@ -3700,49 +3700,49 @@
     "status": "a",
     "news": "",
     "price": 11.7,
-    "net_transfers": 6360
+    "net_transfers": 6564
   },
   "427": {
     "name": "Mbeumo",
     "status": "a",
     "news": "",
     "price": 7.5,
-    "net_transfers": -2969
+    "net_transfers": -3020
   },
   "428": {
     "name": "Cunha",
     "status": "a",
     "news": "",
     "price": 7.7,
-    "net_transfers": -1077
+    "net_transfers": -1101
   },
   "429": {
     "name": "Rashford",
     "status": "a",
     "news": "",
     "price": 6.8,
-    "net_transfers": 545
+    "net_transfers": 561
   },
   "430": {
     "name": "Mount",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": -3
+    "net_transfers": -4
   },
   "431": {
     "name": "Amad",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -39
+    "net_transfers": -43
   },
   "432": {
     "name": "Mainoo",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -107
+    "net_transfers": -110
   },
   "433": {
     "name": "Ugarte",
@@ -3784,35 +3784,35 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -47
+    "net_transfers": -50
   },
   "439": {
     "name": "Šeško",
     "status": "i",
     "news": "Shin injury - Unknown return date",
     "price": 6.8,
-    "net_transfers": -109
+    "net_transfers": -110
   },
   "440": {
     "name": "Zirkzee",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -41
+    "net_transfers": -45
   },
   "441": {
     "name": "Obi",
     "status": "u",
     "news": "Has joined Willem II on loan for the rest of the season",
     "price": 4.5,
-    "net_transfers": -123
+    "net_transfers": -127
   },
   "683": {
     "name": "Armer",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": 7
+    "net_transfers": 6
   },
   "684": {
     "name": "Munro",
@@ -3826,21 +3826,21 @@
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -10
+    "net_transfers": -11
   },
   "442": {
     "name": "Pope",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -85
+    "net_transfers": -86
   },
   "443": {
     "name": "Gillespie",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -2
+    "net_transfers": -3
   },
   "444": {
     "name": "Jaouen",
@@ -3854,98 +3854,98 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -424
+    "net_transfers": -443
   },
   "446": {
     "name": "Schär",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 5
+    "net_transfers": 3
   },
   "447": {
     "name": "Botman",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -54
+    "net_transfers": -60
   },
   "448": {
     "name": "Burn",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -219
+    "net_transfers": -209
   },
   "449": {
     "name": "Hall",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": 8630
+    "net_transfers": 8731
   },
   "450": {
     "name": "Livramento",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 4.8,
-    "net_transfers": -31
+    "net_transfers": -33
   },
   "451": {
     "name": "A.Murphy",
     "status": "u",
     "news": "Has joined FC Kaiserslautern on loan for the rest of the season",
     "price": 4.0,
-    "net_transfers": -5
+    "net_transfers": -6
   },
   "453": {
     "name": "Barnes",
     "status": "a",
     "news": "",
     "price": 6.6,
-    "net_transfers": 37142
+    "net_transfers": 38132
   },
   "454": {
     "name": "Elanga",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": -288
+    "net_transfers": -293
   },
   "456": {
     "name": "J.Ramsey",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": 58
+    "net_transfers": 59
   },
   "457": {
     "name": "J.Murphy",
     "status": "a",
     "news": "",
     "price": 5.9,
-    "net_transfers": 421
+    "net_transfers": 454
   },
   "458": {
     "name": "Joelinton",
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": 42
+    "net_transfers": 44
   },
   "459": {
     "name": "L.Miley",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": 10
+    "net_transfers": 11
   },
   "460": {
     "name": "Willock",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": -144
+    "net_transfers": -142
   },
   "461": {
     "name": "Touré",
@@ -3973,7 +3973,7 @@
     "status": "a",
     "news": "",
     "price": 5.7,
-    "net_transfers": -2749
+    "net_transfers": -2770
   },
   "465": {
     "name": "Osula",
@@ -3994,7 +3994,7 @@
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": -4
+    "net_transfers": -5
   },
   "567": {
     "name": "Horníček",
@@ -4008,7 +4008,7 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -418
+    "net_transfers": -424
   },
   "609": {
     "name": "Shahar",
@@ -4022,14 +4022,14 @@
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": 3306
+    "net_transfers": 3375
   },
   "659": {
     "name": "Miley",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 15
+    "net_transfers": 13
   },
   "663": {
     "name": "Pivas",
@@ -4043,7 +4043,7 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -20
+    "net_transfers": -23
   },
   "665": {
     "name": "Mills",
@@ -4064,28 +4064,28 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 72
+    "net_transfers": 73
   },
   "167": {
     "name": "Delap",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 4418
+    "net_transfers": 4552
   },
   "201": {
     "name": "Muñoz",
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -701
+    "net_transfers": -722
   },
   "467": {
     "name": "Sels",
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": -194
+    "net_transfers": -205
   },
   "468": {
     "name": "John",
@@ -4099,7 +4099,7 @@
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -1494
+    "net_transfers": -1533
   },
   "470": {
     "name": "Morato",
@@ -4113,28 +4113,28 @@
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": -6
+    "net_transfers": -4
   },
   "472": {
     "name": "Murillo",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -196
+    "net_transfers": -200
   },
   "473": {
     "name": "Aina",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -168
+    "net_transfers": -177
   },
   "474": {
     "name": "Jair Cunha",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -17
+    "net_transfers": -16
   },
   "475": {
     "name": "Savona",
@@ -4148,7 +4148,7 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": -33
+    "net_transfers": -37
   },
   "477": {
     "name": "Abbott",
@@ -4162,21 +4162,21 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 2
+    "net_transfers": 1
   },
   "479": {
     "name": "Bindon",
     "status": "u",
     "news": "Has joined Charlton Athletic on loan for the rest of the season",
     "price": 4.0,
-    "net_transfers": -14
+    "net_transfers": -15
   },
   "480": {
     "name": "Gibbs-White",
     "status": "a",
     "news": "",
     "price": 8.0,
-    "net_transfers": -10059
+    "net_transfers": -10244
   },
   "482": {
     "name": "Hudson-Odoi",
@@ -4190,7 +4190,7 @@
     "status": "a",
     "news": "",
     "price": 5.4,
-    "net_transfers": 277
+    "net_transfers": 289
   },
   "484": {
     "name": "Hutchinson",
@@ -4218,35 +4218,35 @@
     "status": "d",
     "news": "Muscular injury - 75% chance of playing",
     "price": 4.7,
-    "net_transfers": -5
+    "net_transfers": -6
   },
   "488": {
     "name": "I.Sangaré",
     "status": "a",
     "news": "",
     "price": 4.6,
-    "net_transfers": 48
+    "net_transfers": 46
   },
   "489": {
     "name": "Yates",
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -85
+    "net_transfers": -87
   },
   "490": {
     "name": "Wood",
     "status": "i",
     "news": "Hamstring injury - Expected back 5 Jan",
     "price": 5.6,
-    "net_transfers": -281
+    "net_transfers": -284
   },
   "491": {
     "name": "Igor Jesus",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": 59
+    "net_transfers": 60
   },
   "493": {
     "name": "Kalimuendo",
@@ -4260,7 +4260,7 @@
     "status": "a",
     "news": "",
     "price": 4.9,
-    "net_transfers": 89
+    "net_transfers": 90
   },
   "581": {
     "name": "Diomande",
@@ -4288,77 +4288,77 @@
     "status": "a",
     "news": "",
     "price": 5.2,
-    "net_transfers": -3398
+    "net_transfers": -3462
   },
   "147": {
     "name": "Tosin",
     "status": "i",
     "news": "Calf injury - Expected back 6 Jan",
     "price": 4.3,
-    "net_transfers": -24
+    "net_transfers": -25
   },
   "401": {
     "name": "Marmoush",
     "status": "a",
     "news": "",
     "price": 7.0,
-    "net_transfers": -1060
+    "net_transfers": -1077
   },
   "403": {
     "name": "Sávio",
     "status": "i",
     "news": "Hamstring injury - Unknown return date",
     "price": 6.4,
-    "net_transfers": -58
+    "net_transfers": -59
   },
   "455": {
     "name": "Tonali",
     "status": "a",
     "news": "",
     "price": 5.1,
-    "net_transfers": -486
+    "net_transfers": -492
   },
   "494": {
     "name": "Vicario",
     "status": "u",
     "news": "Has joined Juventus on loan for the rest of the season",
     "price": 4.5,
-    "net_transfers": -12
+    "net_transfers": -13
   },
   "495": {
     "name": "Austin",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -118
+    "net_transfers": -124
   },
   "496": {
     "name": "Kinsky",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -152
+    "net_transfers": -154
   },
   "497": {
     "name": "Dubravka",
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": -631
+    "net_transfers": -633
   },
   "498": {
     "name": "Senesi",
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -584
+    "net_transfers": -591
   },
   "499": {
     "name": "Pedro Porro",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": -218
+    "net_transfers": -233
   },
   "500": {
     "name": "Romero",
@@ -4372,14 +4372,14 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -1916
+    "net_transfers": -1967
   },
   "503": {
     "name": "Van de Ven",
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 179
+    "net_transfers": 188
   },
   "505": {
     "name": "Spence",
@@ -4407,21 +4407,21 @@
     "status": "a",
     "news": "",
     "price": 3.8,
-    "net_transfers": 306
+    "net_transfers": 321
   },
   "509": {
     "name": "Byfield",
     "status": "a",
     "news": "",
     "price": 4.0,
-    "net_transfers": -9
+    "net_transfers": -11
   },
   "510": {
     "name": "Rowswell",
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": 11
+    "net_transfers": 10
   },
   "511": {
     "name": "Souza",
@@ -4435,7 +4435,7 @@
     "status": "a",
     "news": "",
     "price": 6.4,
-    "net_transfers": -1360
+    "net_transfers": -1387
   },
   "513": {
     "name": "Xavi",
@@ -4449,14 +4449,14 @@
     "status": "a",
     "news": "",
     "price": 5.6,
-    "net_transfers": -63
+    "net_transfers": -67
   },
   "515": {
     "name": "Maddison",
     "status": "a",
     "news": "",
     "price": 6.2,
-    "net_transfers": 14159
+    "net_transfers": 14510
   },
   "516": {
     "name": "Bentancur",
@@ -4498,14 +4498,14 @@
     "status": "a",
     "news": "",
     "price": 6.5,
-    "net_transfers": -17
+    "net_transfers": -15
   },
   "522": {
     "name": "Gray",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -75
+    "net_transfers": -78
   },
   "523": {
     "name": "Moore",
@@ -4519,21 +4519,21 @@
     "status": "a",
     "news": "",
     "price": 4.3,
-    "net_transfers": -133
+    "net_transfers": -139
   },
   "525": {
     "name": "Fernandes",
     "status": "a",
     "news": "",
     "price": 5.5,
-    "net_transfers": -96
+    "net_transfers": -102
   },
   "526": {
     "name": "Solanke",
     "status": "a",
     "news": "",
     "price": 5.8,
-    "net_transfers": -172
+    "net_transfers": -184
   },
   "527": {
     "name": "Richarlison",
@@ -4547,7 +4547,7 @@
     "status": "u",
     "news": "Has joined Leyton Orient permanently",
     "price": 4.5,
-    "net_transfers": -172
+    "net_transfers": -174
   },
   "578": {
     "name": "Mudryk",
@@ -4561,7 +4561,7 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": -37
+    "net_transfers": -40
   },
   "671": {
     "name": "Gunter",
@@ -4582,14 +4582,14 @@
     "status": "a",
     "news": "",
     "price": 5.0,
-    "net_transfers": 201
+    "net_transfers": 205
   },
   "529": {
     "name": "Roefs",
     "status": "a",
     "news": "",
     "price": 4.8,
-    "net_transfers": -366
+    "net_transfers": -365
   },
   "530": {
     "name": "Patterson",
@@ -4610,28 +4610,28 @@
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": -38
+    "net_transfers": -39
   },
   "533": {
     "name": "Mukiele",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 355
+    "net_transfers": 369
   },
   "534": {
     "name": "Hume",
     "status": "a",
     "news": "",
     "price": 4.1,
-    "net_transfers": 5192
+    "net_transfers": 5367
   },
   "535": {
     "name": "Alderete",
     "status": "d",
     "news": "Illness - 75% chance of playing",
     "price": 4.8,
-    "net_transfers": -39
+    "net_transfers": -40
   },
   "536": {
     "name": "Reinildo",
@@ -4659,7 +4659,7 @@
     "status": "a",
     "news": "",
     "price": 3.9,
-    "net_transfers": 1567
+    "net_transfers": 1621
   },
   "540": {
     "name": "Masuaku",
@@ -4673,35 +4673,35 @@
     "status": "d",
     "news": "Muscular injury - 25% chance of playing",
     "price": 4.4,
-    "net_transfers": -56
+    "net_transfers": -60
   },
   "542": {
     "name": "E.Le Fée",
     "status": "d",
     "news": "Knee injury - 50% chance of playing",
     "price": 5.6,
-    "net_transfers": -800
+    "net_transfers": -818
   },
   "543": {
     "name": "Diarra",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 7
+    "net_transfers": 6
   },
   "544": {
     "name": "Xhaka",
     "status": "i",
     "news": "Calf injury - Unknown return date",
     "price": 5.2,
-    "net_transfers": -521
+    "net_transfers": -533
   },
   "545": {
     "name": "Sadiki",
     "status": "a",
     "news": "",
     "price": 4.7,
-    "net_transfers": 529
+    "net_transfers": 540
   },
   "546": {
     "name": "Adingra",
@@ -4729,7 +4729,7 @@
     "status": "i",
     "news": "Hamstring injury - Expected back 16 Jan",
     "price": 5.2,
-    "net_transfers": -27
+    "net_transfers": -28
   },
   "550": {
     "name": "Jocelin.T",
@@ -4750,28 +4750,28 @@
     "status": "i",
     "news": "Unspecified injury - Unknown return date",
     "price": 5.6,
-    "net_transfers": -1867
+    "net_transfers": -1894
   },
   "553": {
     "name": "Isidor",
     "status": "a",
     "news": "",
     "price": 5.3,
-    "net_transfers": 58
+    "net_transfers": 59
   },
   "612": {
     "name": "Methalie",
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": -1
+    "net_transfers": 0
   },
   "613": {
     "name": "Ahoka",
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 329
+    "net_transfers": 344
   },
   "646": {
     "name": "Fofana",
@@ -4785,7 +4785,7 @@
     "status": "a",
     "news": "",
     "price": 4.4,
-    "net_transfers": 128
+    "net_transfers": 134
   },
   "668": {
     "name": "Tutierov",
@@ -4820,6 +4820,6 @@
     "status": "a",
     "news": "",
     "price": 4.5,
-    "net_transfers": 16
+    "net_transfers": 17
   }
 }
