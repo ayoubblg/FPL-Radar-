@@ -104,13 +104,4 @@ def main():
             "status": status,
             "news": news,
             "price": price,
-            "net_transfers": net_transfers,
-        }
-
-        is_mine = name.lower() in watched
-        if is_mine:
-            my_players_info.append((ep_next + form * 0.5, name, status))
-            if status in ("i", "s", "u") or (status == "d" and news):
-                flagged_players.append((name, status, news, price, pos))
-                            
-                
+            "net_transfers": net_
