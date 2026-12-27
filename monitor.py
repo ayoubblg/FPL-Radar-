@@ -405,6 +405,7 @@ def resolve_picks_from_preview(elements, players_preview):
 def generate_ai_verdict(report_payload):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
+        print("GEMINI_ERR: missing GEMINI_API_KEY")
         return ""
     prompt = (
         "أنت محلل فانتازي الدوري الإنجليزي (FPL) محترف. اكتب 3 نقاط قصيرة ومباشرة بالعربية "
@@ -412,6 +413,7 @@ def generate_ai_verdict(report_payload):
         "3) قرار التبديل/الاحتفاظ مع احترام حد 3 لاعبين من نفس النادي والميزانية والتبديلات المجانية. "
         f"{json.dumps(report_payload, ensure_ascii=False)[:6500]}"
     )
+    r = None
     try:
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -425,8 +427,14 @@ def generate_ai_verdict(report_payload):
         r.raise_for_status()
         data = r.json()
         parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-        return "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
-    except Exception:
+        text = "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
+        if not text:
+            print("GEMINI_ERR: empty response text", str(data)[:300])
+        return text
+    except Exception as e:
+        print("GEMINI_ERR:", type(e).__name__, str(e)[:300])
+        if r is not None:
+            print("GEMINI_RESP:", r.status_code, (r.text or "")[:400])
         return ""
 
 
