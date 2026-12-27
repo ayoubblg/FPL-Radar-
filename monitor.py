@@ -69,6 +69,18 @@ def fetch_next_fixtures_map(next_event_id, teams_by_id):
     return fmap
 
 
+def fetch_entry_picks(entry_id, event_id):
+    if not entry_id or not event_id:
+        return [], 0.0
+    url = f"https://fantasy.premierleague.com/api/entry/{entry_id}/event/{event_id}/picks/"
+    r = requests.get(url, timeout=20)
+    if r.status_code != 200:
+        return [], 0.0
+    data = r.json()
+    bank = round(float(data.get("entry_history", {}).get("bank", 0)) / 10.0, 1)
+    return data.get("picks", []), bank
+
+
 def get_next_event(events):
     now = datetime.now(timezone.utc)
     upcoming = []
@@ -175,6 +187,34 @@ def build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100
     return selected[:15]
 
 
+def normalize_name(s):
+    return "".join(ch for ch in (s or "").lower() if ch.isalnum())
+
+
+def resolve_picks_from_preview(elements, players_preview):
+    if not players_preview:
+        return []
+    index = {}
+    for el in elements:
+        key = normalize_name(el.get("web_name"))
+        if key:
+            index.setdefault(key, []).append(el)
+
+    picks = []
+    used_ids = set()
+    for raw_name in players_preview:
+        key = normalize_name(raw_name)
+        matches = index.get(key, [])
+        if not matches:
+            continue
+        chosen = next((m for m in matches if m["id"] not in used_ids), matches[0])
+        used_ids.add(chosen["id"])
+        picks.append({"element": chosen["id"], "position": len(picks) + 1})
+        if len(picks) == 15:
+            break
+    return picks
+
+
 def main():
     team_cfg = load_json("team.json", {"picks": [], "bank": 0.0, "free_transfers": 1})
     prev_report = load_json("latest_report.json", {})
@@ -194,6 +234,17 @@ def main():
 
     picks = team_cfg.get("picks", [])
     bank_millions = float(team_cfg.get("bank", 0.0))
+
+    entry_id = team_cfg.get("entry_id")
+    if not picks and entry_id:
+        current_event_id = next((e["id"] for e in events if e.get("is_current")), None)
+        ev_for_picks = current_event_id or (int(next_event_id) - 1 if next_event_id else None)
+        picks, fetched_bank = fetch_entry_picks(entry_id, ev_for_picks)
+        if fetched_bank and not bank_millions:
+            bank_millions = fetched_bank
+
+    if not picks and team_cfg.get("players_preview"):
+        picks = resolve_picks_from_preview(elements, team_cfg["players_preview"])
 
     squad = []
     for pk in picks:
