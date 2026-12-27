@@ -52,6 +52,23 @@ def save_json_file(path: str, data) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def score_player(p: dict) -> float:
+    ep = float(p.get("ep_next") or 0.0)
+    form = float(p.get("form") or 0.0)
+    chance = float(p.get("chance") if p.get("chance") is not None else 100)
+    status = p.get("status", "a")
+
+    if status == "a":
+        penalty = 0.0
+    elif status == "d":
+        penalty = 2.5
+    else:
+        penalty = 6.0
+
+    raw_score = (ep * 0.75 + form * 0.25) * (chance / 100.0) - penalty
+    return round(max(0.0, raw_score), 2)
+
+
 def build_player_record(p: dict, teams_map: dict) -> dict:
     team_id = p.get("team")
     team = teams_map.get(team_id, {})
@@ -104,73 +121,68 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
     return record
 
 
-def score_player(p: dict) -> float:
-    ep = float(p.get("ep_next") or 0.0)
-    form = float(p.get("form") or 0.0)
-    chance = float(p.get("chance") if p.get("chance") is not None else 100)
-    status = p.get("status", "a")
-
-    if status == "a":
-        penalty = 0.0
-    elif status == "d":
-        penalty = 2.5
-    else:
-        penalty = 6.0
-
-    raw_score = (ep * 0.75 + form * 0.25) * (chance / 100.0) - penalty
-    return round(max(0.0, raw_score), 2)
-
-
-def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> list:
+def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tuple:
     elements_map = {e.get("id"): e for e in elements}
     raw_ids = team_cfg.get("player_ids", [])
-    player_ids = [int(x) for x in raw_ids if isinstance(x, (int, float, str)) and str(x).strip().isdigit()]
+    player_ids = [
+        int(x)
+        for x in raw_ids
+        if isinstance(x, (int, float, str)) and str(x).strip().isdigit()
+    ]
 
     squad = []
     seen_ids = set()
 
-    if player_ids:
-        for pid in player_ids:
-            if pid in seen_ids:
-                continue
-            raw = elements_map.get(pid)
-            if raw:
-                seen_ids.add(pid)
-                squad.append(build_player_record(raw, teams_map))
-        return squad
+    for pid in player_ids:
+        if pid in seen_ids:
+            continue
+        raw = elements_map.get(pid)
+        if raw:
+            seen_ids.add(pid)
+            squad.append(build_player_record(raw, teams_map))
 
     player_names = [
         str(n).strip().lower()
         for n in team_cfg.get("player_names", [])
         if str(n).strip()
     ]
-    if not player_names:
-        return []
 
-    records = [build_player_record(e, teams_map) for e in elements]
-    for query in player_names:
-        cleaned = query.replace(".", "").replace("'", "").strip()
-        matches = []
-        for rec in records:
-            pid = rec.get("id")
-            if pid in seen_ids:
-                continue
-            web = (rec.get("name") or "").lower().replace(".", "").replace("'", "")
-            if web == cleaned or cleaned in web.split():
-                matches.append(rec)
-        if not matches:
+    if not squad and player_names:
+        records = [build_player_record(e, teams_map) for e in elements]
+        for query in player_names:
+            cleaned = query.replace(".", "").replace("'", "").strip()
             matches = [
                 rec
                 for rec in records
                 if rec.get("id") not in seen_ids
-                and cleaned in (rec.get("name") or "").lower().replace(".", "").replace("'", "")
+                and (
+                    (rec.get("name") or "").lower().replace(".", "").replace("'", "") == cleaned
+                    or cleaned in (rec.get("name") or "").lower().replace(".", "").replace("'", "").split()
+                )
             ]
-        if matches:
-            best = sorted(matches, key=lambda r: (float(r.get("score", 0)), float(r.get("ep_next", 0))), reverse=True)[0]
-            seen_ids.add(best.get("id"))
-            squad.append(best)
+            if not matches:
+                matches = [
+                    rec
+                    for rec in records
+                    if rec.get("id") not in seen_ids
+                    and cleaned in (rec.get("name") or "").lower().replace(".", "").replace("'", "")
+                ]
+            if matches:
+                best = sorted(
+                    matches,
+                    key=lambda r: (float(r.get("score", 0)), float(r.get("ep_next", 0))),
+                    reverse=True,
+                )[0]
+                seen_ids.add(best.get("id"))
+                squad.append(best)
 
-    return squad
+    debug_counts = {
+        "elements_total": len(elements),
+        "ids_count": len(player_ids),
+        "names_count": len(player_names),
+        "squad_count": len(squad),
+    }
+    return squad, debug_counts
 
 
 def build_decision_engine(squad: list, market_top: list, bank_millions: float) -> dict:
@@ -200,7 +212,10 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
             if p.get("pos") == sell_target.get("pos")
             and float(p.get("price", 999)) <= max_budget
         ]
-        same_pos.sort(key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))), reverse=True)
+        same_pos.sort(
+            key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))),
+            reverse=True,
+        )
         for p in same_pos[:3]:
             gain = round(float(p.get("score", 0)) - float(sell_target.get("score", 0)), 2)
             buy_suggestions.append(
@@ -303,7 +318,7 @@ def main() -> None:
     team_cfg = load_json_file(TEAM_FILE, {"bank_millions": 0.0, "player_ids": [], "player_names": []})
     bank_millions = float(team_cfg.get("bank_millions", 0.0))
 
-    squad = resolve_squad_records(team_cfg, elements, teams_map)
+    squad, debug_counts = resolve_squad_records(team_cfg, elements, teams_map)
 
     all_records = [build_player_record(e, teams_map) for e in elements]
     market_top = sorted(
@@ -338,6 +353,7 @@ def main() -> None:
         "squad": squad,
         "market_top": market_top,
         "decision_engine": decision_engine,
+        "debug_counts": debug_counts,
     }
 
     save_json_file(REPORT_FILE, report)
