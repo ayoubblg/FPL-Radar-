@@ -1,21 +1,7 @@
 {
-  "bank_millions": 5.4,
+  "draft_mode": true,
+  "squad_budget_millions": 100.0,
+  "bank_millions": 5.1,
   "player_ids": [],
-  "player_names": [
-    "Trafford",
-    "Verbruggen",
-    "De Cuyper",
-    "Gvardiol",
-    "Hall",
-    "Hume",
-    "O'Nien",
-    "Barnes",
-    "Dango",
-    "Manzano",
-    "Maddison",
-    "Gomez",
-    "Haaland",
-    "Jackson",
-    "Calvert-Lewin"
-  ]
+  "player_names": []
 }
