@@ -79,7 +79,7 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
     else:
         chance = int(chance_raw)
 
-    return {
+    record = {
         "id": p.get("id"),
         "code": code,
         "name": p.get("web_name") or p.get("second_name") or "",
@@ -100,6 +100,77 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
             else ""
         ),
     }
+    record["score"] = score_player(record)
+    return record
+
+
+def score_player(p: dict) -> float:
+    ep = float(p.get("ep_next") or 0.0)
+    form = float(p.get("form") or 0.0)
+    chance = float(p.get("chance") if p.get("chance") is not None else 100)
+    status = p.get("status", "a")
+
+    if status == "a":
+        penalty = 0.0
+    elif status == "d":
+        penalty = 2.5
+    else:
+        penalty = 6.0
+
+    raw_score = (ep * 0.75 + form * 0.25) * (chance / 100.0) - penalty
+    return round(max(0.0, raw_score), 2)
+
+
+def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> list:
+    elements_map = {e.get("id"): e for e in elements}
+    raw_ids = team_cfg.get("player_ids", [])
+    player_ids = [int(x) for x in raw_ids if isinstance(x, (int, float, str)) and str(x).strip().isdigit()]
+
+    squad = []
+    seen_ids = set()
+
+    if player_ids:
+        for pid in player_ids:
+            if pid in seen_ids:
+                continue
+            raw = elements_map.get(pid)
+            if raw:
+                seen_ids.add(pid)
+                squad.append(build_player_record(raw, teams_map))
+        return squad
+
+    player_names = [
+        str(n).strip().lower()
+        for n in team_cfg.get("player_names", [])
+        if str(n).strip()
+    ]
+    if not player_names:
+        return []
+
+    records = [build_player_record(e, teams_map) for e in elements]
+    for query in player_names:
+        cleaned = query.replace(".", "").replace("'", "").strip()
+        matches = []
+        for rec in records:
+            pid = rec.get("id")
+            if pid in seen_ids:
+                continue
+            web = (rec.get("name") or "").lower().replace(".", "").replace("'", "")
+            if web == cleaned or cleaned in web.split():
+                matches.append(rec)
+        if not matches:
+            matches = [
+                rec
+                for rec in records
+                if rec.get("id") not in seen_ids
+                and cleaned in (rec.get("name") or "").lower().replace(".", "").replace("'", "")
+            ]
+        if matches:
+            best = sorted(matches, key=lambda r: (float(r.get("score", 0)), float(r.get("ep_next", 0))), reverse=True)[0]
+            seen_ids.add(best.get("id"))
+            squad.append(best)
+
+    return squad
 
 
 def build_decision_engine(squad: list, market_top: list, bank_millions: float) -> dict:
@@ -107,12 +178,20 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
     candidates = [p for p in market_top if p.get("id") not in squad_ids]
 
     sell_target = (
-        min(squad, key=lambda p: (float(p.get("ep_next", 0)), -float(p.get("price", 0))))
+        min(
+            squad,
+            key=lambda p: (
+                float(p.get("score", 0)),
+                float(p.get("ep_next", 0)),
+                -float(p.get("price", 0)),
+            ),
+        )
         if squad
         else None
     )
 
     buy_suggestions = []
+    max_budget = None
     if sell_target:
         max_budget = round(float(bank_millions) + float(sell_target.get("price", 0)), 2)
         same_pos = [
@@ -121,8 +200,9 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
             if p.get("pos") == sell_target.get("pos")
             and float(p.get("price", 999)) <= max_budget
         ]
-        same_pos.sort(key=lambda p: float(p.get("ep_next", 0)), reverse=True)
+        same_pos.sort(key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))), reverse=True)
         for p in same_pos[:3]:
+            gain = round(float(p.get("score", 0)) - float(sell_target.get("score", 0)), 2)
             buy_suggestions.append(
                 {
                     "id": p.get("id"),
@@ -130,13 +210,42 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
                     "team_short": p.get("team_short"),
                     "price": p.get("price"),
                     "ep_next": p.get("ep_next"),
-                    "reason": f"نفس المركز ({p.get('pos_label')}) وضمن الميزانية المتاحة (£{max_budget}m)",
+                    "score": p.get("score"),
+                    "gain_vs_sell": gain,
+                    "reason": (
+                        f"نفس المركز ({p.get('pos_label')}) وضمن الميزانية (£{max_budget}m) "
+                        f"| فرق التقييم: {'+' if gain >= 0 else ''}{gain}"
+                    ),
                 }
             )
 
-    ranked = sorted(squad, key=lambda p: float(p.get("ep_next", 0)), reverse=True)
+    ready_squad = [p for p in squad if int(p.get("chance", 100)) >= 75]
+    captain_pool = ready_squad if len(ready_squad) >= 2 else squad
+    ranked = sorted(
+        captain_pool,
+        key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))),
+        reverse=True,
+    )
     captain = ranked[0] if len(ranked) > 0 else None
     vice = ranked[1] if len(ranked) > 1 else None
+
+    risky_count = sum(1 for p in squad if p.get("status") != "a" or int(p.get("chance", 100)) < 75)
+    top_gain = buy_suggestions[0]["gain_vs_sell"] if buy_suggestions else 0.0
+
+    analysis_summary = {
+        "squad_count": len(squad),
+        "risky_players": risky_count,
+        "max_upgrade_budget": max_budget if max_budget is not None else round(float(bank_millions), 2),
+        "best_transfer_gain": top_gain,
+        "verdict": (
+            "تشكيلة بلا لاعبين — راجع team.json"
+            if not squad
+            else (
+                f"أولوية البيع: {sell_target.get('name')} (مؤشر {sell_target.get('score')}) "
+                f"وأقصى تحسن متوقع: {'+' if top_gain >= 0 else ''}{top_gain}"
+            )
+        ),
+    }
 
     return {
         "sell": (
@@ -146,7 +255,13 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
                 "team_short": sell_target.get("team_short"),
                 "price": sell_target.get("price"),
                 "ep_next": sell_target.get("ep_next"),
-                "reason": "الأقل تقييماً (ep_next) ضمن التشكيلة الحالية",
+                "score": sell_target.get("score"),
+                "chance": sell_target.get("chance"),
+                "news": sell_target.get("news"),
+                "reason": (
+                    f"الأقل من حيث المؤشر المعدّل بالمخاطرة ({sell_target.get('score')}) "
+                    f"وجاهزية {sell_target.get('chance')}%"
+                ),
             }
             if sell_target
             else None
@@ -154,6 +269,7 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
         "buy_alternatives": buy_suggestions,
         "captain": captain.get("name") if captain else None,
         "vice_captain": vice.get("name") if vice else None,
+        "analysis_summary": analysis_summary,
     }
 
 
@@ -184,24 +300,17 @@ def main() -> None:
     teams = bootstrap.get("teams", [])
     teams_map = {t.get("id"): t for t in teams}
 
-    team_cfg = load_json_file(TEAM_FILE, {"bank_millions": 0.0, "player_ids": []})
+    team_cfg = load_json_file(TEAM_FILE, {"bank_millions": 0.0, "player_ids": [], "player_names": []})
     bank_millions = float(team_cfg.get("bank_millions", 0.0))
-    player_ids = team_cfg.get("player_ids", [])
 
-    elements_map = {e.get("id"): e for e in elements}
-
-    squad = []
-    for pid in player_ids:
-        raw = elements_map.get(pid)
-        if raw:
-            squad.append(build_player_record(raw, teams_map))
+    squad = resolve_squad_records(team_cfg, elements, teams_map)
 
     all_records = [build_player_record(e, teams_map) for e in elements]
     market_top = sorted(
         all_records,
-        key=lambda p: (float(p.get("ep_next", 0)), float(p.get("form", 0))),
+        key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0)), float(p.get("form", 0))),
         reverse=True,
-    )[:35]
+    )[:60]
 
     prev_state = load_json_file(STATE_FILE, {})
     prev_statuses = prev_state.get("statuses", {})
@@ -215,12 +324,10 @@ def main() -> None:
         if prev_statuses.get(pid_str) and prev_statuses.get(pid_str) != st and st != "a":
             alerts.append(f"{p.get('name')} ({p.get('team_short')}): {p.get('status_label')} - {p.get('news')}")
 
-    ranked = sorted(squad, key=lambda p: float(p.get("ep_next", 0)), reverse=True)
-    cap_name = ranked[0]["name"] if len(ranked) > 0 else "—"
-    vice_name = ranked[1]["name"] if len(ranked) > 1 else "—"
-    captain_tip = f"الكابتن المقترح: {cap_name} | النائب: {vice_name}"
-
     decision_engine = build_decision_engine(squad, market_top, bank_millions)
+    cap_name = decision_engine.get("captain") or "—"
+    vice_name = decision_engine.get("vice_captain") or "—"
+    captain_tip = f"الكابتن المقترح: {cap_name} | النائب: {vice_name}"
 
     now_iso = datetime.now(timezone.utc).isoformat()
     report = {
