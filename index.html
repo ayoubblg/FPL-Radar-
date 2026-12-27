@@ -14,9 +14,9 @@
         radial-gradient(ellipse 80% 50% at 85% -10%, rgba(124, 58, 237, 0.34), transparent 60%),
         radial-gradient(ellipse 65% 45% at 10% 15%, rgba(0, 255, 135, 0.12), transparent 55%),
         linear-gradient(180deg, #120422 0%, #090212 100%);
-      --card-bg: rgba(24, 7, 42, 0.76);
-      --card-elevated: rgba(38, 12, 64, 0.86);
-      --card-border: rgba(255, 255, 255, 0.11);
+      --card-bg: rgba(24, 7, 42, 0.78);
+      --card-elevated: rgba(38, 12, 64, 0.88);
+      --card-border: rgba(255, 255, 255, 0.12);
       --accent: #00ff87;
       --accent-soft: rgba(0, 255, 135, 0.14);
       --accent-text: #042113;
@@ -38,9 +38,9 @@
         radial-gradient(ellipse 80% 50% at 80% -10%, rgba(245, 158, 11, 0.22), transparent 60%),
         radial-gradient(ellipse 60% 45% at 15% 10%, rgba(56, 189, 248, 0.10), transparent 55%),
         linear-gradient(180deg, #0d1322 0%, #060911 100%);
-      --card-bg: rgba(13, 20, 36, 0.82);
+      --card-bg: rgba(13, 20, 36, 0.84);
       --card-elevated: rgba(22, 32, 56, 0.92);
-      --card-border: rgba(245, 158, 11, 0.20);
+      --card-border: rgba(245, 158, 11, 0.22);
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.16);
       --accent-text: #1b1002;
@@ -61,9 +61,9 @@
       --bg-gradient:
         radial-gradient(ellipse 80% 45% at 85% -10%, rgba(55, 0, 60, 0.10), transparent 60%),
         linear-gradient(180deg, #f8fafc 0%, #e6ecf3 100%);
-      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-bg: rgba(255, 255, 255, 0.90);
       --card-elevated: rgba(255, 255, 255, 0.98);
-      --card-border: rgba(15, 23, 42, 0.10);
+      --card-border: rgba(15, 23, 42, 0.11);
       --accent: #37003c;
       --accent-soft: rgba(55, 0, 60, 0.08);
       --accent-text: #ffffff;
@@ -91,11 +91,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 18px 16px 40px;
-    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 18px 16px 40px; }
 
     .glass {
       background: var(--card-bg);
@@ -106,372 +102,132 @@
       box-shadow: var(--shadow-lg);
     }
 
-    /* Header */
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding: 18px 22px;
-      margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; padding: 18px 22px; margin-bottom: 14px;
     }
     .brand-row { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
       width: 42px; height: 42px; border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--secondary));
-      color: var(--accent-text);
-      display: grid; place-items: center;
+      color: var(--accent-text); display: grid; place-items: center;
       font-weight: 900; font-size: 1.05rem;
-      box-shadow: 0 6px 20px rgba(0, 255, 135, 0.22);
     }
-    .brand h1 { margin: 0; font-size: 1.32rem; font-weight: 900; letter-spacing: -0.01em; }
+    .brand h1 { margin: 0; font-size: 1.32rem; font-weight: 900; }
     .brand p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      background: var(--accent-soft);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+      background: var(--accent-soft); border: 1px solid var(--card-border);
+      color: var(--text); white-space: nowrap;
     }
-    .pill.accent {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-    }
+    .pill.accent { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .pill.warn { background: rgba(250, 204, 21, 0.16); color: var(--warn); border-color: rgba(250, 204, 21, 0.35); }
+    .pill.danger { background: rgba(255, 40, 130, 0.16); color: var(--danger); border-color: rgba(255, 40, 130, 0.35); }
 
     .btn {
-      cursor: pointer;
-      border: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 11px;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.84rem;
-      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      cursor: pointer; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); padding: 8px 14px; border-radius: 11px; font-family: inherit;
+      font-weight: 800; font-size: 0.84rem; transition: transform 0.16s ease, border-color 0.16s ease;
     }
     .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
-    .btn.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-    }
+    .btn.primary { background: var(--accent); color: var(--accent-text); border: none; }
 
     .theme-select {
-      background: var(--card-elevated);
-      color: var(--text);
-      border: 1px solid var(--card-border);
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
+      background: var(--card-elevated); color: var(--text); border: 1px solid var(--card-border);
+      border-radius: 11px; padding: 8px 12px; font-family: inherit; font-size: 0.82rem; font-weight: 800;
     }
 
-    /* Alert Banner */
     #alertBanner {
-      display: none;
-      margin-bottom: 14px;
-      padding: 13px 18px;
-      border-right: 4px solid var(--accent);
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      display: none; margin-bottom: 14px; padding: 13px 18px;
+      border-right: 4px solid var(--accent); align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
     }
     #alertBanner.show { display: flex; }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
     .tab-btn {
-      flex: 1 0 auto;
-      padding: 11px 16px;
-      border-radius: 13px;
-      border: 1px solid var(--card-border);
-      background: var(--card-bg);
-      color: var(--text);
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
+      flex: 1 0 auto; padding: 11px 16px; border-radius: 13px; border: 1px solid var(--card-border);
+      background: var(--card-bg); color: var(--text); font-family: inherit; font-weight: 800;
+      font-size: 0.88rem; cursor: pointer; white-space: nowrap;
     }
-    .tab-btn:hover { border-color: var(--accent); }
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-      box-shadow: 0 8px 22px rgba(0, 255, 135, 0.22);
-    }
+    .tab-btn.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* KPI Strip */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat-card { padding: 15px 16px; text-align: center; }
     .stat-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
     .stat-card .value { font-size: 1.42rem; font-weight: 900; margin-top: 4px; }
 
-    /* Cards */
     .card { padding: 18px 20px; margin-bottom: 14px; }
-    .card h3 {
-      margin: 0 0 12px;
-      font-size: 1.02rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .card h3 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .card.highlight { border-right: 4px solid var(--accent); }
     .card.warn { border-right: 4px solid var(--warn); }
     .card.danger { border-right: 4px solid var(--danger); }
 
-    /* Pitch Controls */
-    .pitch-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .seg-group {
-      display: inline-flex;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.84rem;
-      padding: 7px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .seg-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
+    .pitch-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .seg-group { display: inline-flex; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 4px; gap: 4px; }
+    .seg-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-weight: 800; font-size: 0.84rem; padding: 7px 14px; border-radius: 9px; cursor: pointer; }
+    .seg-btn.active { background: var(--accent); color: var(--accent-text); }
 
-    /* Broadcast FPL Pitch */
     .pitch {
-      position: relative;
-      border-radius: 22px;
-      border: 2px solid var(--pitch-line);
+      position: relative; border-radius: 22px; border: 2px solid var(--pitch-line);
       padding: 26px 14px 24px;
       background:
-        /* Center circle & halfway line */
         radial-gradient(circle 72px at 50% 50%, transparent 70px, var(--pitch-line) 71px, var(--pitch-line) 73px, transparent 74px),
         linear-gradient(to bottom, transparent calc(50% - 1px), var(--pitch-line) calc(50% - 1px), var(--pitch-line) calc(50% + 1px), transparent calc(50% + 1px)),
-        /* Top penalty box */
         linear-gradient(to bottom, var(--pitch-line) 0 2px, transparent 2px) 50% 0 / 54% 92px no-repeat,
-        /* Perspective grass stripes */
-        repeating-linear-gradient(
-          180deg,
-          var(--pitch-top) 0%,
-          var(--pitch-a) 18%,
-          var(--pitch-b) 36%,
-          var(--pitch-a) 54%,
-          var(--pitch-b) 72%,
-          var(--pitch-a) 100%
-        );
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 22px;
-      min-height: 590px;
-      overflow: hidden;
-      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.35), var(--shadow-lg);
+        repeating-linear-gradient(180deg, var(--pitch-top) 0%, var(--pitch-a) 18%, var(--pitch-b) 36%, var(--pitch-a) 54%, var(--pitch-b) 72%, var(--pitch-a) 100%);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+      min-height: 590px; overflow: hidden; box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.35), var(--shadow-lg);
     }
-
-    .pitch-row {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      flex-wrap: nowrap;
-      gap: 12px;
-      z-index: 2;
-    }
-
+    .pitch-row { position: relative; display: flex; justify-content: center; align-items: flex-end; flex-wrap: nowrap; gap: 12px; z-index: 2; }
     .pitch-row-label {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.68rem;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: rgba(255, 255, 255, 0.72);
-      background: rgba(6, 15, 11, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 2px 9px;
-      border-radius: 999px;
-      pointer-events: none;
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      font-size: 0.68rem; font-weight: 900; color: rgba(255, 255, 255, 0.72);
+      background: rgba(6, 15, 11, 0.42); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2px 9px; border-radius: 999px; pointer-events: none;
     }
 
-    /* Official-style Player Card */
     .player-card {
-      width: 112px;
-      min-width: 88px;
-      flex: 0 1 116px;
+      width: 112px; min-width: 88px; flex: 0 1 116px;
       background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(9, 13, 24, 0.96));
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
-      padding: 8px 6px 7px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      position: relative;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;
+      padding: 8px 6px 7px; text-align: center; cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease; position: relative;
     }
-    .player-card:hover {
-      transform: translateY(-5px) scale(1.03);
-      border-color: var(--accent);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
-    }
-    .player-card.risky {
-      border-color: rgba(250, 204, 21, 0.75);
-    }
-    .player-card.injured {
-      border-color: rgba(255, 40, 130, 0.85);
-    }
+    .player-card:hover { transform: translateY(-5px) scale(1.03); border-color: var(--accent); }
+    .player-card.risky { border-color: rgba(250, 204, 21, 0.78); }
+    .player-card.injured { border-color: rgba(255, 40, 130, 0.88); }
+
     .player-avatar-wrap {
-      width: 64px;
-      height: 70px;
-      margin: 0 auto 4px;
-      border-radius: 10px;
+      width: 64px; height: 70px; margin: 0 auto 4px; border-radius: 10px;
       background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      overflow: hidden;
+      display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
     }
-    .player-avatar-wrap img {
-      width: 60px;
-      height: 68px;
-      object-fit: cover;
-      object-position: top center;
-    }
+    .player-avatar-wrap img { width: 60px; height: 68px; object-fit: cover; object-position: top center; }
     .jersey-badge {
-      width: 54px;
-      height: 54px;
-      margin: auto;
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.76rem;
-      color: var(--accent);
+      width: 54px; height: 54px; margin: auto; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.76rem; color: var(--accent);
     }
     .jersey-badge span { font-size: 0.62rem; color: #cbd5e1; font-weight: 700; }
+    .player-name { font-size: 0.8rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-sub { display: flex; justify-content: center; gap: 4px; font-size: 0.69rem; color: #cbd5e1; margin-top: 2px; font-weight: 700; }
+    .player-score { margin-top: 4px; font-size: 0.72rem; font-weight: 900; color: var(--accent); background: rgba(0, 255, 135, 0.11); border-radius: 7px; padding: 1px 6px; display: inline-block; }
 
-    .player-name {
-      font-size: 0.8rem;
-      font-weight: 900;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 2px;
-    }
-    .player-sub {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.69rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-      font-weight: 700;
-    }
-    .player-score {
-      margin-top: 4px;
-      font-size: 0.72rem;
-      font-weight: 900;
-      color: var(--accent);
-      background: rgba(0, 255, 135, 0.11);
-      border-radius: 7px;
-      padding: 1px 6px;
-      display: inline-block;
-    }
-
-    .badge-cap {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 0.66rem;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 7px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-      z-index: 3;
-    }
-    .badge-status {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      z-index: 3;
-    }
+    .badge-cap { position: absolute; top: 6px; left: 6px; background: var(--accent); color: var(--accent-text); font-size: 0.66rem; font-weight: 900; padding: 2px 7px; border-radius: 7px; z-index: 3; }
+    .badge-status { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; z-index: 3; }
     .badge-status.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
     .badge-status.danger { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
 
-    .bench-strip {
-      padding: 8px 4px 2px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
+    .bench-strip { padding: 8px 4px 2px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
     @media (max-width: 680px) {
       .pitch { padding: 20px 6px 18px; gap: 14px; min-height: 490px; }
@@ -485,55 +241,32 @@
       .player-score { font-size: 0.62rem; padding: 1px 4px; }
     }
 
-    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 11px 10px; border-bottom: 1px solid var(--card-border); text-align: right; }
     th { color: var(--muted); font-weight: 800; font-size: 0.8rem; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 4, 10, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 4, 10, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 480px; padding: 22px; position: relative; }
-    .modal-close {
-      position: absolute; top: 14px; left: 14px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--card-border);
-      color: var(--text); border-radius: 9px;
-      padding: 4px 11px; cursor: pointer; font-weight: 900;
-    }
+    .modal { width: 100%; max-width: 520px; padding: 22px; position: relative; max-height: 92vh; overflow-y: auto; }
+    .modal-close { position: absolute; top: 14px; left: 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--card-border); color: var(--text); border-radius: 9px; padding: 4px 11px; cursor: pointer; font-weight: 900; }
     .modal-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-    .modal-header img {
-      width: 76px; height: 92px; border-radius: 14px;
-      object-fit: cover; object-position: top center;
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .modal-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 8px; margin-bottom: 14px;
-    }
-    .mini-stat {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--card-border);
-      border-radius: 12px; padding: 9px; text-align: center;
-    }
+    .modal-header img { width: 76px; height: 92px; border-radius: 14px; object-fit: cover; object-position: top center; background: rgba(255, 255, 255, 0.08); }
+    .modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mini-stat { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border); border-radius: 12px; padding: 9px; text-align: center; }
     .mini-stat .k { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
     .mini-stat .v { font-size: 1rem; font-weight: 900; margin-top: 2px; }
 
-    .list-item {
-      padding: 11px 14px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--card-border); margin-bottom: 8px;
+    .analyst-box {
+      padding: 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border);
+      margin-bottom: 10px;
     }
+    .analyst-title { font-size: 0.88rem; font-weight: 900; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .analyst-bullets { margin: 0; padding-right: 18px; font-size: 0.87rem; }
+    .analyst-bullets li { margin-bottom: 6px; }
+    .analyst-metrics { font-size: 0.78rem; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--card-border); }
+
+    .list-item { padding: 11px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border); margin-bottom: 8px; }
     .list-item a { color: var(--secondary); text-decoration: none; font-weight: 800; }
     .empty { text-align: center; color: var(--muted); padding: 22px; font-weight: 700; }
   </style>
@@ -582,7 +315,6 @@
       <button class="tab-btn" data-tab="exportTab">تصدير</button>
     </nav>
 
-    <!-- Pitch Tab -->
     <section id="pitchTab" class="tab-panel active">
       <div class="pitch-controls">
         <div class="seg-group">
@@ -593,15 +325,11 @@
       </div>
       <div id="pitchContainer" class="pitch"></div>
       <div class="card glass" style="margin-top:14px;">
-        <h3>
-          <span>الدكة (الاحتياط)</span>
-          <span class="pill" id="benchCountPill">0 لاعبين</span>
-        </h3>
+        <h3><span>الدكة (الاحتياط)</span><span class="pill" id="benchCountPill">0 لاعبين</span></h3>
         <div id="benchContainer" class="bench-strip"></div>
       </div>
     </section>
 
-    <!-- Decisions Tab -->
     <section id="decisionsTab" class="tab-panel">
       <div id="verdictCard" class="card glass highlight"></div>
       <div class="stats-grid" id="decisionStats"></div>
@@ -610,13 +338,11 @@
       <div id="buyCard" class="card glass"></div>
     </section>
 
-    <!-- Compare Tab -->
     <section id="compareTab" class="tab-panel">
       <div class="stats-grid" id="compareStats"></div>
       <div class="card glass" id="compareDetails"></div>
     </section>
 
-    <!-- Accuracy Tab -->
     <section id="accuracyTab" class="tab-panel">
       <div class="card glass">
         <h3>سجل الدقة (فريقي المقترح مقابل المحلل)</h3>
@@ -627,19 +353,11 @@
       </div>
     </section>
 
-    <!-- News Tab -->
     <section id="newsTab" class="tab-panel">
-      <div class="card glass">
-        <h3>التنبيهات الحاسمة</h3>
-        <div id="alertsList"></div>
-      </div>
-      <div class="card glass">
-        <h3>أخبار اللاعبين والدوري المؤثرة</h3>
-        <div id="newsList"></div>
-      </div>
+      <div class="card glass"><h3>التنبيهات الحاسمة</h3><div id="alertsList"></div></div>
+      <div class="card glass"><h3>أخبار اللاعبين والدوري المؤثرة</h3><div id="newsList"></div></div>
     </section>
 
-    <!-- Export Tab -->
     <section id="exportTab" class="tab-panel">
       <div class="card glass">
         <h3>تصدير التقرير الكامل</h3>
@@ -652,7 +370,6 @@
     </section>
   </div>
 
-  <!-- Player Modal -->
   <div class="modal-backdrop" id="playerModal">
     <div class="modal glass">
       <button class="modal-close" id="closeModalBtn">✕</button>
@@ -661,7 +378,10 @@
         <div>
           <h2 id="mName" style="margin:0;font-size:1.25rem;font-weight:900;"></h2>
           <div id="mSub" style="color:var(--muted);font-size:0.88rem;margin-top:4px;font-weight:700;"></div>
-          <div id="mStatus" class="pill" style="margin-top:8px;"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span id="mStatus" class="pill"></span>
+            <span id="mVerdictTag" class="pill accent"></span>
+          </div>
         </div>
       </div>
       <div class="modal-stats">
@@ -672,7 +392,7 @@
         <div class="mini-stat"><div class="k">الملكية</div><div class="v"><bdi dir="ltr" id="mOwn">—</bdi></div></div>
         <div class="mini-stat"><div class="k">الجاهزية</div><div class="v"><bdi dir="ltr" id="mChance">—</bdi></div></div>
       </div>
-      <div class="list-item" id="mAnalysis"></div>
+      <div class="analyst-box" id="mAnalysis"></div>
       <div class="list-item" id="mNews" style="display:none;"></div>
     </div>
   </div>
@@ -687,7 +407,6 @@
     };
     const fmtPrice = (n) => `<bdi dir="ltr">£${Number(n || 0).toFixed(1)}m</bdi>`;
 
-    // Themes
     const themeSelect = document.getElementById("themeSelect");
     const savedTheme = localStorage.getItem("fpl_radar_theme") || "epl-dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
@@ -697,7 +416,6 @@
       localStorage.setItem("fpl_radar_theme", themeSelect.value);
     });
 
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -707,24 +425,112 @@
       });
     });
 
-    // Segmented pitch toggle
     const myBtn = document.getElementById("viewMySquadBtn");
     const anBtn = document.getElementById("viewAnalystSquadBtn");
-    myBtn.addEventListener("click", () => {
-      CURRENT_SQUAD_VIEW = "user";
-      myBtn.classList.add("active"); anBtn.classList.remove("active");
-      renderPitch();
-    });
-    anBtn.addEventListener("click", () => {
-      CURRENT_SQUAD_VIEW = "analyst";
-      anBtn.classList.add("active"); myBtn.classList.remove("active");
-      renderPitch();
-    });
+    myBtn.addEventListener("click", () => { CURRENT_SQUAD_VIEW = "user"; myBtn.classList.add("active"); anBtn.classList.remove("active"); renderPitch(); });
+    anBtn.addEventListener("click", () => { CURRENT_SQUAD_VIEW = "analyst"; anBtn.classList.add("active"); myBtn.classList.remove("active"); renderPitch(); });
 
-    // Modal
     const modal = document.getElementById("playerModal");
     document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    function buildPlayerAnalysis(p) {
+      const de = REPORT?.decision_engine || {};
+      const sellId = de.sell?.id;
+      const buyIds = new Set((de.buy_alternatives || []).map(x => x.id));
+      const isCap = p.name === de.captain;
+      const isVC = p.name === de.vice_captain;
+      const isSell = sellId && p.id === sellId;
+      const isBuyAlt = buyIds.has(p.id);
+
+      const price = Number(p.price || 0);
+      const ep = Number(p.ep_next || 0);
+      const score = Number(p.score || 0);
+      const form = Number(p.form || 0);
+      const own = Number(p.selected_by_percent || 0);
+      const chance = Number(p.chance ?? 100);
+      const status = p.status || "a";
+      const pos = Number(p.pos || 0);
+
+      const valuePerM = price > 0 ? (ep / price) : 0;
+      const formGap = form - ep;
+      const bullets = [];
+
+      // 1. Role & priority verdict
+      let tagText = "احتفاظ منتظم";
+      let tagClass = "pill accent";
+      if (status !== "a" && status !== "d" || chance < 50) {
+        tagText = "خطر غياب مرتفع";
+        tagClass = "pill danger";
+      } else if (isSell) {
+        tagText = "أولوية بيع / تبديل";
+        tagClass = "pill danger";
+      } else if (isCap) {
+        tagText = "خيار كابتنة أول";
+        tagClass = "pill accent";
+      } else if (isVC) {
+        tagText = "نائب كابتن مناسب";
+        tagClass = "pill accent";
+      } else if (isBuyAlt) {
+        tagText = "بديل شراء مرشح";
+        tagClass = "pill warn";
+      } else if (score >= 7.2) {
+        tagText = "ركيزة أساسية";
+        tagClass = "pill accent";
+      } else if (score < 4.5) {
+        tagText = "مراقبة / دكة";
+        tagClass = "pill warn";
+      }
+
+      // 2. Form vs Expected points
+      if (formGap >= 1.5 && ep >= 4.0) {
+        bullets.push(`<strong>زخم أعلى من التوقع:</strong> الفورم (${form.toFixed(1)}) يتفوق على xPts (${ep.toFixed(1)})، مما يعكس حدة تهديفية أو مكافآت إضافية، لكن احذر من ارتداد طبيعي.`);
+      } else if (formGap <= -1.5 && score < 5.5) {
+        bullets.push(`<strong>تراجع في المردود:</strong> الفورم (${form.toFixed(1)}) أضعف من المتوقع (${ep.toFixed(1)})؛ راقب دقائق اللعب قبل تثبيته أساسياً.`);
+      } else if (ep >= 6.0) {
+        bullets.push(`<strong>سقف نقاط مرتفع:</strong> توقعات الجولة (${ep.toFixed(1)} xPts) تمنحه أرضية قوية للخروج بنتيجة مؤثرة.`);
+      } else {
+        bullets.push(`<strong>إيقاع متوازن:</strong> الفورم (${form.toFixed(1)}) يتماشى تقريباً مع المتوقع (${ep.toFixed(1)} xPts) دون شذوذ حاد.`);
+      }
+
+      // 3. Ownership & Price value
+      if (own >= 35) {
+        bullets.push(`<strong>حماية ترتيب (Template):</strong> ملكيته ${own.toFixed(1)}% تجعل غيابه مؤلماً في الترتيب العام، لذا الأفضل التغطية أو الكابتنة الحذرة.`);
+      } else if (own <= 10 && score >= 5.8) {
+        bullets.push(`<strong>ورقة تفاضلية (Differential):</strong> ملكيته المنخفضة (${own.toFixed(1)}%) تمنحك قفزة ترتيب إذا انفجر في الجولة.`);
+      } else {
+        bullets.push(`<strong>انتشار متوسط:</strong> ملكيته (${own.toFixed(1)}%) توازن بين الأمان والتميّز.`);
+      }
+
+      // 4. Position-specific advice
+      if (pos === 1) {
+        bullets.push(price <= 5.0
+          ? `<strong>اقتصاد في الحراسة:</strong> سعر ${price.toFixed(1)}m مناسب إذا كان يحافظ على نظافة شباك أو تصديات جزاء.`
+          : `<strong>حارس متميز:</strong> تبرير سعره (${price.toFixed(1)}m) يتطلب استقراراً دفاعياً لفريقه في الجولة القادمة.`);
+      } else if (pos === 2) {
+        bullets.push(valuePerM >= 1.0
+          ? `<strong>قيمة دفاعية جيدة:</strong> نسبة المتوقع للسعر (${valuePerM.toFixed(2)}) تدعم بقاءه ضمن خط الدفاع.`
+          : `<strong>مراجعة دفاعية:</strong> المدافع بسعر ${price.toFixed(1)}m يحتاج مساهمة هجومية أو شباكاً نظيفة لتبرير استمراره.`);
+      } else if (pos === 3) {
+        bullets.push(score >= 6.5
+          ? `<strong>محرك وسط مؤثر:</strong> مؤشره (${score.toFixed(2)}) يضعه في فئة الأوساط القابلة للثبات.`
+          : `<strong>تقييم خط الوسط:</strong> يتطلب مقارنة مع بدائل بنفس السعر تملك لمسات أخطر داخل الصندوق.`);
+      } else if (pos === 4) {
+        bullets.push(ep >= 5.5
+          ? `<strong>ثقل هجومي:</strong> مهاجم يمتلك ${ep.toFixed(1)} xPts يستحق الأولوية في التشكيل الأساسي.`
+          : `<strong>حساسية التهديف:</strong> المهاجم يعتمد على إنهاء الفرص؛ أي هبوط في الدقائق يرفع احتمال بيعه.`);
+      }
+
+      // 5. Injury / squad-engine note
+      if (chance < 75 || status !== "a") {
+        bullets.push(`<strong>تنبيه جاهزية:</strong> النسبة الحالية ${chance}%${p.news ? ` (${p.news})` : ""} — جهّز بديلاً قوياً في الدكة.`);
+      } else if (isSell && de.sell?.reason) {
+        bullets.push(`<strong>لماذا يظهر في البيع:</strong> ${de.sell.reason}`);
+      }
+
+      const metrics = `قيمة/سعر: <bdi dir="ltr">${valuePerM.toFixed(2)}</bdi> • فرق الفورم: ${fmtSigned(formGap)} • المركز: ${p.pos_label || "—"}`;
+      return { tagText, tagClass, bullets, metrics };
+    }
 
     function openPlayerModal(p) {
       const mPhoto = document.getElementById("mPhoto");
@@ -735,6 +541,12 @@
       document.getElementById("mName").textContent = p.name || "—";
       document.getElementById("mSub").textContent = `${p.pos_label || ""} • ${p.team_short || ""}`;
       document.getElementById("mStatus").textContent = p.status_label || (p.status === "a" ? "جاهز" : "تحت المراقبة");
+
+      const analysis = buildPlayerAnalysis(p);
+      const tagEl = document.getElementById("mVerdictTag");
+      tagEl.className = analysis.tagClass;
+      tagEl.textContent = analysis.tagText;
+
       document.getElementById("mPrice").textContent = `£${Number(p.price || 0).toFixed(1)}m`;
       document.getElementById("mEp").textContent = Number(p.ep_next || 0).toFixed(1);
       document.getElementById("mScore").textContent = Number(p.score || 0).toFixed(2);
@@ -742,13 +554,11 @@
       document.getElementById("mOwn").textContent = `${Number(p.selected_by_percent || 0).toFixed(1)}%`;
       document.getElementById("mChance").textContent = `${p.chance ?? 100}%`;
 
-      const isRisk = p.status !== "a" || Number(p.chance ?? 100) < 75;
-      const verdict = isRisk
-        ? "تنبيه: اللاعب يعاني من مخاطرة في الجاهزية — راقب التحديثات قبل الموعد النهائي."
-        : (Number(p.score || 0) >= 5
-            ? "تحليل المحلل: خيار قوي ومنتظم، يستحق الاحتفاظ أو التفكير بالكابتنة."
-            : "تحليل المحلل: أداء متوسط حالياً، يمكن مقارنته ببدائل الترقية عند وجود ميزانية.");
-      document.getElementById("mAnalysis").innerHTML = `<strong>القراءة السريعة:</strong> ${verdict}`;
+      document.getElementById("mAnalysis").innerHTML = `
+        <div class="analyst-title"><span>قراءة المحلل التكتيكية</span><span>${p.team_short || ""}</span></div>
+        <ul class="analyst-bullets">${analysis.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        <div class="analyst-metrics">${analysis.metrics}</div>
+      `;
 
       const newsEl = document.getElementById("mNews");
       if (p.news) {
@@ -762,68 +572,34 @@
 
     function buildStarterAndBench(squad) {
       const byPos = (pos) => [...squad].filter(p => p.pos === pos).sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
-      const gks = byPos(1);
-      const defs = byPos(2);
-      const mids = byPos(3);
-      const fwds = byPos(4);
-
-      const counts = {
-        1: Math.min(1, gks.length),
-        2: Math.min(3, defs.length),
-        3: Math.min(3, mids.length),
-        4: Math.min(1, fwds.length),
-      };
+      const gks = byPos(1), defs = byPos(2), mids = byPos(3), fwds = byPos(4);
+      const counts = { 1: Math.min(1, gks.length), 2: Math.min(3, defs.length), 3: Math.min(3, mids.length), 4: Math.min(1, fwds.length) };
       const caps = { 1: 1, 2: 5, 3: 5, 4: 3 };
       const pools = { 1: gks, 2: defs, 3: mids, 4: fwds };
-
       let total = counts[1] + counts[2] + counts[3] + counts[4];
       while (total < 11) {
-        const candidates = [2, 3, 4]
-          .filter(pos => counts[pos] < caps[pos] && pools[pos][counts[pos]])
-          .sort((a, b) => Number(pools[b][counts[b]].score || 0) - Number(pools[a][counts[a]].score || 0));
+        const candidates = [2, 3, 4].filter(pos => counts[pos] < caps[pos] && pools[pos][counts[pos]]).sort((a, b) => Number(pools[b][counts[b]].score || 0) - Number(pools[a][counts[a]].score || 0));
         if (!candidates.length) break;
-        counts[candidates[0]] += 1;
-        total += 1;
+        counts[candidates[0]] += 1; total += 1;
       }
-
-      const starters = [
-        ...gks.slice(0, counts[1]),
-        ...defs.slice(0, counts[2]),
-        ...mids.slice(0, counts[3]),
-        ...fwds.slice(0, counts[4]),
-      ];
+      const starters = [...gks.slice(0, counts[1]), ...defs.slice(0, counts[2]), ...mids.slice(0, counts[3]), ...fwds.slice(0, counts[4])];
       const used = new Set(starters.map(p => p.id));
-      const bench = [
-        ...gks.slice(counts[1]),
-        ...squad.filter(p => !used.has(p.id) && p.pos !== 1).sort((a, b) => Number(b.score || 0) - Number(a.score || 0)),
-      ];
+      const bench = [...gks.slice(counts[1]), ...squad.filter(p => !used.has(p.id) && p.pos !== 1).sort((a, b) => Number(b.score || 0) - Number(a.score || 0))];
       return { starters, bench, formation: `${counts[2]}-${counts[3]}-${counts[4]}` };
     }
 
     function createPlayerCard(p, capName, viceName) {
       const el = document.createElement("div");
-      const status = p.status || "a";
-      const chance = Number(p.chance ?? 100);
+      const status = p.status || "a", chance = Number(p.chance ?? 100);
       const riskClass = status !== "a" && status !== "d" ? "injured" : ((status === "d" || chance < 75) ? "risky" : "");
       el.className = `player-card ${riskClass}`;
-
-      const capBadge = p.name === capName
-        ? `<span class="badge-cap">C</span>`
-        : (p.name === viceName ? `<span class="badge-cap">VC</span>` : "");
-
-      const statusDot = riskClass === "injured"
-        ? `<span class="badge-status danger" title="${p.status_label || "مصاب"}"></span>`
-        : (riskClass === "risky" ? `<span class="badge-status warn" title="${p.status_label || "مشكوك فيه"}"></span>` : "");
-
+      const capBadge = p.name === capName ? `<span class="badge-cap">C</span>` : (p.name === viceName ? `<span class="badge-cap">VC</span>` : "");
+      const statusDot = riskClass === "injured" ? `<span class="badge-status danger"></span>` : (riskClass === "risky" ? `<span class="badge-status warn"></span>` : "");
       const jerseyFallback = `<div class="jersey-badge">${p.team_short || "FPL"}<span>${p.pos_label || ""}</span></div>`;
-
       el.innerHTML = `
-        ${capBadge}
-        ${statusDot}
+        ${capBadge}${statusDot}
         <div class="player-avatar-wrap">
-          ${p.photo_url
-            ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.parentElement.innerHTML=${JSON.stringify(jerseyFallback).replace(/"/g, "&quot;")}" />`
-            : jerseyFallback}
+          ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.parentElement.innerHTML=${JSON.stringify(jerseyFallback).replace(/"/g, "&quot;")}" />` : jerseyFallback}
         </div>
         <div class="player-name">${p.name}</div>
         <div class="player-sub"><span>${p.team_short}</span><span>•</span>${fmtPrice(p.price)}</div>
@@ -835,84 +611,46 @@
 
     function renderPitch() {
       if (!REPORT) return;
-      const squad = CURRENT_SQUAD_VIEW === "analyst" && (REPORT.analyst_squad || []).length
-        ? REPORT.analyst_squad
-        : (REPORT.squad || []);
+      const squad = CURRENT_SQUAD_VIEW === "analyst" && (REPORT.analyst_squad || []).length ? REPORT.analyst_squad : (REPORT.squad || []);
       const de = REPORT.decision_engine || {};
       const { starters, bench, formation } = buildStarterAndBench(squad);
-
       document.getElementById("pitchSummaryPill").textContent = `الخطة: ${formation} • اضغط على لاعب للتحليل`;
       document.getElementById("benchCountPill").textContent = `${bench.length} لاعبين`;
-
       const posNames = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
       const pitch = document.getElementById("pitchContainer");
       pitch.innerHTML = "";
       [1, 2, 3, 4].forEach(pos => {
         const rowPlayers = starters.filter(p => p.pos === pos);
         if (!rowPlayers.length) return;
-        const row = document.createElement("div");
-        row.className = "pitch-row";
-        const tag = document.createElement("span");
-        tag.className = "pitch-row-label";
-        tag.textContent = posNames[pos];
+        const row = document.createElement("div"); row.className = "pitch-row";
+        const tag = document.createElement("span"); tag.className = "pitch-row-label"; tag.textContent = posNames[pos];
         row.appendChild(tag);
         rowPlayers.forEach(p => row.appendChild(createPlayerCard(p, de.captain, de.vice_captain)));
         pitch.appendChild(row);
       });
-
       const benchEl = document.getElementById("benchContainer");
       benchEl.innerHTML = "";
       bench.forEach(p => benchEl.appendChild(createPlayerCard(p, de.captain, de.vice_captain)));
     }
 
     function renderDecisions() {
-      const de = REPORT.decision_engine || {};
-      const sum = de.analysis_summary || {};
-      const bestGain = Number(sum.best_transfer_gain || 0);
-
-      document.getElementById("verdictCard").innerHTML = `
-        <h3 style="margin-bottom:6px;">ملخص قرار المحلل</h3>
-        <div style="font-size:1.02rem;font-weight:800;">${sum.verdict || "—"}</div>
-      `;
-
+      const de = REPORT.decision_engine || {}, sum = de.analysis_summary || {}, bestGain = Number(sum.best_transfer_gain || 0);
+      document.getElementById("verdictCard").innerHTML = `<h3 style="margin-bottom:6px;">ملخص قرار المحلل</h3><div style="font-size:1.02rem;font-weight:800;">${sum.verdict || "—"}</div>`;
       document.getElementById("decisionStats").innerHTML = `
         <div class="stat-card glass"><div class="label">اللاعبون</div><div class="value">${sum.squad_count ?? 15}</div></div>
         <div class="stat-card glass"><div class="label">مخاطر</div><div class="value">${sum.risky_players ?? 0}</div></div>
         <div class="stat-card glass"><div class="label">سقف الترقية</div><div class="value">${fmtPrice(sum.max_upgrade_budget)}</div></div>
         <div class="stat-card glass"><div class="label">أقصى تحسن</div><div class="value">${fmtSigned(bestGain)}</div></div>
       `;
-
-      const frCard = document.getElementById("freeRoamCard");
-      const plans = de.free_roam_plans || [];
+      const frCard = document.getElementById("freeRoamCard"), plans = de.free_roam_plans || [];
       if (bestGain <= 0 || plans.length) {
         frCard.style.display = "block";
-        frCard.innerHTML = `
-          <h3>خطة التصرف الحر المُوصى بها (Roll / ترقية أذكى)</h3>
-          ${plans.length
-            ? plans.map(pl => `<div class="list-item">${pl.reason}</div>`).join("")
-            : `<div class="list-item">لا توجد ترقية مباشرة إيجابية الآن — يُفضّل <strong>الاحتفاظ بالتبديل (Roll Transfer)</strong> للجولة القادمة.</div>`}
-        `;
-      } else {
-        frCard.style.display = "none";
-      }
-
+        frCard.innerHTML = `<h3>خطة التصرف الحر المُوصى بها (Roll / ترقية أذكى)</h3>${plans.length ? plans.map(pl => `<div class="list-item">${pl.reason}</div>`).join("") : `<div class="list-item">لا توجد ترقية مباشرة إيجابية الآن — يُفضّل <strong>الاحتفاظ بالتبديل (Roll Transfer)</strong> للجولة القادمة.</div>`}`;
+      } else { frCard.style.display = "none"; }
       const sell = de.sell;
-      document.getElementById("sellCard").innerHTML = sell ? `
-        <h3>أولوية البيع: ${sell.name} (${sell.team_short}) — ${fmtPrice(sell.price)}</h3>
-        <div style="color:var(--muted);">${sell.reason}</div>
-      ` : `<h3>أولوية البيع</h3><div class="empty">لا توجد توصية بيع حالياً.</div>`;
-
+      document.getElementById("sellCard").innerHTML = sell ? `<h3>أولوية البيع: ${sell.name} (${sell.team_short}) — ${fmtPrice(sell.price)}</h3><div style="color:var(--muted);">${sell.reason}</div>` : `<h3>أولوية البيع</h3><div class="empty">لا توجد توصية بيع حالياً.</div>`;
       const buys = de.buy_alternatives || [];
-      document.getElementById("buyCard").innerHTML = `
-        <h3>${bestGain <= 0 ? "بدائل الشراء المتاحة (ثانوية — فرق سلبي)" : "بدائل الشراء المقترحة"}</h3>
-        ${buys.length ? buys.map(b => `
-          <div class="list-item">
-            <strong>${b.name} (${b.team_short})</strong> — ${fmtPrice(b.price)} |
-            <bdi dir="ltr">S: ${Number(b.score || 0).toFixed(2)}</bdi> |
-            فرق التقييم: ${fmtSigned(b.gain_vs_sell)}
-          </div>
-        `).join("") : `<div class="empty">لا توجد بدائل ضمن الميزانية الحالية.</div>`}
-      `;
+      document.getElementById("buyCard").innerHTML = `<h3>${bestGain <= 0 ? "بدائل الشراء المتاحة (ثانوية — فرق سلبي)" : "بدائل الشراء المقترحة"}</h3>${buys.length ? buys.map(b => `<div class="list-item"><strong>${b.name} (${b.team_short})</strong> — ${fmtPrice(b.price)} | <bdi dir="ltr">S: ${Number(b.score || 0).toFixed(2)}</bdi> | فرق التقييم: ${fmtSigned(b.gain_vs_sell)}</div>`).join("") : `<div class="empty">لا توجد بدائل ضمن الميزانية الحالية.</div>`}`;
     }
 
     function renderComparison() {
@@ -932,44 +670,15 @@
     }
 
     function renderAccuracy() {
-      const log = REPORT.accuracy_log || [];
-      const container = document.getElementById("accuracyContainer");
-      if (!log.length) {
-        container.innerHTML = `<div class="empty">سيبدأ السجل بتثبيت أول لقطة تلقائياً عند دخول نافذة الموعد النهائي.</div>`;
-        return;
-      }
-      container.innerHTML = `
-        <table>
-          <thead><tr><th>الجولة</th><th>فريقي المقترح</th><th>المحلل</th><th>الفارق</th></tr></thead>
-          <tbody>
-            ${log.map(row => `
-              <tr>
-                <td>${row.event_name || row.event_id}</td>
-                <td>${row.user_points}</td>
-                <td>${row.analyst_points}</td>
-                <td>${fmtSigned(row.diff)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
+      const log = REPORT.accuracy_log || [], container = document.getElementById("accuracyContainer");
+      if (!log.length) { container.innerHTML = `<div class="empty">سيبدأ السجل بتثبيت أول لقطة تلقائياً عند دخول نافذة الموعد النهائي.</div>`; return; }
+      container.innerHTML = `<table><thead><tr><th>الجولة</th><th>فريقي المقترح</th><th>المحلل</th><th>الفارق</th></tr></thead><tbody>${log.map(row => `<tr><td>${row.event_name || row.event_id}</td><td>${row.user_points}</td><td>${row.analyst_points}</td><td>${fmtSigned(row.diff)}</td></tr>`).join("")}</tbody></table>`;
     }
 
     function renderNewsAndAlerts() {
-      const alerts = REPORT.alerts_detail || [];
-      const news = REPORT.news_feed || [];
-      document.getElementById("alertsList").innerHTML = alerts.length
-        ? alerts.map(a => `<div class="list-item">${a.title}</div>`).join("")
-        : `<div class="empty">لا توجد تنبيهات حاسمة جديدة حالياً.</div>`;
-
-      document.getElementById("newsList").innerHTML = news.length
-        ? news.map(n => `
-            <div class="list-item">
-              <div style="font-size:0.78rem;color:var(--accent);font-weight:800;">${n.player} (${n.team_short})</div>
-              <a href="${n.link}" target="_blank" rel="noopener"><bdi dir="ltr">${n.title}</bdi></a>
-            </div>
-          `).join("")
-        : `<div class="empty">لا توجد أخبار مؤثرة حالياً.</div>`;
+      const alerts = REPORT.alerts_detail || [], news = REPORT.news_feed || [];
+      document.getElementById("alertsList").innerHTML = alerts.length ? alerts.map(a => `<div class="list-item">${a.title}</div>`).join("") : `<div class="empty">لا توجد تنبيهات حاسمة جديدة حالياً.</div>`;
+      document.getElementById("newsList").innerHTML = news.length ? news.map(n => `<div class="list-item"><div style="font-size:0.78rem;color:var(--accent);font-weight:800;">${n.player} (${n.team_short})</div><a href="${n.link}" target="_blank" rel="noopener"><bdi dir="ltr">${n.title}</bdi></a></div>`).join("") : `<div class="empty">لا توجد أخبار مؤثرة حالياً.</div>`;
     }
 
     function handleInAppAlerts() {
@@ -978,16 +687,11 @@
       const seen = new Set(JSON.parse(localStorage.getItem("fpl_seen_alerts") || "[]"));
       const fresh = alerts.filter(a => a.id && !seen.has(a.id));
       if (!fresh.length) return;
-
       const banner = document.getElementById("alertBanner");
       banner.classList.add("show");
       document.getElementById("alertBannerTitle").textContent = `لديك ${fresh.length} تنبيه جديد`;
       document.getElementById("alertBannerBody").textContent = fresh[0].title;
-
-      if (Notification && Notification.permission === "granted") {
-        new Notification("رادار الفانتازي", { body: fresh[0].title });
-      }
-
+      if (Notification && Notification.permission === "granted") new Notification("رادار الفانتازي", { body: fresh[0].title });
       document.getElementById("markReadBtn").onclick = () => {
         fresh.forEach(a => seen.add(a.id));
         localStorage.setItem("fpl_seen_alerts", JSON.stringify([...seen].slice(-200)));
@@ -995,9 +699,7 @@
       };
     }
 
-    document.getElementById("notifyPermBtn").addEventListener("click", async () => {
-      if ("Notification" in window) await Notification.requestPermission();
-    });
+    document.getElementById("notifyPermBtn").addEventListener("click", async () => { if ("Notification" in window) await Notification.requestPermission(); });
 
     async function loadReport() {
       try {
@@ -1009,17 +711,9 @@
         const de = REPORT.decision_engine || {};
         document.getElementById("capPill").textContent = `C: ${de.captain || "—"} • VC: ${de.vice_captain || "—"}`;
         const dl = REPORT.deadline || {};
-        document.getElementById("deadlinePill").textContent = dl.hours_left != null
-          ? `الديدلاين: ${dl.hours_left}h`
-          : "الديدلاين: —";
+        document.getElementById("deadlinePill").textContent = dl.hours_left != null ? `الديدلاين: ${dl.hours_left}h` : "الديدلاين: —";
         document.getElementById("updatedPill").textContent = REPORT.updated_at ? new Date(REPORT.updated_at).toLocaleString("ar-DZ") : "—";
-
-        renderPitch();
-        renderDecisions();
-        renderComparison();
-        renderAccuracy();
-        renderNewsAndAlerts();
-        handleInAppAlerts();
+        renderPitch(); renderDecisions(); renderComparison(); renderAccuracy(); renderNewsAndAlerts(); handleInAppAlerts();
       } catch (err) {
         document.getElementById("subtitleText").textContent = "تعذر تحميل latest_report.json — تأكد من وجود الملف في نفس المجلد.";
       }
@@ -1029,21 +723,15 @@
     document.getElementById("downloadJsonBtn").addEventListener("click", () => {
       if (!REPORT) return;
       const blob = new Blob([JSON.stringify(REPORT, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "latest_report.json";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "latest_report.json"; a.click();
     });
     document.getElementById("copySummaryBtn").addEventListener("click", async () => {
       if (!REPORT) return;
       const text = `${REPORT.captain_tip || ""}\n${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
-      await navigator.clipboard.writeText(text);
-      alert("تم نسخ ملخص القرارات");
+      await navigator.clipboard.writeText(text); alert("تم نسخ ملخص القرارات");
     });
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     loadReport();
   </script>
 </body>
