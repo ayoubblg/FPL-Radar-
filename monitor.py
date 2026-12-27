@@ -128,6 +128,96 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
     return record
 
 
+def build_starter_squad_by_rules(
+    all_records: list,
+    budget_millions: float = 100.0,
+) -> tuple:
+    pos_counts = {1: 0, 2: 0, 3: 0, 4: 0}
+    team_counts = {}
+    squad = []
+    used_ids = set()
+    spent = 0.0
+
+    ranked = sorted(
+        all_records,
+        key=lambda r: (
+            1 if (r.get("status") == "a" and int(r.get("chance", 100)) >= 75) else 0,
+            float(r.get("score", 0)),
+            float(r.get("ep_next", 0)),
+        ),
+        reverse=True,
+    )
+
+    for r in ranked:
+        if len(squad) >= 15:
+            break
+        pid = r.get("id")
+        pos = r.get("pos")
+        tid = r.get("team_id")
+        price = float(r.get("price", 0.0))
+
+        if pid in used_ids or pos not in POS_LIMITS:
+            continue
+        if pos_counts[pos] >= POS_LIMITS[pos]:
+            continue
+        if tid is not None and team_counts.get(tid, 0) >= 3:
+            continue
+
+        remaining_slots = 15 - len(squad) - 1
+        min_reserve = remaining_slots * 3.9
+        if spent + price + min_reserve > budget_millions:
+            continue
+
+        rec = dict(r)
+        rec["draft_pick"] = True
+        squad.append(rec)
+        used_ids.add(pid)
+        pos_counts[pos] += 1
+        if tid is not None:
+            team_counts[tid] = team_counts.get(tid, 0) + 1
+        spent = round(spent + price, 1)
+
+    if len(squad) < 15:
+        cheapest_first = sorted(
+            all_records,
+            key=lambda r: (float(r.get("price", 99.0)), -float(r.get("score", 0))),
+        )
+        for r in cheapest_first:
+            if len(squad) >= 15:
+                break
+            pid = r.get("id")
+            pos = r.get("pos")
+            tid = r.get("team_id")
+            price = float(r.get("price", 0.0))
+
+            if pid in used_ids or pos not in POS_LIMITS:
+                continue
+            if pos_counts[pos] >= POS_LIMITS[pos]:
+                continue
+            if tid is not None and team_counts.get(tid, 0) >= 3:
+                continue
+            if spent + price > budget_millions:
+                continue
+
+            rec = dict(r)
+            rec["draft_pick"] = True
+            squad.append(rec)
+            used_ids.add(pid)
+            pos_counts[pos] += 1
+            if tid is not None:
+                team_counts[tid] = team_counts.get(tid, 0) + 1
+            spent = round(spent + price, 1)
+
+    meta = {
+        "mode": "draft_rules",
+        "budget_millions": budget_millions,
+        "spent_millions": spent,
+        "remaining_bank": round(budget_millions - spent, 1),
+        "squad_count": len(squad),
+    }
+    return squad, meta
+
+
 def complete_squad_with_rules(
     squad: list,
     all_records: list,
@@ -197,14 +287,37 @@ def complete_squad_with_rules(
 
 def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tuple:
     elements_map = {e.get("id"): e for e in elements}
+    all_records = [build_player_record(e, teams_map) for e in elements]
+
     raw_ids = team_cfg.get("player_ids", [])
     player_ids = [
         int(x)
         for x in raw_ids
         if isinstance(x, (int, float, str)) and str(x).strip().isdigit()
     ]
+    player_names = [
+        str(n).strip()
+        for n in team_cfg.get("player_names", [])
+        if str(n).strip()
+    ]
 
-    all_records = [build_player_record(e, teams_map) for e in elements]
+    draft_mode = bool(team_cfg.get("draft_mode", False))
+    if draft_mode or (not player_ids and not player_names):
+        budget = float(team_cfg.get("squad_budget_millions", 100.0))
+        squad, draft_meta = build_starter_squad_by_rules(all_records, budget_millions=budget)
+        debug_counts = {
+            "elements_total": len(elements),
+            "ids_count": len(player_ids),
+            "names_count": len(player_names),
+            "matched_count": 0,
+            "unmatched_names": [],
+            "auto_filled_count": len(squad),
+            "auto_filled_names": [p.get("name", "") for p in squad],
+            "squad_count": len(squad),
+            "draft_meta": draft_meta,
+        }
+        return squad, debug_counts, all_records
+
     squad = []
     seen_ids = set()
     unmatched_names = []
@@ -216,12 +329,6 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
         if raw:
             seen_ids.add(pid)
             squad.append(build_player_record(raw, teams_map))
-
-    player_names = [
-        str(n).strip()
-        for n in team_cfg.get("player_names", [])
-        if str(n).strip()
-    ]
 
     if not squad and player_names:
         for query in player_names:
@@ -270,6 +377,7 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
         "auto_filled_count": len(auto_filled_names),
         "auto_filled_names": auto_filled_names,
         "squad_count": len(squad),
+        "draft_meta": {"mode": "manual_plus_rules"},
     }
     return squad, debug_counts, all_records
 
@@ -415,10 +523,16 @@ def main() -> None:
     teams = bootstrap.get("teams", [])
     teams_map = {t.get("id"): t for t in teams}
 
-    team_cfg = load_json_file(TEAM_FILE, {"bank_millions": 0.0, "player_ids": [], "player_names": []})
+    team_cfg = load_json_file(
+        TEAM_FILE,
+        {"draft_mode": True, "squad_budget_millions": 100.0, "bank_millions": 0.0, "player_ids": [], "player_names": []},
+    )
     bank_millions = float(team_cfg.get("bank_millions", 0.0))
 
     squad, debug_counts, all_records = resolve_squad_records(team_cfg, elements, teams_map)
+
+    if debug_counts.get("draft_meta", {}).get("mode") == "draft_rules":
+        bank_millions = float(debug_counts["draft_meta"].get("remaining_bank", bank_millions))
 
     market_top = sorted(
         all_records,
