@@ -1,10 +1,12 @@
 import json
 import os
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 import requests
 
 BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
+DEFAULT_RSS_URL = "https://www.premierleague.com/news"
 
 POS_LABELS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 STATUS_LABELS = {
@@ -81,6 +83,35 @@ def fetch_entry_picks(entry_id, event_id):
     return data.get("picks", []), bank
 
 
+def fetch_news_feed(rss_url="", squad_names=None, limit=6):
+    if not rss_url:
+        return []
+    squad_names = [n.lower() for n in (squad_names or []) if n]
+    try:
+        r = requests.get(rss_url, timeout=15)
+        r.raise_for_status()
+        root = ET.fromstring(r.text)
+        items = []
+        for item in root.findall(".//item"):
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            if not title:
+                continue
+            matched = next((n for n in squad_names if n in title.lower()), None)
+            items.append({
+                "player": matched.upper() if matched else "EPL",
+                "team_short": "NEWS",
+                "title": title,
+                "link": link or DEFAULT_RSS_URL,
+                "relevant_to_squad": bool(matched),
+            })
+            if len(items) >= limit:
+                break
+        return items
+    except Exception:
+        return []
+
+
 def get_next_event(events):
     now = datetime.now(timezone.utc)
     upcoming = []
@@ -106,8 +137,17 @@ def compute_score(el, fx):
     chance = 100.0 if chance is None else float(chance)
     fdr = float(fx.get("fdr") or 3.0)
     fixture_adj = (3.0 - fdr) * 0.35
-    raw = (ep * 0.55) + (form * 0.35) + fixture_adj
-    return round(raw * (chance / 100.0), 2)
+
+    pos = el.get("element_type")
+    def_adj = 0.0
+    if pos in (1, 2):
+        if fdr <= 2:
+            def_adj = 0.35
+        elif fdr >= 4:
+            def_adj = -0.35
+
+    raw = (ep * 0.55) + (form * 0.35) + fixture_adj + def_adj
+    return round(max(0.0, raw) * (chance / 100.0), 2)
 
 
 def serialize_player(el, teams_by_id, fixtures_map):
@@ -140,6 +180,8 @@ def serialize_player(el, teams_by_id, fixtures_map):
         "ep_next": float(el.get("ep_next") or 0.0),
         "form": float(el.get("form") or 0.0),
         "selected_by_percent": float(el.get("selected_by_percent") or 0.0),
+        "transfers_in_event": int(el.get("transfers_in_event") or 0),
+        "transfers_out_event": int(el.get("transfers_out_event") or 0),
         "status": status,
         "status_label": STATUS_LABELS.get(status, status),
         "chance": chance_val,
@@ -156,12 +198,13 @@ def serialize_player(el, teams_by_id, fixtures_map):
     }
 
 
-def build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0):
+def build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0, max_per_team=3):
     players = [serialize_player(el, teams_by_id, fixtures_map) for el in elements]
     players = [p for p in players if p["chance"] >= 50 or p["status"] == "a"]
     quotas = {1: 2, 2: 5, 3: 5, 4: 3}
     selected = []
     spent = 0.0
+    team_counts = {}
 
     by_pos = {
         pos: sorted(
@@ -176,17 +219,23 @@ def build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100
         pool = by_pos[pos]
         chosen = []
         for p in pool:
+            tid = p["team_id"]
+            if team_counts.get(tid, 0) >= max_per_team:
+                continue
             remaining_slots = (15 - len(selected) - len(chosen)) - (need - len(chosen))
             min_reserve = max(0, remaining_slots) * 4.0
             if spent + p["price"] + min_reserve <= budget_millions:
                 chosen.append(p)
                 spent += p["price"]
+                team_counts[tid] = team_counts.get(tid, 0) + 1
                 if len(chosen) == need:
                     break
         if len(chosen) < need:
             for p in pool:
-                if p not in chosen:
+                tid = p["team_id"]
+                if p not in chosen and team_counts.get(tid, 0) < max_per_team:
                     chosen.append(p)
+                    team_counts[tid] = team_counts.get(tid, 0) + 1
                     if len(chosen) == need:
                         break
         selected.extend(chosen)
@@ -244,9 +293,31 @@ def split_xi_and_bench(squad):
     return xi, bench, formation
 
 
-def build_full_rebuild_alternatives(elements, teams_by_id, fixtures_map, owned_ids, per_pos=5):
+def can_buy_candidate(candidate, sell_candidate, sell_price, squad, bank_millions, max_per_team=3):
+    if not sell_candidate or candidate["id"] == sell_candidate["id"]:
+        return False
+
+    team_id = candidate["team_id"]
+    remaining_same_team = sum(
+        1 for p in squad
+        if p["team_id"] == team_id and p["id"] != sell_candidate["id"]
+    )
+    if remaining_same_team >= max_per_team:
+        return False
+
+    budget = round(float(sell_price) + float(bank_millions), 2)
+    return float(candidate["price"]) <= budget
+
+
+def build_full_rebuild_alternatives(elements, teams_by_id, fixtures_map, squad, per_pos=5, max_per_team=3):
     all_players = [serialize_player(el, teams_by_id, fixtures_map) for el in elements]
     all_players = [p for p in all_players if p["chance"] >= 50 or p["status"] == "a"]
+
+    owned_ids = {p["id"] for p in squad}
+    team_counts = {}
+    for p in squad:
+        tid = p["team_id"]
+        team_counts[tid] = team_counts.get(tid, 0) + 1
 
     result = {}
     for pos, label in POS_LABELS.items():
@@ -255,8 +326,12 @@ def build_full_rebuild_alternatives(elements, teams_by_id, fixtures_map, owned_i
             key=lambda x: (x["score"], x["ep_next"]),
             reverse=True,
         )
-        result[label] = [
-            {
+        chosen = []
+        for p in pool:
+            is_owned = p["id"] in owned_ids
+            if not is_owned and team_counts.get(p["team_id"], 0) >= max_per_team:
+                continue
+            chosen.append({
                 "id": p["id"],
                 "name": p["name"],
                 "team_short": p["team_short"],
@@ -265,11 +340,38 @@ def build_full_rebuild_alternatives(elements, teams_by_id, fixtures_map, owned_i
                 "ep_next": p["ep_next"],
                 "next_opp": p["next_opp"],
                 "fdr": p["fdr"],
-                "owned": p["id"] in owned_ids,
-            }
-            for p in pool[:per_pos]
-        ]
+                "owned": is_owned,
+            })
+            if len(chosen) == per_pos:
+                break
+        result[label] = chosen
     return result
+
+
+def analyze_squad_risks(squad):
+    by_team = {}
+    by_opp = {}
+    for p in squad:
+        by_team.setdefault(p["team_id"], []).append(p)
+        opp_key = (p["team_id"], p.get("next_opp", ""))
+        by_opp.setdefault(opp_key, []).append(p)
+
+    warnings = []
+    for tid, players in by_team.items():
+        defenders = [p for p in players if p["pos"] in (1, 2)]
+        if len(defenders) >= 2:
+            names = "، ".join(p["name"] for p in defenders)
+            warnings.append(
+                f"تكدّس دفاعي من نفس النادي ({players[0]['team_short']}): {names} — خسارة الكلين شيت تضاعف الخسارة."
+            )
+
+    for (tid, opp), players in by_opp.items():
+        if len(players) >= 2 and opp and opp != "—":
+            fdr = max(float(p.get("fdr") or 3) for p in players)
+            if fdr >= 4:
+                names = "، ".join(p["name"] for p in players)
+                warnings.append(f"مواجهة صعبة مشتركة ({opp}, FDR {fdr}): {names}.")
+    return warnings
 
 
 def normalize_name(s):
@@ -300,8 +402,51 @@ def resolve_picks_from_preview(elements, players_preview):
     return picks
 
 
+def generate_ai_verdict(report_payload):
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return ""
+    prompt = (
+        "أنت محلل فانتازي الدوري الإنجليزي (FPL) محترف. اكتب 3 نقاط قصيرة ومباشرة بالعربية "
+        "بناءً على التقرير التالي: 1) الكابتن ونائبه 2) أخطر مخاطرة (إصابة أو تكدّس دفاعي أو مواجهة صعبة) "
+        "3) قرار التبديل/الاحتفاظ مع احترام حد 3 لاعبين من نفس النادي والميزانية والتبديلات المجانية. "
+        f"{json.dumps(report_payload, ensure_ascii=False)[:6500]}"
+    )
+    try:
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"gemini-2.5-flash:generateContent?key={api_key}"
+        )
+        r = requests.post(
+            url,
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=25,
+        )
+        r.raise_for_status()
+        data = r.json()
+        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        return "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
+    except Exception:
+        return ""
+
+
+def send_telegram_if_configured(message):
+    token = (os.environ.get("TG_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
+    chat_id = (os.environ.get("TG_CHAT_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+    if not token or not chat_id:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": message},
+            timeout=15,
+        )
+    except Exception:
+        pass
+
+
 def main():
-    team_cfg = load_json("team.json", {"picks": [], "bank": 0.0, "free_transfers": 1})
+    team_cfg = load_json("team.json", {"picks": [], "bank": 0.0, "free_transfers": 1, "sell_prices": {}})
     prev_report = load_json("latest_report.json", {})
     accuracy_log = prev_report.get("accuracy_log", [])
 
@@ -319,6 +464,8 @@ def main():
 
     picks = team_cfg.get("picks", [])
     bank_millions = float(team_cfg.get("bank", 0.0))
+    free_transfers = int(team_cfg.get("free_transfers", 1))
+    sell_prices_cfg = team_cfg.get("sell_prices") or {}
 
     entry_id = team_cfg.get("entry_id")
     if not picks and entry_id:
@@ -337,13 +484,14 @@ def main():
         if eid in el_by_id:
             squad.append(serialize_player(el_by_id[eid], teams_by_id, fixtures_map))
 
-    analyst_squad = build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0)
+    analyst_squad = build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0, max_per_team=3)
 
     user_xi, user_bench, user_formation = split_xi_and_bench(squad)
     analyst_xi, analyst_bench, analyst_formation = split_xi_and_bench(analyst_squad)
     rebuild_alternatives = build_full_rebuild_alternatives(
-        elements, teams_by_id, fixtures_map, {p["id"] for p in squad}, per_pos=5
+        elements, teams_by_id, fixtures_map, squad, per_pos=5, max_per_team=3
     )
+    risk_warnings = analyze_squad_risks(squad)
 
     ranked_for_cap = sorted(user_xi if user_xi else squad, key=lambda x: (x["score"], x["ep_next"]), reverse=True)
     captain = ranked_for_cap[0]["name"] if len(ranked_for_cap) > 0 else "—"
@@ -356,33 +504,44 @@ def main():
         else (sorted(squad, key=lambda x: x["score"])[0] if squad else None)
     )
 
-    max_upgrade_budget = round((sell_candidate["price"] if sell_candidate else 0.0) + bank_millions, 1)
+    sell_price = float(sell_prices_cfg.get(str(sell_candidate["id"]), sell_candidate["price"])) if sell_candidate else 0.0
+    max_upgrade_budget = round(sell_price + bank_millions, 1)
     owned_ids = {p["id"] for p in squad}
     buy_alternatives = []
+
+    hit_cost = 0.0 if free_transfers >= 1 else 4.0
     if sell_candidate:
         candidates = [
             serialize_player(e, teams_by_id, fixtures_map)
             for e in elements
             if e.get("element_type") == sell_candidate["pos"] and e["id"] not in owned_ids
         ]
-        candidates = [c for c in candidates if c["price"] <= max_upgrade_budget]
+        candidates = [
+            c for c in candidates
+            if can_buy_candidate(c, sell_candidate, sell_price, squad, bank_millions, max_per_team=3)
+        ]
         candidates.sort(key=lambda x: x["score"], reverse=True)
         for c in candidates[:3]:
+            raw_gain = round(c["score"] - sell_candidate["score"], 2)
             buy_alternatives.append({
                 "id": c["id"],
                 "name": c["name"],
                 "team_short": c["team_short"],
                 "price": c["price"],
                 "score": c["score"],
-                "gain_vs_sell": round(c["score"] - sell_candidate["score"], 2),
+                "gain_vs_sell": raw_gain,
+                "net_gain_after_hit": round(raw_gain - (hit_cost * 0.25), 2),
             })
 
     best_gain = buy_alternatives[0]["gain_vs_sell"] if buy_alternatives else 0.0
-    verdict = (
-        f"ترقية موصى بها: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']}."
-        if sell_candidate and buy_alternatives and best_gain > 0.3
-        else "الاحتفاظ بالتبديل (Roll Transfer) مفضل حالياً مع مراقبة الجاهزية."
-    )
+    best_net_gain = buy_alternatives[0]["net_gain_after_hit"] if buy_alternatives else 0.0
+
+    if sell_candidate and buy_alternatives and best_net_gain > 0.35:
+        verdict = f"ترقية موصى بها: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']} (التبديلات المتاحة: {free_transfers})."
+    elif free_transfers == 0 and (not risky_players):
+        verdict = "تجنب التبديل بخصم (-4) حالياً — الانتظار للجولة القادمة أفضل."
+    else:
+        verdict = "الاحتفاظ بالتبديل (Roll Transfer) مفضل حالياً مع مراقبة الجاهزية والتكدّس الدفاعي."
 
     user_ep_total = round(sum(p["ep_next"] for p in squad), 1)
     analyst_ep_total = round(sum(p["ep_next"] for p in analyst_squad), 1)
@@ -396,10 +555,42 @@ def main():
             "id": f"risk-{next_event_id}-{p['id']}",
             "title": f"{p['name']} ({p['team_short']}) — {p['status_label']} ({p['chance']}%) | الخصم: {p['next_opp']}",
         })
+    for idx, w in enumerate(risk_warnings):
+        alerts_detail.append({
+            "id": f"exposure-{next_event_id}-{idx}",
+            "title": w,
+        })
+    if hours_left is not None and hours_left <= 24:
+        alerts_detail.append({
+            "id": f"deadline-{next_event_id}",
+            "title": f"تنبيه الديدلاين: تبقّى {hours_left} ساعة على إغلاق الجولة {next_event_id}.",
+        })
+
+    news_feed = fetch_news_feed(
+        os.environ.get("NEWS_RSS_URL", "").strip(),
+        squad_names=[p["name"] for p in squad],
+    )
+
+    ai_payload = {
+        "event": next_event_id,
+        "bank": bank_millions,
+        "free_transfers": free_transfers,
+        "formation": user_formation,
+        "captain": captain,
+        "vice_captain": vice_captain,
+        "starters": [f"{p['name']} ({p['team_short']}, {p['next_opp']})" for p in user_xi],
+        "bench": [f"#{i+1} {p['name']}" for i, p in enumerate(user_bench)],
+        "risk_warnings": risk_warnings,
+        "sell": sell_candidate["name"] if sell_candidate else None,
+        "buy_alternatives": buy_alternatives,
+        "verdict": verdict,
+    }
+    ai_verdict = generate_ai_verdict(ai_payload)
 
     report = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "bank_millions": bank_millions,
+        "free_transfers": free_transfers,
         "deadline": {
             "event_id": next_event_id,
             "event_name": next_event.get("name") if next_event else "",
@@ -439,6 +630,7 @@ def main():
             "analyst_bench": [p["name"] for p in analyst_bench],
         },
         "rebuild_alternatives": rebuild_alternatives,
+        "risk_warnings": risk_warnings,
         "decision_engine": {
             "captain": captain,
             "vice_captain": vice_captain,
@@ -446,17 +638,19 @@ def main():
                 "id": sell_candidate["id"],
                 "name": sell_candidate["name"],
                 "team_short": sell_candidate["team_short"],
-                "price": sell_candidate["price"],
+                "price": sell_price,
                 "reason": f"مؤشر منخفض ({sell_candidate['score']}) مقابل {sell_candidate['next_opp']} (FDR {sell_candidate['fdr']}).",
             } if sell_candidate else None,
             "buy_alternatives": buy_alternatives,
             "free_roam_plans": [],
             "analysis_summary": {
                 "verdict": verdict,
+                "ai_verdict": ai_verdict,
                 "squad_count": len(squad),
                 "risky_players": len(risky_players),
                 "max_upgrade_budget": max_upgrade_budget,
                 "best_transfer_gain": best_gain,
+                "best_net_gain": best_net_gain,
             },
         },
         "comparison": {
@@ -470,11 +664,22 @@ def main():
         },
         "accuracy_log": accuracy_log,
         "alerts_detail": alerts_detail,
-        "news_feed": [],
+        "news_feed": news_feed,
     }
 
     save_json("latest_report.json", report)
-    print(f"Saved latest_report.json | squad={len(squad)} | formation={user_formation} | event={next_event_id}")
+
+    summary_text = ai_verdict or verdict
+    if alerts_detail or ai_verdict:
+        msg = (
+            f"FPL Radar v2 — GW{next_event_id}\n"
+            f"الكابتن: {captain} | نائب: {vice_captain}\n"
+            f"الخطة: {user_formation}\n"
+            f"{summary_text}"
+        )
+        send_telegram_if_configured(msg)
+
+    print(f"Saved latest_report.json | squad={len(squad)} | ai={bool(ai_verdict)} | event={next_event_id}")
 
 
 if __name__ == "__main__":
