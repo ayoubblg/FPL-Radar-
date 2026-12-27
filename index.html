@@ -1,365 +1,192 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="epl-dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رادار الفانتازي | FPL Radar v2</title>
-  <style>
-    :root, [data-theme="epl-dark"] {
-      --bg-main: #0f0318;
-      --bg-gradient: radial-gradient(circle at top right, #2e003e, #0f0318 65%);
-      --card-bg: rgba(34, 6, 48, 0.78);
-      --card-border: rgba(255, 255, 255, 0.12);
-      --accent: #00ff87;
-      --accent-soft: rgba(0, 255, 135, 0.16);
-      --accent-text: #042113;
-      --secondary: #04f5ff;
-      --danger: #ff2882;
-      --warn: #facc15;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --pitch-a: #0a7a42;
-      --pitch-b: #0d8c4c;
-      --pitch-line: rgba(255, 255, 255, 0.45);
-    }
-
-    [data-theme="midnight-gold"] {
-      --bg-main: #090d16;
-      --bg-gradient: radial-gradient(circle at top left, #1e293b, #090d16 70%);
-      --card-bg: rgba(15, 23, 42, 0.85);
-      --card-border: rgba(245, 158, 11, 0.22);
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.18);
-      --accent-text: #1c1002;
-      --secondary: #38bdf8;
-      --danger: #ef4444;
-      --warn: #eab308;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --pitch-a: #0f4c3a;
-      --pitch-b: #135d47;
-      --pitch-line: rgba(255, 255, 255, 0.35);
-    }
-
-    [data-theme="clean-light"] {
-      --bg-main: #f1f5f9;
-      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-      --card-bg: rgba(255, 255, 255, 0.92);
-      --card-border: rgba(15, 23, 42, 0.12);
-      --accent: #37003c;
-      --accent-soft: rgba(55, 0, 60, 0.1);
-      --accent-text: #ffffff;
-      --secondary: #0284c7;
-      --danger: #e11d48;
-      --warn: #d97706;
-      --text: #0f172a;
-      --muted: #475569;
-      --pitch-a: #15803d;
-      --pitch-b: #16a34a;
-      --pitch-line: rgba(255, 255, 255, 0.6);
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg-gradient);
-      background-color: var(--bg-main);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .glass {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    /* Header */
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 20px;
-      margin-bottom: 14px;
-    }
-    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 800; }
-    .brand p { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: var(--accent-soft);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-    }
-    .pill.accent {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-    }
-
-    .btn {
-      cursor: pointer;
-      border: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-    }
-
-    .theme-select {
-      background: var(--card-bg);
-      color: var(--text);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Notification Banner */
-    #alertBanner {
-      display: none;
-      margin-bottom: 14px;
-      padding: 12px 16px;
-      border-right: 4px solid var(--accent);
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    #alertBanner.show { display: flex; }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      flex: 1 1 130px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      background: var(--card-bg);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .stat-card {
-      padding: 14px;
-      text-align: center;
-    }
-    .stat-card .label { font-size: 0.8rem; color: var(--muted); }
-    .stat-card .value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
-
-    /* Cards */
-    .card {
-      padding: 16px 18px;
-      margin-bottom: 14px;
-    }
-    .card h3 {
-      margin: 0 0 10px;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card.highlight { border-right: 4px solid var(--accent); }
-    .card.warn { border-right: 4px solid var(--warn); }
-    .card.danger { border-right: 4px solid var(--danger); }
-
-    /* Pitch */
-    .pitch-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .pitch {
-      border-radius: 18px;
-      border: 2px solid var(--pitch-line);
-      padding: 22px 12px;
-      background:
-        radial-gradient(circle at 50% 50%, transparent 66px, var(--pitch-line) 67px, var(--pitch-line) 69px, transparent 70px),
-        linear-gradient(to bottom, var(--pitch-line) 0 2px, transparent 2px) 0 50% / 100% 2px no-repeat,
-        repeating-linear-gradient(
-          0deg,
-          var(--pitch-a),
-          var(--pitch-a) 56px,
-          var(--pitch-b) 56px,
-          var(--pitch-b) 112px
+          180deg,
+          var(--pitch-top) 0%,
+          var(--pitch-a) 18%,
+          var(--pitch-b) 36%,
+          var(--pitch-a) 54%,
+          var(--pitch-b) 72%,
+          var(--pitch-a) 100%
         );
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
-      min-height: 540px;
-      position: relative;
+      gap: 22px;
+      min-height: 590px;
       overflow: hidden;
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.35), var(--shadow-lg);
     }
+
     .pitch-row {
+      position: relative;
       display: flex;
       justify-content: center;
       align-items: flex-end;
       flex-wrap: nowrap;
-      gap: 10px;
-      z-index: 1;
+      gap: 12px;
+      z-index: 2;
     }
+
     .pitch-row-label {
       position: absolute;
-      right: 12px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.65);
-      background: rgba(0, 0, 0, 0.25);
-      padding: 2px 8px;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.72);
+      background: rgba(6, 15, 11, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2px 9px;
       border-radius: 999px;
       pointer-events: none;
     }
+
+    /* Official-style Player Card */
     .player-card {
-      width: 98px;
-      min-width: 82px;
-      flex: 0 1 102px;
-      background: rgba(15, 23, 42, 0.9);
+      width: 112px;
+      min-width: 88px;
+      flex: 0 1 116px;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(9, 13, 24, 0.96));
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      border-radius: 12px;
-      padding: 8px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 8px 6px 7px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       position: relative;
-    }
-    @media (max-width: 600px) {
-      .pitch { padding: 16px 6px; gap: 14px; min-height: 470px; }
-      .pitch-row { gap: 5px; }
-      .player-card { width: 68px; min-width: 60px; padding: 6px 3px; border-radius: 10px; }
-      .player-card img { width: 40px; height: 48px; }
-      .player-name { font-size: 0.68rem; }
-      .player-meta { font-size: 0.6rem; }
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
     }
     .player-card:hover {
-      transform: translateY(-4px) scale(1.03);
+      transform: translateY(-5px) scale(1.03);
       border-color: var(--accent);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
     }
-    .player-card img {
-      width: 52px;
-      height: 62px;
+    .player-card.risky {
+      border-color: rgba(250, 204, 21, 0.75);
+    }
+    .player-card.injured {
+      border-color: rgba(255, 40, 130, 0.85);
+    }
+    .player-avatar-wrap {
+      width: 64px;
+      height: 70px;
+      margin: 0 auto 4px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .player-avatar-wrap img {
+      width: 60px;
+      height: 68px;
       object-fit: cover;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      object-position: top center;
     }
+    .jersey-badge {
+      width: 54px;
+      height: 54px;
+      margin: auto;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+    .jersey-badge span { font-size: 0.62rem; color: #cbd5e1; font-weight: 700; }
+
     .player-name {
-      font-size: 0.78rem;
-      font-weight: 800;
-      margin-top: 4px;
+      font-size: 0.8rem;
+      font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      padding: 0 2px;
     }
-    .player-meta {
-      font-size: 0.7rem;
+    .player-sub {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.69rem;
       color: #cbd5e1;
       margin-top: 2px;
+      font-weight: 700;
     }
+    .player-score {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--accent);
+      background: rgba(0, 255, 135, 0.11);
+      border-radius: 7px;
+      padding: 1px 6px;
+      display: inline-block;
+    }
+
     .badge-cap {
       position: absolute;
-      top: 5px;
-      left: 5px;
+      top: 6px;
+      left: 6px;
       background: var(--accent);
       color: var(--accent-text);
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      z-index: 3;
     }
+    .badge-status {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      z-index: 3;
+    }
+    .badge-status.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .badge-status.danger { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
     .bench-strip {
-      margin-top: 12px;
-      padding: 12px;
+      padding: 8px 4px 2px;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .pitch { padding: 20px 6px 18px; gap: 14px; min-height: 490px; }
+      .pitch-row { gap: 5px; }
+      .pitch-row-label { display: none; }
+      .player-card { width: 68px; min-width: 58px; padding: 6px 3px; border-radius: 11px; }
+      .player-avatar-wrap { width: 46px; height: 50px; }
+      .player-avatar-wrap img { width: 44px; height: 48px; }
+      .player-name { font-size: 0.68rem; }
+      .player-sub { font-size: 0.59rem; }
+      .player-score { font-size: 0.62rem; padding: 1px 4px; }
     }
 
     /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--card-border);
-      text-align: right;
-    }
-    th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--card-border); text-align: right; }
+    th { color: var(--muted); font-weight: 800; font-size: 0.8rem; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(3, 4, 10, 0.78);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -367,79 +194,60 @@
       z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 460px;
-      padding: 20px;
-      position: relative;
-    }
+    .modal { width: 100%; max-width: 480px; padding: 22px; position: relative; }
     .modal-close {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      background: transparent;
+      position: absolute; top: 14px; left: 14px;
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--card-border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 4px 10px;
-      cursor: pointer;
-      font-weight: 800;
+      color: var(--text); border-radius: 9px;
+      padding: 4px 11px; cursor: pointer; font-weight: 900;
     }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
+    .modal-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
     .modal-header img {
-      width: 72px;
-      height: 90px;
-      border-radius: 12px;
-      object-fit: cover;
+      width: 76px; height: 92px; border-radius: 14px;
+      object-fit: cover; object-position: top center;
       background: rgba(255, 255, 255, 0.08);
     }
     .modal-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px; margin-bottom: 14px;
     }
     .mini-stat {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .mini-stat .k { font-size: 0.72rem; color: var(--muted); }
-    .mini-stat .v { font-size: 0.98rem; font-weight: 800; margin-top: 2px; }
-
-    .list-item {
-      padding: 10px 12px;
-      border-radius: 10px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--card-border);
-      margin-bottom: 8px;
+      border-radius: 12px; padding: 9px; text-align: center;
     }
-    .list-item a { color: var(--secondary); text-decoration: none; font-weight: 700; }
-    .empty { text-align: center; color: var(--muted); padding: 20px; }
+    .mini-stat .k { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .mini-stat .v { font-size: 1rem; font-weight: 900; margin-top: 2px; }
+
+    .list-item {
+      padding: 11px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border); margin-bottom: 8px;
+    }
+    .list-item a { color: var(--secondary); text-decoration: none; font-weight: 800; }
+    .empty { text-align: center; color: var(--muted); padding: 22px; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="glass">
-      <div class="brand">
-        <h1>رادار الفانتازي — FPL Radar v2</h1>
-        <p id="subtitleText">جارٍ تحميل أحدث تقرير...</p>
+      <div class="brand-row">
+        <div class="brand-badge">FPL</div>
+        <div class="brand">
+          <h1>رادار الفانتازي — FPL Radar v2</h1>
+          <p id="subtitleText">جارٍ تحميل أحدث تقرير...</p>
+        </div>
       </div>
       <div class="header-actions">
         <span class="pill accent" id="bankPill"><bdi dir="ltr">£0.0m</bdi></span>
         <span class="pill" id="capPill">C: — • VC: —</span>
+        <span class="pill" id="deadlinePill">الديدلاين: —</span>
         <span class="pill" id="updatedPill">—</span>
         <select class="theme-select" id="themeSelect" aria-label="اختيار الثيم">
-          <option value="epl-dark">ثيم البريميرليغ</option>
-          <option value="midnight-gold">ثيم ليلي ذهبي</option>
-          <option value="clean-light">ثيم نهاري نقي</option>
+          <option value="epl-dark">بريميرليغ داكن</option>
+          <option value="midnight-gold">ليلي ذهبي</option>
+          <option value="clean-light">نهاري نقي</option>
         </select>
         <button class="btn primary" id="refreshBtn">تحديث الآن</button>
       </div>
@@ -468,15 +276,18 @@
     <!-- Pitch Tab -->
     <section id="pitchTab" class="tab-panel active">
       <div class="pitch-controls">
-        <div style="display:flex;gap:8px;">
-          <button class="btn primary" id="viewMySquadBtn">فريقي</button>
-          <button class="btn" id="viewAnalystSquadBtn">تشكيلة المحلل (بنفس القيمة)</button>
+        <div class="seg-group">
+          <button class="seg-btn active" id="viewMySquadBtn">فريقي</button>
+          <button class="seg-btn" id="viewAnalystSquadBtn">تشكيلة المحلل</button>
         </div>
-        <span class="pill" id="pitchSummaryPill">اضغط على أي لاعب لعرض السعر والتحليل</span>
+        <span class="pill" id="pitchSummaryPill">الخطة: — • اضغط على لاعب للتحليل</span>
       </div>
       <div id="pitchContainer" class="pitch"></div>
-      <div class="card glass" style="margin-top:12px;">
-        <h3>الدكة (الاحتياط)</h3>
+      <div class="card glass" style="margin-top:14px;">
+        <h3>
+          <span>الدكة (الاحتياط)</span>
+          <span class="pill" id="benchCountPill">0 لاعبين</span>
+        </h3>
         <div id="benchContainer" class="bench-strip"></div>
       </div>
     </section>
@@ -501,7 +312,7 @@
       <div class="card glass">
         <h3>سجل الدقة (فريقي المقترح مقابل المحلل)</h3>
         <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
-          تُثبَّت الاختيارات تلقائياً عند دخول نافذة الموعد النهائي وتُقارَن بالنقاط الفعلية دون تبديلات يدوية أو أوتو-سب.
+          تُثبَّت الاختيارات تلقائياً عند دخول نافذة الموعد النهائي وتُقارَن بالنقاط الفعلية للأساسيين (11) مع مضاعفة الكابتن.
         </p>
         <div id="accuracyContainer"></div>
       </div>
@@ -539,8 +350,8 @@
       <div class="modal-header">
         <img id="mPhoto" src="" alt="" />
         <div>
-          <h2 id="mName" style="margin:0;font-size:1.25rem;"></h2>
-          <div id="mSub" style="color:var(--muted);font-size:0.88rem;margin-top:4px;"></div>
+          <h2 id="mName" style="margin:0;font-size:1.25rem;font-weight:900;"></h2>
+          <div id="mSub" style="color:var(--muted);font-size:0.88rem;margin-top:4px;font-weight:700;"></div>
           <div id="mStatus" class="pill" style="margin-top:8px;"></div>
         </div>
       </div>
@@ -587,17 +398,17 @@
       });
     });
 
-    // Pitch toggle
-    document.getElementById("viewMySquadBtn").addEventListener("click", () => {
+    // Segmented pitch toggle
+    const myBtn = document.getElementById("viewMySquadBtn");
+    const anBtn = document.getElementById("viewAnalystSquadBtn");
+    myBtn.addEventListener("click", () => {
       CURRENT_SQUAD_VIEW = "user";
-      document.getElementById("viewMySquadBtn").classList.add("primary");
-      document.getElementById("viewAnalystSquadBtn").classList.remove("primary");
+      myBtn.classList.add("active"); anBtn.classList.remove("active");
       renderPitch();
     });
-    document.getElementById("viewAnalystSquadBtn").addEventListener("click", () => {
+    anBtn.addEventListener("click", () => {
       CURRENT_SQUAD_VIEW = "analyst";
-      document.getElementById("viewAnalystSquadBtn").classList.add("primary");
-      document.getElementById("viewMySquadBtn").classList.remove("primary");
+      anBtn.classList.add("active"); myBtn.classList.remove("active");
       renderPitch();
     });
 
@@ -607,7 +418,11 @@
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
     function openPlayerModal(p) {
-      document.getElementById("mPhoto").src = p.photo_url || "";
+      const mPhoto = document.getElementById("mPhoto");
+      mPhoto.style.display = p.photo_url ? "block" : "none";
+      mPhoto.src = p.photo_url || "";
+      mPhoto.onerror = () => { mPhoto.style.display = "none"; };
+
       document.getElementById("mName").textContent = p.name || "—";
       document.getElementById("mSub").textContent = `${p.pos_label || ""} • ${p.team_short || ""}`;
       document.getElementById("mStatus").textContent = p.status_label || (p.status === "a" ? "جاهز" : "تحت المراقبة");
@@ -673,21 +488,37 @@
         ...gks.slice(counts[1]),
         ...squad.filter(p => !used.has(p.id) && p.pos !== 1).sort((a, b) => Number(b.score || 0) - Number(a.score || 0)),
       ];
-      const formation = `${counts[2]}-${counts[3]}-${counts[4]}`;
-      return { starters, bench, formation };
+      return { starters, bench, formation: `${counts[2]}-${counts[3]}-${counts[4]}` };
     }
 
     function createPlayerCard(p, capName, viceName) {
       const el = document.createElement("div");
-      el.className = "player-card";
-      const badge = p.name === capName ? `<span class="badge-cap">C</span>` : (p.name === viceName ? `<span class="badge-cap">VC</span>` : "");
-      const jerseyFallback = `<div style="width:52px;height:62px;margin:0 auto;border-radius:8px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;color:var(--accent);">${p.pos_label || "FPL"}</div>`;
+      const status = p.status || "a";
+      const chance = Number(p.chance ?? 100);
+      const riskClass = status !== "a" && status !== "d" ? "injured" : ((status === "d" || chance < 75) ? "risky" : "");
+      el.className = `player-card ${riskClass}`;
+
+      const capBadge = p.name === capName
+        ? `<span class="badge-cap">C</span>`
+        : (p.name === viceName ? `<span class="badge-cap">VC</span>` : "");
+
+      const statusDot = riskClass === "injured"
+        ? `<span class="badge-status danger" title="${p.status_label || "مصاب"}"></span>`
+        : (riskClass === "risky" ? `<span class="badge-status warn" title="${p.status_label || "مشكوك فيه"}"></span>` : "");
+
+      const jerseyFallback = `<div class="jersey-badge">${p.team_short || "FPL"}<span>${p.pos_label || ""}</span></div>`;
+
       el.innerHTML = `
-        ${badge}
-        ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.outerHTML=${JSON.stringify(jerseyFallback).replace(/"/g, '&quot;')}" />` : jerseyFallback}
+        ${capBadge}
+        ${statusDot}
+        <div class="player-avatar-wrap">
+          ${p.photo_url
+            ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.parentElement.innerHTML=${JSON.stringify(jerseyFallback).replace(/"/g, "&quot;")}" />`
+            : jerseyFallback}
+        </div>
         <div class="player-name">${p.name}</div>
-        <div class="player-meta">${p.team_short} • ${fmtPrice(p.price)}</div>
-        <div class="player-meta" style="color:var(--accent);"><bdi dir="ltr">S: ${Number(p.score || 0).toFixed(1)}</bdi></div>
+        <div class="player-sub"><span>${p.team_short}</span><span>•</span>${fmtPrice(p.price)}</div>
+        <div class="player-score"><bdi dir="ltr">S: ${Number(p.score || 0).toFixed(1)}</bdi></div>
       `;
       el.addEventListener("click", () => openPlayerModal(p));
       return el;
@@ -700,10 +531,9 @@
         : (REPORT.squad || []);
       const de = REPORT.decision_engine || {};
       const { starters, bench, formation } = buildStarterAndBench(squad);
-      const summaryPill = document.getElementById("pitchSummaryPill");
-      if (summaryPill) {
-        summaryPill.textContent = `الخطة: ${formation} • اضغط على أي لاعب لعرض السعر والتحليل`;
-      }
+
+      document.getElementById("pitchSummaryPill").textContent = `الخطة: ${formation} • اضغط على لاعب للتحليل`;
+      document.getElementById("benchCountPill").textContent = `${bench.length} لاعبين`;
 
       const posNames = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
       const pitch = document.getElementById("pitchContainer");
@@ -733,7 +563,7 @@
 
       document.getElementById("verdictCard").innerHTML = `
         <h3 style="margin-bottom:6px;">ملخص قرار المحلل</h3>
-        <div style="font-size:1rem;font-weight:700;">${sum.verdict || "—"}</div>
+        <div style="font-size:1.02rem;font-weight:800;">${sum.verdict || "—"}</div>
       `;
 
       document.getElementById("decisionStats").innerHTML = `
@@ -826,7 +656,7 @@
       document.getElementById("newsList").innerHTML = news.length
         ? news.map(n => `
             <div class="list-item">
-              <div style="font-size:0.78rem;color:var(--accent);font-weight:700;">${n.player} (${n.team_short})</div>
+              <div style="font-size:0.78rem;color:var(--accent);font-weight:800;">${n.player} (${n.team_short})</div>
               <a href="${n.link}" target="_blank" rel="noopener"><bdi dir="ltr">${n.title}</bdi></a>
             </div>
           `).join("")
@@ -869,6 +699,10 @@
         document.getElementById("bankPill").innerHTML = fmtPrice(REPORT.bank_millions);
         const de = REPORT.decision_engine || {};
         document.getElementById("capPill").textContent = `C: ${de.captain || "—"} • VC: ${de.vice_captain || "—"}`;
+        const dl = REPORT.deadline || {};
+        document.getElementById("deadlinePill").textContent = dl.hours_left != null
+          ? `الديدلاين: ${dl.hours_left}h`
+          : "الديدلاين: —";
         document.getElementById("updatedPill").textContent = REPORT.updated_at ? new Date(REPORT.updated_at).toLocaleString("ar-DZ") : "—";
 
         renderPitch();
@@ -893,7 +727,8 @@
     });
     document.getElementById("copySummaryBtn").addEventListener("click", async () => {
       if (!REPORT) return;
-      const text = `${REPORT.captain_tip || ""}\n${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
+      const text = `${REPORT.captain_tip || ""}
+${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
       await navigator.clipboard.writeText(text);
       alert("تم نسخ ملخص القرارات");
     });
