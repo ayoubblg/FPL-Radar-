@@ -237,38 +237,66 @@
     .pitch {
       border-radius: 18px;
       border: 2px solid var(--pitch-line);
-      padding: 18px 10px;
-      background: repeating-linear-gradient(
-        0deg,
-        var(--pitch-a),
-        var(--pitch-a) 56px,
-        var(--pitch-b) 56px,
-        var(--pitch-b) 112px
-      );
+      padding: 22px 12px;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 66px, var(--pitch-line) 67px, var(--pitch-line) 69px, transparent 70px),
+        linear-gradient(to bottom, var(--pitch-line) 0 2px, transparent 2px) 0 50% / 100% 2px no-repeat,
+        repeating-linear-gradient(
+          0deg,
+          var(--pitch-a),
+          var(--pitch-a) 56px,
+          var(--pitch-b) 56px,
+          var(--pitch-b) 112px
+        );
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 540px;
       position: relative;
       overflow: hidden;
     }
     .pitch-row {
       display: flex;
       justify-content: center;
-      flex-wrap: wrap;
+      align-items: flex-end;
+      flex-wrap: nowrap;
       gap: 10px;
       z-index: 1;
     }
+    .pitch-row-label {
+      position: absolute;
+      right: 12px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
     .player-card {
-      width: 104px;
-      background: rgba(15, 23, 42, 0.88);
+      width: 98px;
+      min-width: 82px;
+      flex: 0 1 102px;
+      background: rgba(15, 23, 42, 0.9);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       border-radius: 12px;
       padding: 8px 6px;
       text-align: center;
       cursor: pointer;
       transition: transform 0.16s ease, border-color 0.16s ease;
       position: relative;
+    }
+    @media (max-width: 600px) {
+      .pitch { padding: 16px 6px; gap: 14px; min-height: 470px; }
+      .pitch-row { gap: 5px; }
+      .player-card { width: 68px; min-width: 60px; padding: 6px 3px; border-radius: 10px; }
+      .player-card img { width: 40px; height: 48px; }
+      .player-name { font-size: 0.68rem; }
+      .player-meta { font-size: 0.6rem; }
     }
     .player-card:hover {
       transform: translateY(-4px) scale(1.03);
@@ -495,7 +523,7 @@
     <section id="exportTab" class="tab-panel">
       <div class="card glass">
         <h3>تصدير التقرير الكامل</h3>
-        <p style="font-size:0.86rem;color:var(--muted);">يمكنك تحميل latest_report.json أو نسخ ملخص القرارات للمراجعة.</p>
+        <p style="font-size:0.86rem;color:var(--muted);">يمكنك تحميل `latest_report.json` أو نسخ ملخص القرارات للمراجعة.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn primary" id="downloadJsonBtn">تحميل JSON</button>
           <button class="btn" id="copySummaryBtn">نسخ ملخص القرارات</button>
@@ -609,37 +637,57 @@
     }
 
     function buildStarterAndBench(squad) {
-      const sorted = [...squad].sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
-      const gks = sorted.filter(p => p.pos === 1);
-      const defs = sorted.filter(p => p.pos === 2);
-      const mids = sorted.filter(p => p.pos === 3);
-      const fwds = sorted.filter(p => p.pos === 4);
+      const byPos = (pos) => [...squad].filter(p => p.pos === pos).sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+      const gks = byPos(1);
+      const defs = byPos(2);
+      const mids = byPos(3);
+      const fwds = byPos(4);
 
-      const starters = [];
-      if (gks[0]) starters.push(gks[0]);
-      starters.push(...defs.slice(0, 3), ...mids.slice(0, 3), ...fwds.slice(0, 1));
-      const used = new Set(starters.map(p => p.id));
-      for (const p of sorted) {
-        if (starters.length >= 11) break;
-        if (!used.has(p.id) && p.pos !== 1) {
-          starters.push(p);
-          used.add(p.id);
-        }
+      const counts = {
+        1: Math.min(1, gks.length),
+        2: Math.min(3, defs.length),
+        3: Math.min(3, mids.length),
+        4: Math.min(1, fwds.length),
+      };
+      const caps = { 1: 1, 2: 5, 3: 5, 4: 3 };
+      const pools = { 1: gks, 2: defs, 3: mids, 4: fwds };
+
+      let total = counts[1] + counts[2] + counts[3] + counts[4];
+      while (total < 11) {
+        const candidates = [2, 3, 4]
+          .filter(pos => counts[pos] < caps[pos] && pools[pos][counts[pos]])
+          .sort((a, b) => Number(pools[b][counts[b]].score || 0) - Number(pools[a][counts[a]].score || 0));
+        if (!candidates.length) break;
+        counts[candidates[0]] += 1;
+        total += 1;
       }
-      const bench = squad.filter(p => !used.has(p.id));
-      return { starters, bench };
+
+      const starters = [
+        ...gks.slice(0, counts[1]),
+        ...defs.slice(0, counts[2]),
+        ...mids.slice(0, counts[3]),
+        ...fwds.slice(0, counts[4]),
+      ];
+      const used = new Set(starters.map(p => p.id));
+      const bench = [
+        ...gks.slice(counts[1]),
+        ...squad.filter(p => !used.has(p.id) && p.pos !== 1).sort((a, b) => Number(b.score || 0) - Number(a.score || 0)),
+      ];
+      const formation = `${counts[2]}-${counts[3]}-${counts[4]}`;
+      return { starters, bench, formation };
     }
 
     function createPlayerCard(p, capName, viceName) {
       const el = document.createElement("div");
       el.className = "player-card";
       const badge = p.name === capName ? `<span class="badge-cap">C</span>` : (p.name === viceName ? `<span class="badge-cap">VC</span>` : "");
+      const jerseyFallback = `<div style="width:52px;height:62px;margin:0 auto;border-radius:8px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;color:var(--accent);">${p.pos_label || "FPL"}</div>`;
       el.innerHTML = `
         ${badge}
-        <img src="${p.photo_url || ""}" alt="${p.name}" onerror="this.style.opacity=0.2" />
+        ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.outerHTML=${JSON.stringify(jerseyFallback).replace(/"/g, '&quot;')}" />` : jerseyFallback}
         <div class="player-name">${p.name}</div>
         <div class="player-meta">${p.team_short} • ${fmtPrice(p.price)}</div>
-        <div class="player-meta" style="color:var(--accent);">S: <bdi dir="ltr">${Number(p.score || 0).toFixed(1)}</bdi></div>
+        <div class="player-meta" style="color:var(--accent);"><bdi dir="ltr">S: ${Number(p.score || 0).toFixed(1)}</bdi></div>
       `;
       el.addEventListener("click", () => openPlayerModal(p));
       return el;
@@ -651,8 +699,13 @@
         ? REPORT.analyst_squad
         : (REPORT.squad || []);
       const de = REPORT.decision_engine || {};
-      const { starters, bench } = buildStarterAndBench(squad);
+      const { starters, bench, formation } = buildStarterAndBench(squad);
+      const summaryPill = document.getElementById("pitchSummaryPill");
+      if (summaryPill) {
+        summaryPill.textContent = `الخطة: ${formation} • اضغط على أي لاعب لعرض السعر والتحليل`;
+      }
 
+      const posNames = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
       const pitch = document.getElementById("pitchContainer");
       pitch.innerHTML = "";
       [1, 2, 3, 4].forEach(pos => {
@@ -660,6 +713,10 @@
         if (!rowPlayers.length) return;
         const row = document.createElement("div");
         row.className = "pitch-row";
+        const tag = document.createElement("span");
+        tag.className = "pitch-row-label";
+        tag.textContent = posNames[pos];
+        row.appendChild(tag);
         rowPlayers.forEach(p => row.appendChild(createPlayerCard(p, de.captain, de.vice_captain)));
         pitch.appendChild(row);
       });
@@ -848,4 +905,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]
