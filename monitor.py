@@ -381,24 +381,54 @@ def normalize_name(s):
 def resolve_picks_from_preview(elements, players_preview):
     if not players_preview:
         return []
-    index = {}
+
+    exact_index = {}
+    full_entries = []
     for el in elements:
-        key = normalize_name(el.get("web_name"))
-        if key:
-            index.setdefault(key, []).append(el)
+        web_key = normalize_name(el.get("web_name"))
+        first_key = normalize_name(el.get("first_name"))
+        second_key = normalize_name(el.get("second_name"))
+        combined_key = f"{first_key}{second_key}"
+        if web_key:
+            exact_index.setdefault(web_key, []).append(el)
+        full_entries.append((el, web_key, second_key, combined_key))
 
     picks = []
     used_ids = set()
+
     for raw_name in players_preview:
         key = normalize_name(raw_name)
-        matches = index.get(key, [])
-        if not matches:
+        if not key:
             continue
-        chosen = next((m for m in matches if m["id"] not in used_ids), matches[0])
-        used_ids.add(chosen["id"])
-        picks.append({"element": chosen["id"], "position": len(picks) + 1})
-        if len(picks) == 15:
-            break
+
+        chosen = None
+
+        matches = [m for m in exact_index.get(key, []) if m["id"] not in used_ids]
+        if matches:
+            chosen = matches[0]
+
+        if not chosen:
+            for el, web_key, second_key, combined_key in full_entries:
+                if el["id"] in used_ids:
+                    continue
+                if key in (second_key, combined_key):
+                    chosen = el
+                    break
+
+        if not chosen and len(key) >= 4:
+            for el, web_key, second_key, combined_key in full_entries:
+                if el["id"] in used_ids:
+                    continue
+                if key in web_key or web_key.startswith(key) or key in combined_key:
+                    chosen = el
+                    break
+
+        if chosen:
+            used_ids.add(chosen["id"])
+            picks.append({"element": chosen["id"], "position": len(picks) + 1})
+            if len(picks) == 15:
+                break
+
     return picks
 
 
