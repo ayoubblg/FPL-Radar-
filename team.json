@@ -1,11 +1,21 @@
 {
-  "user": "ayoublg",
-  "gameweek": 18,
   "bank_millions": 5.4,
-  "players": [
-    "Trafford", "Verbruggen",
-    "De Cuyper", "Gvardiol", "Hall", "Hume", "O'Nien",
-    "Barnes", "O.Dango", "Maddison", "Gomez", "manzambi",
-    "Haaland", "N.Jackson", "Calvert-Lewin"
+  "player_ids": [],
+  "players_reference": [
+    "Trafford",
+    "Verbruggen",
+    "De Cuyper",
+    "Gvardiol",
+    "Hall",
+    "Hume",
+    "O'Nien",
+    "Barnes",
+    "O. Dango",
+    "Manzano",
+    "Maddison",
+    "Gomez",
+    "Haaland",
+    "N. Jackson",
+    "Calvert-Lewin"
   ]
 }
