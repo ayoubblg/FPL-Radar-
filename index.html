@@ -1,3 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="epl-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رادار الفانتازي | FPL Radar v2 Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="epl-dark"] {
+      --bg-main: #090212;
+      --bg-gradient:
+        radial-gradient(ellipse 80% 50% at 85% -10%, rgba(124, 58, 237, 0.34), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 10% 15%, rgba(0, 255, 135, 0.12), transparent 55%),
+        linear-gradient(180deg, #120422 0%, #090212 100%);
+      --card-bg: rgba(24, 7, 42, 0.76);
+      --card-elevated: rgba(38, 12, 64, 0.86);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --accent: #00ff87;
+      --accent-soft: rgba(0, 255, 135, 0.14);
+      --accent-text: #042113;
+      --secondary: #38bdf8;
+      --danger: #ff2882;
+      --warn: #facc15;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --pitch-top: #073b24;
+      --pitch-a: #0c6b3d;
+      --pitch-b: #0f7d48;
+      --pitch-line: rgba(255, 255, 255, 0.24);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="midnight-gold"] {
+      --bg-main: #060911;
+      --bg-gradient:
+        radial-gradient(ellipse 80% 50% at 80% -10%, rgba(245, 158, 11, 0.22), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 15% 10%, rgba(56, 189, 248, 0.10), transparent 55%),
+        linear-gradient(180deg, #0d1322 0%, #060911 100%);
+      --card-bg: rgba(13, 20, 36, 0.82);
+      --card-elevated: rgba(22, 32, 56, 0.92);
+      --card-border: rgba(245, 158, 11, 0.20);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-text: #1b1002;
+      --secondary: #38bdf8;
+      --danger: #f43f5e;
+      --warn: #eab308;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pitch-top: #082921;
+      --pitch-a: #0d4738;
+      --pitch-b: #105744;
+      --pitch-line: rgba(245, 158, 11, 0.22);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="clean-light"] {
+      --bg-main: #eef2f6;
+      --bg-gradient:
+        radial-gradient(ellipse 80% 45% at 85% -10%, rgba(55, 0, 60, 0.10), transparent 60%),
+        linear-gradient(180deg, #f8fafc 0%, #e6ecf3 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-elevated: rgba(255, 255, 255, 0.98);
+      --card-border: rgba(15, 23, 42, 0.10);
+      --accent: #37003c;
+      --accent-soft: rgba(55, 0, 60, 0.08);
+      --accent-text: #ffffff;
+      --secondary: #0284c7;
+      --danger: #e11d48;
+      --warn: #d97706;
+      --text: #0f172a;
+      --muted: #475569;
+      --pitch-top: #14532d;
+      --pitch-a: #166534;
+      --pitch-b: #15803d;
+      --pitch-line: rgba(255, 255, 255, 0.36);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .glass {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      color: var(--accent-text);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 1.05rem;
+      box-shadow: 0 6px 20px rgba(0, 255, 135, 0.22);
+    }
+    .brand h1 { margin: 0; font-size: 1.32rem; font-weight: 900; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pill.accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+    }
+
+    .theme-select {
+      background: var(--card-elevated);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Alert Banner */
+    #alertBanner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 13px 18px;
+      border-right: 4px solid var(--accent);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #alertBanner.show { display: flex; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      flex: 1 0 auto;
+      padding: 11px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 8px 22px rgba(0, 255, 135, 0.22);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* KPI Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card { padding: 15px 16px; text-align: center; }
+    .stat-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .stat-card .value { font-size: 1.42rem; font-weight: 900; margin-top: 4px; }
+
+    /* Cards */
+    .card { padding: 18px 20px; margin-bottom: 14px; }
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card.highlight { border-right: 4px solid var(--accent); }
+    .card.warn { border-right: 4px solid var(--warn); }
+    .card.danger { border-right: 4px solid var(--danger); }
+
+    /* Pitch Controls */
+    .pitch-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Broadcast FPL Pitch */
+    .pitch {
+      position: relative;
+      border-radius: 22px;
+      border: 2px solid var(--pitch-line);
+      padding: 26px 14px 24px;
+      background:
+        /* Center circle & halfway line */
+        radial-gradient(circle 72px at 50% 50%, transparent 70px, var(--pitch-line) 71px, var(--pitch-line) 73px, transparent 74px),
+        linear-gradient(to bottom, transparent calc(50% - 1px), var(--pitch-line) calc(50% - 1px), var(--pitch-line) calc(50% + 1px), transparent calc(50% + 1px)),
+        /* Top penalty box */
+        linear-gradient(to bottom, var(--pitch-line) 0 2px, transparent 2px) 50% 0 / 54% 92px no-repeat,
+        /* Perspective grass stripes */
+        repeating-linear-gradient(
           180deg,
           var(--pitch-top) 0%,
           var(--pitch-a) 18%,
@@ -727,8 +1036,7 @@
     });
     document.getElementById("copySummaryBtn").addEventListener("click", async () => {
       if (!REPORT) return;
-      const text = `${REPORT.captain_tip || ""}
-${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
+      const text = `${REPORT.captain_tip || ""}\n${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
       await navigator.clipboard.writeText(text);
       alert("تم نسخ ملخص القرارات");
     });
