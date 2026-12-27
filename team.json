@@ -1,7 +1,7 @@
 {
   "bank_millions": 5.4,
   "player_ids": [],
-  "players_reference": [
+  "player_names": [
     "Trafford",
     "Verbruggen",
     "De Cuyper",
@@ -10,12 +10,12 @@
     "Hume",
     "O'Nien",
     "Barnes",
-    "O. Dango",
+    "Dango",
     "Manzano",
     "Maddison",
     "Gomez",
     "Haaland",
-    "N. Jackson",
+    "Jackson",
     "Calvert-Lewin"
   ]
 }
