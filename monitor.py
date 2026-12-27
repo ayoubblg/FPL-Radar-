@@ -373,14 +373,10 @@ def fetch_squad_news(squad: list, feeds: list = NEWS_FEEDS, limit: int = 8) -> l
         return []
 
     player_terms = []
-    team_terms = set()
     for p in squad or []:
         name = (p.get("name") or "").strip().lower()
-        team = (p.get("team_short") or "").strip().lower()
         if len(name) >= 4:
             player_terms.append((name, p.get("name"), p.get("team_short")))
-        if team:
-            team_terms.add(team)
 
     items_out = []
     seen_links = set()
@@ -430,6 +426,44 @@ def fetch_squad_news(squad: list, feeds: list = NEWS_FEEDS, limit: int = 8) -> l
             continue
 
     return items_out
+
+
+def pick_best_captain_id(squad: list) -> int | None:
+    if not squad:
+        return None
+    ready = [p for p in squad if int(p.get("chance", 100)) >= 75]
+    ranked = sorted(
+        ready if len(ready) >= 2 else squad,
+        key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))),
+        reverse=True,
+    )
+    return ranked[0].get("id") if ranked else None
+
+
+def select_starting_xi_ids(squad: list) -> set:
+    if not squad:
+        return set()
+    sorted_sq = sorted(squad, key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))), reverse=True)
+    gks = [p for p in sorted_sq if p.get("pos") == 1]
+    defs = [p for p in sorted_sq if p.get("pos") == 2]
+    mids = [p for p in sorted_sq if p.get("pos") == 3]
+    fwds = [p for p in sorted_sq if p.get("pos") == 4]
+
+    xi = []
+    if gks:
+        xi.append(gks[0])
+    xi.extend(defs[:3])
+    xi.extend(mids[:3])
+    xi.extend(fwds[:1])
+
+    used = {p.get("id") for p in xi}
+    for p in sorted_sq:
+        if len(xi) >= 11:
+            break
+        if p.get("id") not in used and p.get("pos") != 1:
+            xi.append(p)
+            used.add(p.get("id"))
+    return {p.get("id") for p in xi}
 
 
 def build_decision_engine(squad: list, all_records: list, bank_millions: float, draft_meta: dict) -> dict:
@@ -494,11 +528,13 @@ def build_decision_engine(squad: list, all_records: list, bank_millions: float, 
             )[:2]
             for hs in higher_sellers:
                 unlocked = round(float(bank_millions) + float(hs.get("price", 0)), 2)
+                hs_tid = hs.get("team_id")
                 upgrades = [
                     c for c in candidates
                     if c.get("pos") == hs.get("pos")
                     and float(c.get("price", 999)) <= unlocked
                     and float(c.get("score", 0)) > float(hs.get("score", 0))
+                    and (c.get("team_id") == hs_tid or team_counts.get(c.get("team_id"), 0) < 3)
                 ]
                 upgrades.sort(key=lambda c: float(c.get("score", 0)), reverse=True)
                 if upgrades:
@@ -509,7 +545,7 @@ def build_decision_engine(squad: list, all_records: list, bank_millions: float, 
                         "buy_name": top_u.get("name"),
                         "buy_price": top_u.get("price"),
                         "gain": round(float(top_u.get("score", 0)) - float(hs.get("score", 0)), 2),
-                        "reason": f"بيع {hs.get('name')} (£{hs.get('price')}m) لضم {top_u.get('name')} (£{top_u.get('price')}m)",
+                        "reason": f"بيع {hs.get('name')} (£{hs.get('price')}m) لضم {top_u.get('name')} (£{top_u.get('price')}m) ضمن حد الأندية",
                     })
             if not free_roam_plans:
                 free_roam_plans.append({
@@ -607,47 +643,47 @@ def update_accuracy_log(prev_state: dict, deadline_info: dict, squad: list, anal
     event_id = deadline_info.get("event_id")
     window = deadline_info.get("window")
 
-    # تثبيت لقطة ما قبل الديدلاين مرة واحدة لكل جولة
     if event_id and window in ("24h", "2h"):
         key = str(event_id)
         if key not in snapshots:
-            user_ids = [p.get("id") for p in squad]
-            analyst_ids = [p.get("id") for p in analyst_squad]
+            user_xi = sorted(select_starting_xi_ids(squad))
+            analyst_xi = sorted(select_starting_xi_ids(analyst_squad))
             snapshots[key] = {
                 "event_id": event_id,
                 "event_name": deadline_info.get("name"),
                 "captured_at": datetime.now(timezone.utc).isoformat(),
-                "user_ids": user_ids,
-                "analyst_ids": analyst_ids,
-                "user_captain_id": next((p.get("id") for p in squad if p.get("name") == decision_engine.get("captain")), None),
-                "analyst_captain_id": next((p.get("id") for p in analyst_squad if p.get("name") == decision_engine.get("captain")), None),
-                "finalized": False,
+                "user_xi_ids": user_xi,
+                "analyst_xi_ids": analyst_xi,
+                "user_captain_id": pick_best_captain_id(squad),
+                "analyst_captain_id": pick_best_captain_id(analyst_squad),
             }
 
-    # تقييم الجولات المثبتة إذا ظهرت نقاط فعلية
     updated_entries = []
     existing_by_event = {str(item.get("event_id")): item for item in log}
 
     for key, snap in snapshots.items():
-        u_ids = snap.get("user_ids", [])
-        a_ids = snap.get("analyst_ids", [])
-        if not u_ids or not a_ids:
+        u_xi = snap.get("user_xi_ids") or snap.get("user_ids") or []
+        a_xi = snap.get("analyst_xi_ids") or snap.get("analyst_ids") or []
+        if not u_xi or not a_xi:
             continue
 
-        u_pts = sum(int(all_map.get(pid, {}).get("event_points", 0)) for pid in u_ids)
-        a_pts = sum(int(all_map.get(pid, {}).get("event_points", 0)) for pid in a_ids)
+        u_pts = sum(int(all_map.get(pid, {}).get("event_points", 0)) for pid in u_xi)
+        a_pts = sum(int(all_map.get(pid, {}).get("event_points", 0)) for pid in a_xi)
 
         u_cap = int(all_map.get(snap.get("user_captain_id"), {}).get("event_points", 0))
         a_cap = int(all_map.get(snap.get("analyst_captain_id"), {}).get("event_points", 0))
+
+        user_total = u_pts + u_cap
+        analyst_total = a_pts + a_cap
 
         entry = {
             "event_id": snap.get("event_id"),
             "event_name": snap.get("event_name"),
             "captured_at": snap.get("captured_at"),
-            "user_points": u_pts + u_cap,
-            "analyst_points": a_pts + a_cap,
-            "diff": (a_pts + a_cap) - (u_pts + u_cap),
-            "note": "بدون تبديلات يدوية أو أوتو-سب",
+            "user_points": user_total,
+            "analyst_points": analyst_total,
+            "diff": analyst_total - user_total,
+            "note": "الأساسيون (11) + مضاعفة الكابتن المستقل بدون تبديلات يدوية",
         }
         existing_by_event[key] = entry
 
@@ -724,9 +760,10 @@ def main() -> None:
         bank_millions = float(draft_meta.get("remaining_bank", bank_millions))
 
     squad_value = round(sum(float(p.get("price", 0.0)) for p in squad) + bank_millions, 1)
+    analyst_budget = squad_value if squad_value >= 80.0 else 100.0
     analyst_squad, analyst_meta = build_squad_by_rules(
         all_records,
-        budget_millions=max(95.0, squad_value if squad_value > 0 else 100.0),
+        budget_millions=analyst_budget,
         flag="analyst_pick",
     )
 
@@ -786,7 +823,6 @@ def main() -> None:
     comparison = build_comparison_payload(squad, analyst_squad, decision_engine)
     accuracy_log = update_accuracy_log(prev_state, deadline_info, squad, analyst_squad, decision_engine, all_map)
 
-    # نافذة الديدلاين (مرة واحدة لكل جولة ولكل نافذة: 24h ثم 2h)
     window_triggered = None
     ev_id = deadline_info.get("event_id")
     win = deadline_info.get("window")
@@ -835,7 +871,6 @@ def main() -> None:
         "accuracy_log": accuracy_log,
     })
 
-    # إرسال خارجي فقط عند تغيّر جاهزية أو خبر مؤثر جديد أو دخول نافذة الديدلاين
     if status_alerts or impact_news_new or window_triggered:
         msg = format_telegram_message(deadline_info, decision_engine, status_alerts, impact_news_new, window_triggered)
         send_telegram_if_configured(msg)
