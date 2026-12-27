@@ -2,77 +2,440 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>رادار الفانتازي</title>
   <link rel="manifest" href="manifest.json" />
-  <title>FPL Radar — رادار الفانتازي</title>
+  <meta name="theme-color" content="#0f172a" />
   <style>
-    body { font-family: system-ui, sans-serif; background:#0f172a; color:#f8fafc; margin:0; padding:16px; }
-    .card { background:#1e293b; border-radius:14px; padding:14px; margin-bottom:14px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:10px; }
-    .player { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px; text-align:center; }
-    .player img { width:76px; height:96px; object-fit:cover; border-radius:8px; background:#1e293b; }
-    .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#334155; margin-top:6px; }
-    .status-i, .status-s, .status-u { background:#7f1d1d; color:#fecaca; }
-    .status-d { background:#78350f; color:#fde68a; }
-    .status-a { background:#14532d; color:#bbf7d0; }
-    .meta { color:#94a3b8; font-size:12px; }
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #172033;
+      --pitch-1: #0f5132;
+      --pitch-2: #146c43;
+      --line: rgba(255,255,255,0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00ff87;
+      --purple: #38003c;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --good: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 14px;
+    }
+    .app { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+    .topbar {
+      background: linear-gradient(135deg, var(--purple), #1e1b4b);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .meta { color: #e2e8f0; font-size: 0.85rem; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: 1px solid rgba(255,255,255,0.15);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button.active { background: var(--accent); color: #06281e; border-color: transparent; }
+    button.danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    ul { margin: 0; padding-right: 18px; display: grid; gap: 6px; font-size: 0.92rem; }
+
+    /* Pitch */
+    .pitch {
+      position: relative;
+      border-radius: 18px;
+      padding: 18px 10px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--pitch-1) 0px,
+        var(--pitch-1) 56px,
+        var(--pitch-2) 56px,
+        var(--pitch-2) 112px
+      );
+      border: 2px solid var(--line);
+      overflow: hidden;
+      display: grid;
+      gap: 16px;
+    }
+    .pitch::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .row-pos {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .player-kit {
+      width: 112px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      position: relative;
+    }
+    .player-kit img {
+      width: 54px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0b1220;
+    }
+    .p-name { font-weight: 700; font-size: 0.82rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub { font-size: 0.72rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .st-a { background: rgba(34,197,94,0.22); color: #86efac; }
+    .st-d { background: rgba(245,158,11,0.25); color: #fcd34d; }
+    .st-i, .st-s, .st-u { background: rgba(239,68,68,0.25); color: #fca5a5; }
+    .armband {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    /* Editor */
+    .editor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    .roster-list { display: grid; gap: 8px; }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #090d16;
+      color: #a7f3d0;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      direction: ltr;
+    }
+    .hint { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2 style="margin:0 0 6px;">رادار الفانتازي</h2>
-    <div id="updated" class="meta">جاري التحميل...</div>
-  </div>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>رادار الفانتازي</h1>
+        <div class="meta" id="metaLine">جارٍ التحميل...</div>
+      </div>
+      <div class="tabs">
+        <button id="tabPitch" class="active" onclick="switchTab('pitch')">الملعب</button>
+        <button id="tabEdit" onclick="switchTab('edit')">تعديل التشكيلة</button>
+        <button id="tabSync" onclick="switchTab('sync')">تصدير team.json</button>
+      </div>
+    </div>
 
-  <div class="card">
-    <h3 style="margin:0 0 8px;">التنبيهات والتغييرات</h3>
-    <ul id="alerts" style="margin:0; padding-right:18px;"></ul>
-  </div>
+    <div id="viewPitch">
+      <div class="grid-2">
+        <div class="card">
+          <h2>التنبيهات والتغييرات</h2>
+          <ul id="alertsList"></ul>
+        </div>
+        <div class="card">
+          <h2>توصية المدرب والكابتن</h2>
+          <div id="captainBox" style="font-weight:700;margin-bottom:8px;"></div>
+          <ul id="adviceList"></ul>
+        </div>
+      </div>
 
-  <div class="card">
-    <h3 style="margin:0 0 8px;">توصية المدرب والكابتن</h3>
-    <div id="captain" style="font-weight:700; margin-bottom:8px;"></div>
-    <ul id="advice" style="margin:0; padding-right:18px;"></ul>
-  </div>
+      <div class="card">
+        <h2>التشكيلة (وضع الملعب)</h2>
+        <div class="pitch" id="pitchBoard"></div>
+      </div>
+    </div>
 
-  <div class="card">
-    <h3 style="margin:0 0 10px;">التشكيلة</h3>
-    <div id="squad" class="grid"></div>
+    <div id="viewEdit" style="display:none;">
+      <div class="card">
+        <h2>بيع / إضافة لاعب وتحديث البنك</h2>
+        <div class="editor-bar">
+          <label>البنك (£m):
+            <input id="bankInput" type="number" step="0.1" min="0" style="width:90px;" />
+          </label>
+          <input id="playerInput" type="text" placeholder="اسم اللاعب (مثال: Saka أو Palmer)" style="flex:1;min-width:180px;" />
+          <button class="active" onclick="addPlayer()">إضافة / تأكيد</button>
+          <button class="danger" onclick="resetOverride()">إرجاع لتقرير البوت</button>
+        </div>
+        <div class="hint">
+          عند بيع لاعب غير متاح أو مصاب، أضف بديله هنا وعدّل البنك؛ ستُحدَّث التوصيات والكابتن والملعب فوراً بناءً على أحدث بيانات <code>latest_report.json</code>.
+        </div>
+        <div class="roster-list" id="rosterList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div id="viewSync" style="display:none;">
+      <div class="card">
+        <h2>مزامنة التشكيلة مع بوت التلغرام</h2>
+        <div class="editor-bar">
+          <button class="active" onclick="copyJson()">نسخ team.json</button>
+          <button onclick="downloadJson()">تحميل ملف team.json</button>
+        </div>
+        <textarea id="jsonOutput" readonly></textarea>
+        <div class="hint">
+          استبدل محتوى <code>team.json</code> في GitHub بهذا النص ليواصل <code>monitor.py</code> مراقبة تشكيلتك الجديدة تلقائياً.
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='96'%3E%3Crect width='100%25' height='100%25' fill='%23334155'/%3E%3Ctext x='50%25' y='52%25' fill='%23cbd5e1' font-size='12' text-anchor='middle'%3EPL%3C/text%3E%3C/svg%3E";
+    const STORAGE_KEY = "fpl_radar_override_v1";
+    let baseReport = null;
+    let overrideState = loadOverride();
+
+    function loadOverride() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
+      catch { return null; }
+    }
+    function saveOverride() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(overrideState));
+    }
+    function resetOverride() {
+      localStorage.removeItem(STORAGE_KEY);
+      overrideState = null;
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      viewPitch.style.display = tab === "pitch" ? "" : "none";
+      viewEdit.style.display  = tab === "edit"  ? "" : "none";
+      viewSync.style.display  = tab === "sync"  ? "" : "none";
+      tabPitch.classList.toggle("active", tab === "pitch");
+      tabEdit.classList.toggle("active", tab === "edit");
+      tabSync.classList.toggle("active", tab === "sync");
+      if (tab === "sync") updateSyncBox();
+    }
+
+    function getActiveModel() {
+      const baseSquad = baseReport.squad || [];
+      const baseBank = Number(baseReport.bank_millions || 0);
+      if (!overrideState) {
+        return {
+          bank: baseBank,
+          players: baseSquad.map(p => p.name),
+          squad: baseSquad,
+          isCustom: false
+        };
+      }
+      const byName = new Map(baseSquad.map(p => [p.name.toLowerCase(), p]));
+      const squad = overrideState.players.map((name, idx) => {
+        const found = byName.get(name.toLowerCase());
+        return found || {
+          id: "custom-" + idx,
+          name,
+          pos: 3,
+          pos_label: "MID",
+          price: 0,
+          status: "a",
+          status_label: "مُعدّل",
+          news: "بانتظار مزامنة البوت",
+          ep_next: 0,
+          photo_url: ""
+        };
+      });
+      return {
+        bank: Number(overrideState.bank ?? baseBank),
+        players: overrideState.players,
+        squad,
+        isCustom: true
+      };
+    }
+
+    function computeCoaching(model) {
+      const flagged = model.squad.filter(p => ["i", "s", "u"].includes(p.status) || (p.status === "d" && p.news));
+      const advice = flagged.slice(0, 3).map(p =>
+        `مراجعة ${p.name} (${p.status_label}) — الميزانية المتاحة تقريباً £${(Number(p.price || 0) + model.bank).toFixed(1)}m`
+      );
+      if (!advice.length) advice.push("لا توجد تبديلات اضطرارية الآن.");
+
+      const sorted = [...model.squad].sort((a, b) => Number(b.ep_next || 0) - Number(a.ep_next || 0));
+      const avail = sorted.filter(p => p.status === "a");
+      const cap = avail[0]?.name || sorted[0]?.name || "-";
+      const vc  = avail[1]?.name || sorted[1]?.name || "-";
+      return {
+        captain: avail.length >= 2 ? `الكابتن المقترح: ${cap} | النائب: ${vc}` : (baseReport.captain_tip || ""),
+        capName: cap,
+        vcName: vc,
+        advice
+      };
+    }
+
+    function renderPitch(model, coaching) {
+      const dt = baseReport.updated_at ? new Date(baseReport.updated_at).toLocaleString("ar-DZ") : "-";
+      metaLine.textContent =
+        `آخر تحديث: ${dt} | البنك: £${model.bank.toFixed(1)}m` + (model.isCustom ? " (تعديل محلي غير مُزامَن)" : "");
+
+      const alerts = baseReport.alerts || [];
+      alertsList.innerHTML = alerts.length
+        ? alerts.map(a => `<li>${a}</li>`).join("")
+        : "<li>لا توجد تغييرات جديدة.</li>";
+
+      captainBox.textContent = coaching.captain;
+      adviceList.innerHTML = coaching.advice.map(x => `<li>${x}</li>`).join("");
+
+      const groups = { 1: [], 2: [], 3: [], 4: [] };
+      model.squad.forEach(p => (groups[p.pos] || groups[3]).push(p));
+
+      const renderPlayer = (p) => {
+        const arm = p.name === coaching.capName ? `<span class="armband">C</span>`
+                  : p.name === coaching.vcName  ? `<span class="armband" style="background:#e2e8f0;">VC</span>`
+                  : "";
+        const img = p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.style.display='none'">` : "";
+        const stClass = `st-${["a","d","i","s","u"].includes(p.status) ? p.status : "a"}`;
+        return `
+          <div class="player-kit">
+            ${arm}
+            ${img}
+            <div class="p-name">${p.name}</div>
+            <div class="p-sub">${p.pos_label} · £${Number(p.price || 0).toFixed(1)}m · xPts ${Number(p.ep_next || 0).toFixed(1)}</div>
+            <span class="badge ${stClass}">${p.status_label || p.status}</span>
+          </div>
+        `;
+      };
+
+      pitchBoard.innerHTML = [1, 2, 3, 4]
+        .map(pos => `<div class="row-pos">${groups[pos].map(renderPlayer).join("")}</div>`)
+        .join("");
+    }
+
+    function renderEditor(model) {
+      bankInput.value = model.bank;
+      bankInput.onchange = () => {
+        overrideState = { bank: Number(bankInput.value || 0), players: [...model.players] };
+        saveOverride();
+        renderAll();
+      };
+
+      rosterList.innerHTML = model.squad.map((p, i) => `
+        <div class="roster-item">
+          <div>
+            <strong>${p.name}</strong>
+            <span style="color:var(--muted);font-size:0.8rem;"> (${p.pos_label} · £${Number(p.price || 0).toFixed(1)}m · ${p.status_label || p.status})</span>
+          </div>
+          <button class="danger" onclick="removePlayer(${i})">بيع / حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function addPlayer() {
+      const name = playerInput.value.trim();
+      if (!name) return;
+      const model = getActiveModel();
+      const players = [...model.players];
+      if (!players.some(x => x.toLowerCase() === name.toLowerCase())) players.push(name);
+      overrideState = { bank: Number(bankInput.value ?? model.bank), players };
+      saveOverride();
+      playerInput.value = "";
+      renderAll();
+    }
+
+    function removePlayer(index) {
+      const model = getActiveModel();
+      const players = model.players.filter((_, idx) => idx !== index);
+      overrideState = { bank: Number(bankInput.value ?? model.bank), players };
+      saveOverride();
+      renderAll();
+    }
+
+    function buildTeamJson() {
+      const model = getActiveModel();
+      return JSON.stringify({ players: model.players, bank_millions: model.bank }, null, 2);
+    }
+    function updateSyncBox() { jsonOutput.value = buildTeamJson(); }
+    function copyJson() {
+      navigator.clipboard?.writeText(buildTeamJson());
+      alert("تم نسخ team.json");
+    }
+    function downloadJson() {
+      const blob = new Blob([buildTeamJson()], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "team.json";
+      a.click();
+    }
+
+    function renderAll() {
+      if (!baseReport) return;
+      const model = getActiveModel();
+      const coaching = computeCoaching(model);
+      renderPitch(model, coaching);
+      renderEditor(model);
+      updateSyncBox();
+    }
 
     fetch("./latest_report.json?t=" + Date.now())
       .then(r => r.json())
-      .then(data => {
-        document.getElementById("updated").textContent =
-          `آخر تحديث: ${new Date(data.updated_at).toLocaleString("ar")} | البنك: £${data.bank_millions ?? 0}m`;
+      .then(data => { baseReport = data; renderAll(); })
+      .catch(() => { metaLine.textContent = "تعذر تحميل latest_report.json"; });
 
-        const fillList = (id, items, emptyText) => {
-          const el = document.getElementById(id);
-          const list = (items && items.length) ? items : [emptyText];
-          el.innerHTML = list.map(x => `<li>${x}</li>`).join("");
-        };
-
-        fillList("alerts", data.alerts, "لا توجد تغييرات جديدة حالياً.");
-        fillList("advice", data.advice, "لا توجد تبديلات اضطرارية الآن.");
-        document.getElementById("captain").textContent = data.captain_tip || "";
-
-        const squadEl = document.getElementById("squad");
-        squadEl.innerHTML = (data.squad || []).map(p => `
-          <div class="player">
-            <img src="${p.photo_url || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${p.name}" />
-            <div style="font-weight:700; margin-top:6px;">${p.name}</div>
-            <div class="meta">${p.pos_label} · £${p.price}m · xPts ${p.ep_next}</div>
-            <span class="badge status-${(p.status || 'a').toLowerCase()}">${p.status_label || p.status}</span>
-          </div>
-        `).join("");
-      })
-      .catch(() => {
-        document.getElementById("updated").textContent = "تعذر تحميل latest_report.json — شغّل الـ workflow أولاً.";
-      });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
