@@ -104,4 +104,88 @@ def main():
             "status": status,
             "news": news,
             "price": price,
-            "net_transfers": net_
+            "net_transfers": net_transfers,
+        }
+
+        is_mine = name.lower() in watched
+        if is_mine:
+            my_players_info.append((ep_next + form * 0.5, name, status))
+            if status in ("i", "s", "u") or (status == "d" and news):
+                flagged_players.append((name, status, news, price, pos))
+
+            photo_url = (
+                f"https://resources.premierleague.com/premierleague/photos/players/110x140/p{code}.png"
+                if code
+                else ""
+            )
+            squad_cards.append({
+                "id": key,
+                "name": name,
+                "pos": pos,
+                "pos_label": POS_LABELS.get(pos, str(pos)),
+                "price": price,
+                "status": status,
+                "status_label": STATUS_LABELS.get(status, status),
+                "news": news,
+                "ep_next": ep_next,
+                "photo_url": photo_url,
+            })
+
+        old = prev_state.get(key)
+        if old:
+            if is_mine and (old["status"] != status or old["news"] != news):
+                alerts.append(f"حالة لاعبك {name}: ({status}) - {news or 'تحديث'}")
+            if is_mine and old["price"] != price:
+                alerts.append(f"تغير سعر {name}: {old['price']}m -> {price}m")
+            if abs(net_transfers) >= 150000 and abs(old.get("net_transfers", 0)) < 150000:
+                direction = "شراء مكثف" if net_transfers > 0 else "بيع مكثف"
+                alerts.append(f"{direction}: صافي {name} = {net_transfers}")
+
+    save_json(STATE_FILE, current_state)
+
+    advice_lines = []
+    if flagged_players:
+        for name, status, news, price, pos in flagged_players[:2]:
+            budget = round(price + bank, 1)
+            picks = pick_best_replacements(elements, watched, pos, budget)
+            if picks:
+                best = picks[0]
+                advice_lines.append(f"مقترح بيع {name} ({price}m) -> شراء {best[1]} ({best[2]}m)")
+            else:
+                advice_lines.append(f"{name}: لا يوجد بديل ضمن الميزانية، راقب الدكة")
+
+    my_players_info.sort(reverse=True)
+    captain_tip = ""
+    if my_players_info:
+        top = [x for x in my_players_info if x[2] == "a"]
+        if len(top) >= 2:
+            captain_tip = f"الكابتن المقترح: {top[0][1]} | النائب: {top[1][1]}"
+
+    squad_cards.sort(key=lambda x: (x["pos"], -x["ep_next"]))
+
+    report_payload = {
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "bank_millions": bank,
+        "alerts": alerts[:10],
+        "advice": advice_lines,
+        "captain_tip": captain_tip,
+        "squad": squad_cards,
+    }
+    save_json(REPORT_FILE, report_payload)
+
+    if alerts or advice_lines:
+        parts = ["رادار الفانتازي - تحديث ونصيحة"]
+        if alerts:
+            parts.append("التغييرات:\n" + "\n".join(alerts[:10]))
+        if advice_lines:
+            parts.append("توصية المدرب:\n" + "\n".join(advice_lines))
+        if captain_tip:
+            parts.append(captain_tip)
+        send_telegram("\n\n".join(parts))
+        print("Sent coaching alert.")
+    else:
+        print("No significant changes.")
+
+
+if __name__ == "__main__":
+    main()
