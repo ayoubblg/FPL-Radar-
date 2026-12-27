@@ -1,19 +1,7 @@
 {
-  "updated_at": "2026-12-27T06:37:38.200926+00:00",
+  "updated_at": "2026-12-27T06:45:49.241511+00:00",
   "bank_millions": 0.3,
-  "alerts": [
-    "[خبر] Barnes (NEW): Doku spares Donnarumma's blushes as Man City beat Newcastle",
-    "[خبر] Calvert-Lewin (LEE): Gruev howler condemns Leeds to defeat at Villa",
-    "[خبر] Maddison (TOT): Early Maddison strike gives Spurs narrow win over Bournemouth",
-    "[خبر] Hume (SUN): Sunderland win at Everton as pressure mounts on Moyes",
-    "[خبر] O.Dango (BRE): Ipswich end four-match losing streak with goalless draw against Brentford",
-    "[خبر] Haaland (MCI): Cool Haaland, hapless Donnarumma - Newcastle v Man City player ratings",
-    "[خبر] Hume (SUN): Man Utd and Barcelona eye Mateta - Sunday's gossip",
-    "[خبر] O.Dango (BRE): 73 goals from dropping deep - we ask Kane to break down how he did it",
-    "[خبر] Hume (SUN): Why is Crystal Palace v Man United at 7pm on Sunday?",
-    "[خبر] Hume (SUN): Why are there 2:05pm kick-offs in the Premier League on Sunday?",
-    "[خبر] Maddison (TOT): Scotland forward Davidson to join Tottenham"
-  ],
+  "alerts": [],
   "news_feed": [
     {
       "title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
