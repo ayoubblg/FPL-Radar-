@@ -1,449 +1,766 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>رادار الفانتازي — FPL Radar</title>
-  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg: #14081d;
-      --panel: #220d31;
-      --panel-2: #2d1240;
+      --bg-1: #120624;
+      --bg-2: #240b46;
+      --card: rgba(34, 14, 61, 0.88);
+      --card-soft: rgba(54, 24, 96, 0.72);
       --border: rgba(255, 255, 255, 0.12);
-      --text: #f7f4fb;
-      --muted: #c6b8d4;
-      --accent: #00e676;
-      --accent-dark: #062817;
-      --warn: #ffb300;
-      --danger: #ff5252;
+      --text: #f7f4ff;
+      --muted: #b8a8d9;
+      --accent: #00ff87;
+      --accent-dark: #062b19;
+      --gold: #ffd166;
+      --warn: #ff9f1c;
+      --danger: #ff4d6d;
+      --pitch-1: #165b33;
+      --pitch-2: #1c703f;
+      --pitch-line: rgba(255, 255, 255, 0.24);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at top, #381052 0%, var(--bg) 65%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #361066 0%, var(--bg-1) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 16px 12px 48px;
     }
 
-    .container {
-      max-width: 960px;
+    .app {
+      max-width: 980px;
       margin: 0 auto;
-      display: grid;
-      gap: 14px;
     }
 
-    .card {
-      background: linear-gradient(160deg, var(--panel) 0%, var(--panel-2) 100%);
+    .header-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
     }
 
     .header-top {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    h1 { margin: 0; font-size: 1.4rem; }
-    .status { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .status.error { color: var(--danger); font-weight: 600; }
-
-    .badges {
-      display: flex;
-      gap: 8px;
       align-items: center;
-      flex-wrap: wrap;
-      margin-top: 12px;
+      gap: 12px;
     }
 
-    .badge {
-      background: rgba(0, 230, 118, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(0, 230, 118, 0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-weight: 700;
+    .title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
       font-size: 0.9rem;
     }
 
-    .badge.muted {
-      background: rgba(255, 255, 255, 0.08);
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
       color: var(--text);
-      border-color: var(--border);
-      font-weight: 500;
+    }
+
+    .pill.bank {
+      background: rgba(0, 255, 135, 0.14);
+      border-color: rgba(0, 255, 135, 0.45);
+      color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card-soft);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 14px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: transparent;
     }
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
 
-    @media (min-width: 640px) {
-      .tabs { grid-template-columns: repeat(4, 1fr); }
+    @media (min-width: 680px) {
+      .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
-    button {
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    button.active {
+    .tab-btn.active {
       background: var(--accent);
       color: var(--accent-dark);
+      border-color: transparent;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Pitch */
+    .pitch {
+      position: relative;
+      border-radius: 20px;
+      padding: 18px 10px 22px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          var(--pitch-1) 0px,
+          var(--pitch-1) 56px,
+          var(--pitch-2) 56px,
+          var(--pitch-2) 112px
+        );
+      border: 2px solid var(--pitch-line);
+      overflow: hidden;
+    }
+
+    .pitch::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1.5px solid var(--pitch-line);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .pitch-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .pitch-row:last-child { margin-bottom: 0; }
+
+    .player-node {
+      width: 96px;
+      max-width: 30vw;
+      background: rgba(15, 7, 29, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 7px 6px 8px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .player-node:hover {
+      transform: translateY(-3px);
       border-color: var(--accent);
     }
 
-    button:hover { transform: translateY(-1px); }
+    .player-node.risk-d { border-color: var(--warn); }
+    .player-node.risk-i,
+    .player-node.risk-u,
+    .player-node.risk-s { border-color: var(--danger); opacity: 0.9; }
 
-    h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
-    h3 { margin: 12px 0 6px; font-size: 0.98rem; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+    .badge {
+      position: absolute;
+      top: -7px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.1;
     }
 
-    @media (min-width: 720px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
+    .badge.cap { left: -5px; background: var(--gold); color: #1b1200; }
+    .badge.vc { left: -5px; background: #d8c8ff; color: #1d0c3b; }
+    .badge.sell { right: -5px; background: var(--danger); color: #fff; }
+
+    .avatar-wrap {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
     }
 
-    .item {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .p-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-meta {
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .p-score {
+      margin-top: 4px;
+      display: inline-block;
+      background: rgba(0, 255, 135, 0.16);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 0.71rem;
+      font-weight: 800;
+    }
+
+    .bench-box {
+      margin-top: 14px;
+      background: rgba(15, 7, 29, 0.72);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .bench-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-      align-items: center;
     }
 
-    .sub { color: var(--muted); font-size: 0.85rem; }
-    .pill {
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.1);
-      white-space: nowrap;
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
     }
 
-    .pill.ok { color: var(--accent); }
-    .pill.warn { color: var(--warn); }
-    .pill.bad { color: var(--danger); }
+    .bench-grid .player-node { width: 100%; max-width: none; }
 
-    .pitch-row {
+    /* Analyst Tab */
+    .summary-banner {
+      background: linear-gradient(135deg, rgba(0, 255, 135, 0.14), rgba(120, 66, 255, 0.18));
+      border: 1px solid rgba(0, 255, 135, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.22rem; font-weight: 800; margin-top: 4px; }
+
+    .decision-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .alt-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.22);
       margin-top: 8px;
     }
 
-    .player-card {
-      background: rgba(0, 0, 0, 0.28);
+    /* Export & Edit */
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .player-card img {
-      width: 44px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      flex-shrink: 0;
-    }
-
-    .hidden { display: none; }
-
-    pre {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: #0d051a;
+      color: #e8e0ff;
       padding: 12px;
-      overflow: auto;
-      max-height: 420px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
       direction: ltr;
       text-align: left;
     }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 2, 14, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: #1d0c38;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .stat-box .k { font-size: 0.74rem; color: var(--muted); }
+    .stat-box .v { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+
+    .verdict-box {
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(0, 255, 135, 0.1);
+      border: 1px solid rgba(0, 255, 135, 0.3);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .news-box {
+      margin-top: 10px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(255, 77, 109, 0.14);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      color: #ffd6de;
+      font-size: 0.84rem;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <section class="card">
+  <div class="app">
+    <section class="header-card">
       <div class="header-top">
         <div>
-          <h1>رادار الفانتازي</h1>
-          <div id="status-text" class="status">جارٍ التحميل...</div>
+          <h1 class="title">رادار الفانتازي</h1>
+          <p class="subtitle" id="status-line">جاري تحميل التقرير...</p>
         </div>
-        <button id="refresh-btn" type="button">تحديث الآن</button>
+        <button class="primary" id="refresh-btn">تحديث الآن</button>
       </div>
 
-      <div class="badges">
-        <span id="bank-badge" class="badge">£0.0m</span>
-        <span class="badge muted">وضع المحلل المستقل</span>
-        <span id="updated-badge" class="badge muted">—</span>
+      <div class="pills">
+        <span class="pill bank" id="bank-pill">£0.0m</span>
+        <span class="pill" id="updated-pill">—</span>
+        <span class="pill" id="captain-pill">الكابتن: —</span>
       </div>
 
       <div class="tabs">
-        <button id="tab-decisions" class="active" type="button">قرارات المحلل</button>
-        <button id="tab-pitch" type="button">الملعب</button>
-        <button id="tab-manual" type="button">تعديل اختياري</button>
-        <button id="tab-export" type="button">تصدير</button>
+        <button class="tab-btn active" data-tab="pitch">الملعب</button>
+        <button class="tab-btn" data-tab="analyst">قرارات المحلل</button>
+        <button class="tab-btn" data-tab="export">تصدير</button>
+        <button class="tab-btn" data-tab="edit">تعديل اختياري</button>
       </div>
     </section>
 
-    <section id="view-decisions" class="grid-2">
-      <div class="card">
-        <h2>قرارات البيع والشراء (مع السبب)</h2>
-        <div id="sell-box"></div>
-        <h3>بدائل الشراء المقترحة</h3>
-        <div id="buy-box"></div>
+    <!-- Pitch Tab -->
+    <section class="panel" id="tab-pitch">
+      <div class="pitch" id="pitch-board">
+        <div class="pitch-row" id="row-gk"></div>
+        <div class="pitch-row" id="row-def"></div>
+        <div class="pitch-row" id="row-mid"></div>
+        <div class="pitch-row" id="row-fwd"></div>
       </div>
 
-      <div class="card">
-        <h2>الكابتن والنائب + تنبيهات السوق</h2>
-        <div id="captain-box" class="item"></div>
-        <h3>التنبيهات</h3>
-        <div id="alerts-box"></div>
-      </div>
-    </section>
-
-    <section id="view-pitch" class="card hidden">
-      <h2>تشكيلة الملعب</h2>
-      <div id="pitch-groups"></div>
-    </section>
-
-    <section id="view-manual" class="card hidden">
-      <h2>تعديل اختياري (محلي في المتصفح)</h2>
-      <p class="sub">يمكنك اختبار رصيد بنك مختلف مؤقتاً لمعاينة البدائل دون تعديل ملفات المستودع.</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <input id="manual-bank" type="number" step="0.1" placeholder="مثال: 5.4"
-          style="padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:var(--text);" />
-        <button id="apply-bank-btn" type="button">تطبيق</button>
-        <button id="reset-bank-btn" type="button">إعادة للافتراضي</button>
+      <div class="bench-box">
+        <div class="bench-title">
+          <span>دكة البدلاء (4)</span>
+          <span id="pitch-hint">اضغط على أي لاعب لقراءة تحليله</span>
+        </div>
+        <div class="bench-grid" id="bench-grid"></div>
       </div>
     </section>
 
-    <section id="view-export" class="card hidden">
-      <h2>تصدير التقرير</h2>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-        <button id="copy-summary-btn" type="button">نسخ ملخص عربي</button>
-        <button id="download-json-btn" type="button">تنزيل JSON</button>
+    <!-- Analyst Tab -->
+    <section class="panel hidden" id="tab-analyst">
+      <div class="summary-banner" id="summary-banner">—</div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">عدد اللاعبين</div><div class="val" id="kpi-count">0</div></div>
+        <div class="kpi"><div class="label">مخاطر / جاهزية</div><div class="val" id="kpi-risk">0</div></div>
+        <div class="kpi"><div class="label">سقف الترقية</div><div class="val" id="kpi-budget">£0.0m</div></div>
+        <div class="kpi"><div class="label">أقصى تحسن</div><div class="val" id="kpi-gain">0.0</div></div>
       </div>
-      <pre id="json-preview"></pre>
+
+      <div class="decision-card" id="sell-card"></div>
+      <div class="decision-card" id="buy-card"></div>
+    </section>
+
+    <!-- Export Tab -->
+    <section class="panel hidden" id="tab-export">
+      <p class="subtitle">محتوى <code>latest_report.json</code> (يتضمن <code>analysis_summary</code> و<code>debug_counts</code>):</p>
+      <textarea id="report-json" readonly></textarea>
+      <div class="row-actions">
+        <button id="copy-report-btn">نسخ التقرير</button>
+      </div>
+    </section>
+
+    <!-- Edit Tab -->
+    <section class="panel hidden" id="tab-edit">
+      <p class="subtitle">عدّل <code>team.json</code> محلياً ثم انسخه أو نزّله لرفعه إلى المستودع:</p>
+      <textarea id="team-json"></textarea>
+      <div class="row-actions">
+        <button class="primary" id="download-team-btn">تنزيل team.json</button>
+        <button id="copy-team-btn">نسخ team.json</button>
+      </div>
     </section>
   </div>
 
+  <!-- Player Modal -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0" id="m-name">—</h3>
+          <div class="subtitle" id="m-sub">—</div>
+        </div>
+        <button id="m-close">إغلاق</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="k">مؤشر المحلل</div><div class="v" id="m-score">0</div></div>
+        <div class="stat-box"><div class="k">EP Next</div><div class="v" id="m-ep">0</div></div>
+        <div class="stat-box"><div class="k">Form</div><div class="v" id="m-form">0</div></div>
+        <div class="stat-box"><div class="k">السعر</div><div class="v" id="m-price">£0</div></div>
+        <div class="stat-box"><div class="k">الجاهزية</div><div class="v" id="m-chance">100%</div></div>
+        <div class="stat-box"><div class="k">الحالة</div><div class="v" id="m-status">—</div></div>
+      </div>
+
+      <div class="verdict-box" id="m-verdict">—</div>
+      <div class="news-box hidden" id="m-news"></div>
+    </div>
+  </div>
+
   <script>
+    const REPORT_URL = "./latest_report.json";
     let currentReport = null;
-    let manualBankOverride = null;
 
-    const tabs = {
-      decisions: { btn: document.getElementById("tab-decisions"), view: document.getElementById("view-decisions") },
-      pitch: { btn: document.getElementById("tab-pitch"), view: document.getElementById("view-pitch") },
-      manual: { btn: document.getElementById("tab-manual"), view: document.getElementById("view-manual") },
-      export: { btn: document.getElementById("tab-export"), view: document.getElementById("view-export") },
-    };
-
-    function switchTab(name) {
-      Object.entries(tabs).forEach(([key, obj]) => {
-        const active = key === name;
-        obj.btn.classList.toggle("active", active);
-        obj.view.classList.toggle("hidden", !active);
-      });
+    function computeScoreFallback(p) {
+      if (typeof p.score === "number") return p.score;
+      const ep = Number(p.ep_next || 0);
+      const form = Number(p.form || 0);
+      const chance = Number(p.chance ?? 100);
+      const st = p.status || "a";
+      const penalty = st === "a" ? 0 : (st === "d" ? 2.5 : 6.0);
+      return Math.max(0, Number(((ep * 0.75 + form * 0.25) * (chance / 100) - penalty).toFixed(2)));
     }
 
-    Object.entries(tabs).forEach(([key, obj]) => {
-      obj.btn.addEventListener("click", () => switchTab(key));
-    });
+    function splitStartersAndBench(squad) {
+      const enriched = squad.map(p => ({ ...p, _score: computeScoreFallback(p) }));
+      const byPos = { 1: [], 2: [], 3: [], 4: [] };
+      enriched.forEach(p => {
+        if (byPos[p.pos]) byPos[p.pos].push(p);
+      });
+      Object.values(byPos).forEach(arr => arr.sort((a, b) => b._score - a._score));
 
-    function buildFallbackEngine(squad, marketTop, bank) {
-      if (!Array.isArray(squad) || squad.length === 0) {
-        return { sell: null, buy_alternatives: [], captain: "—", vice_captain: "—" };
-      }
-      const squadIds = new Set(squad.map((p) => p.id));
-      const candidates = (marketTop || []).filter((p) => !squadIds.has(p.id));
-
-      const sell = [...squad].sort((a, b) => (a.ep_next ?? 0) - (b.ep_next ?? 0) || (b.price ?? 0) - (a.price ?? 0))[0];
-      const maxBudget = Number((bank + (sell?.price ?? 0)).toFixed(2));
-
-      const buyAlternatives = candidates
-        .filter((p) => p.pos === sell?.pos && (p.price ?? 999) <= maxBudget)
-        .sort((a, b) => (b.ep_next ?? 0) - (a.ep_next ?? 0))
-        .slice(0, 3)
-        .map((p) => ({
-          ...p,
-          reason: `نفس المركز (${p.pos_label}) وضمن الميزانية (£${maxBudget}m)`,
-        }));
-
-      const ranked = [...squad].sort((a, b) => (b.ep_next ?? 0) - (a.ep_next ?? 0));
-      return {
-        sell: sell ? { ...sell, reason: "الأقل تقييماً (ep_next) ضمن التشكيلة" } : null,
-        buy_alternatives: buyAlternatives,
-        captain: ranked[0]?.name || "—",
-        vice_captain: ranked[1]?.name || "—",
+      const starters = [];
+      const pickMin = (pos, count) => {
+        const taken = byPos[pos].splice(0, count);
+        starters.push(...taken);
       };
+
+      pickMin(1, 1);
+      pickMin(2, 3);
+      pickMin(4, 1);
+
+      const remaining = [...byPos[1], ...byPos[2], ...byPos[3], ...byPos[4]]
+        .sort((a, b) => b._score - a._score);
+
+      while (starters.length < 11 && remaining.length > 0) {
+        starters.push(remaining.shift());
+      }
+
+      return { starters, bench: remaining };
+    }
+
+    function renderPlayerNode(p, decision) {
+      const st = p.status || "a";
+      const isCap = decision?.captain === p.name;
+      const isVc = decision?.vice_captain === p.name;
+      const isSell = decision?.sell?.id === p.id;
+
+      const el = document.createElement("div");
+      el.className = `player-node risk-${st}`;
+
+      let badges = "";
+      if (isCap) badges += `<span class="badge cap">C</span>`;
+      else if (isVc) badges += `<span class="badge vc">VC</span>`;
+      if (isSell) badges += `<span class="badge sell">بيع</span>`;
+
+      const avatar = p.photo_url
+        ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.remove()" />`
+        : (p.team_short || "FPL");
+
+      el.innerHTML = `
+        ${badges}
+        <div class="avatar-wrap">${avatar}</div>
+        <div class="p-name">${p.name || "—"}</div>
+        <div class="p-meta">${p.team_short || ""} • £${p.price ?? 0}m</div>
+        <div class="p-score">S: ${p._score}</div>
+      `;
+
+      el.addEventListener("click", () => openPlayerModal(p, decision));
+      return el;
+    }
+
+    function openPlayerModal(p, decision) {
+      const bank = Number(currentReport?.bank_millions || 0);
+      const maxBudget = (bank + Number(p.price || 0)).toFixed(1);
+      const sellTarget = decision?.sell;
+      const marketTop = currentReport?.market_top || [];
+      const squadIds = new Set((currentReport?.squad || []).map(x => x.id));
+
+      const alt = marketTop.find(
+        m => !squadIds.has(m.id) && m.pos === p.pos && Number(m.price || 999) <= Number(maxBudget)
+      );
+
+      document.getElementById("m-name").textContent = p.name || "—";
+      document.getElementById("m-sub").textContent = `${p.pos_label || ""} • ${p.team_short || ""}`;
+      document.getElementById("m-score").textContent = p._score;
+      document.getElementById("m-ep").textContent = p.ep_next ?? 0;
+      document.getElementById("m-form").textContent = p.form ?? 0;
+      document.getElementById("m-price").textContent = `£${p.price ?? 0}m`;
+      document.getElementById("m-chance").textContent = `${p.chance ?? 100}%`;
+      document.getElementById("m-status").textContent = p.status_label || p.status || "—";
+
+      let verdict = "";
+      if (sellTarget && sellTarget.id === p.id) {
+        verdict = `مرشح للبيع حالياً: مؤشره (${p._score}) هو الأضعف في التشكيلة. ميزانية بديله القصوى: £${maxBudget}m.`;
+      } else if (p._score >= 7.5 && (p.chance ?? 100) >= 75) {
+        verdict = `إبقاء قوي: جاهزية جيدة ومؤشر مرتفع. مناسب للثبات أو الكابتنية.`;
+      } else {
+        verdict = `مراقبة: راقب الجاهزية والمداورة قبل الجولة. سقف الترقية ببيعه: £${maxBudget}m.`;
+      }
+
+      if (alt) {
+        const diff = (computeScoreFallback(alt) - p._score).toFixed(2);
+        verdict += ` أقرب بديل متاح: ${alt.name} (£${alt.price}m، مؤشر ${computeScoreFallback(alt)}، فرق ${diff >= 0 ? "+" : ""}${diff}).`;
+      }
+
+      document.getElementById("m-verdict").textContent = verdict;
+
+      const newsEl = document.getElementById("m-news");
+      if (p.news) {
+        newsEl.textContent = `خبر/تقرير: ${p.news}`;
+        newsEl.classList.remove("hidden");
+      } else {
+        newsEl.classList.add("hidden");
+      }
+
+      document.getElementById("modal-backdrop").classList.remove("hidden");
     }
 
     function renderReport(report) {
       currentReport = report;
-      const statusEl = document.getElementById("status-text");
-      const bank = manualBankOverride !== null ? manualBankOverride : Number(report.bank_millions ?? 0);
-      const squad = Array.isArray(report.squad) ? report.squad : [];
-      const marketTop = Array.isArray(report.market_top) ? report.market_top : [];
-      const engine = report.decision_engine || buildFallbackEngine(squad, marketTop, bank);
+      const squad = report.squad || [];
+      const decision = report.decision_engine || {};
+      const summary = decision.analysis_summary || {};
+      const bank = Number(report.bank_millions || 0);
 
-      statusEl.classList.remove("error");
-      statusEl.textContent = `تم تحميل التقرير بنجاح (${squad.length} لاعب في التشكيلة)`;
+      document.getElementById("status-line").textContent =
+        `تم تحميل التقرير بنجاح (${squad.length} لاعب في التشكيلة)`;
+      document.getElementById("bank-pill").textContent = `£${bank.toFixed(1)}m`;
+      document.getElementById("updated-pill").textContent =
+        report.updated_at ? new Date(report.updated_at).toLocaleString("ar-DZ") : "—";
+      document.getElementById("captain-pill").textContent =
+        `الكابتن: ${decision.captain || "—"} | النائب: ${decision.vice_captain || "—"}`;
 
-      document.getElementById("bank-badge").textContent = `£${bank.toFixed(1)}m`;
-      document.getElementById("updated-badge").textContent = report.updated_at
-        ? new Date(report.updated_at).toLocaleString("ar-DZ")
-        : "—";
+      const { starters, bench } = splitStartersAndBench(squad);
+      const rows = { 1: "row-gk", 2: "row-def", 3: "row-mid", 4: "row-fwd" };
+      Object.values(rows).forEach(id => { document.getElementById(id).innerHTML = ""; });
 
-      const sellBox = document.getElementById("sell-box");
-      if (engine.sell) {
-        sellBox.innerHTML = `
-          <div class="item">
-            <div>
-              <strong>بيع: ${engine.sell.name}</strong> <span class="sub">(${engine.sell.team_short || ""})</span>
-              <div class="sub">${engine.sell.reason || ""}</div>
-            </div>
-            <span class="pill bad">£${engine.sell.price}m | EP ${engine.sell.ep_next}</span>
-          </div>`;
-      } else {
-        sellBox.innerHTML = `<div class="sub">لا يوجد لاعب محدد للبيع.</div>`;
-      }
+      starters.forEach(p => {
+        const targetId = rows[p.pos] || "row-mid";
+        document.getElementById(targetId).appendChild(renderPlayerNode(p, decision));
+      });
 
-      const buyBox = document.getElementById("buy-box");
-      const buys = engine.buy_alternatives || [];
-      buyBox.innerHTML = buys.length
-        ? buys.map((p) => `
-            <div class="item">
-              <div>
-                <strong>${p.name}</strong> <span class="sub">(${p.team_short || ""})</span>
-                <div class="sub">${p.reason || ""}</div>
-              </div>
-              <span class="pill ok">£${p.price}m | EP ${p.ep_next}</span>
-            </div>`).join("")
-        : `<div class="sub">لا توجد بدائل ضمن الميزانية الحالية.</div>`;
+      const benchEl = document.getElementById("bench-grid");
+      benchEl.innerHTML = "";
+      bench.forEach(p => benchEl.appendChild(renderPlayerNode(p, decision)));
 
-      const capBox = document.getElementById("captain-box");
-      capBox.innerHTML = `
-        <div>
-          <strong>${report.captain_tip || `الكابتن: ${engine.captain || "—"} | النائب: ${engine.vice_captain || "—"}`}</strong>
-        </div>
-        <span class="pill ok">جاهز</span>`;
+      // Analyst Tab
+      document.getElementById("summary-banner").textContent =
+        summary.verdict || "لا يوجد ملخص تحليلي بعد — شغّل monitor.py لتوليد analysis_summary.";
+      document.getElementById("kpi-count").textContent = summary.squad_count ?? squad.length;
+      document.getElementById("kpi-risk").textContent = summary.risky_players ?? 0;
+      document.getElementById("kpi-budget").textContent = `£${summary.max_upgrade_budget ?? bank}`;
+      const gain = Number(summary.best_transfer_gain ?? 0);
+      document.getElementById("kpi-gain").textContent = `${gain >= 0 ? "+" : ""}${gain}`;
 
-      const alertsBox = document.getElementById("alerts-box");
-      const alerts = report.alerts || [];
-      alertsBox.innerHTML = alerts.length
-        ? alerts.map((a) => `<div class="item"><span>${a}</span><span class="pill warn">تنبيه</span></div>`).join("")
-        : `<div class="sub">لا توجد تنبيهات جديدة حالياً.</div>`;
+      const sell = decision.sell;
+      document.getElementById("sell-card").innerHTML = sell
+        ? `<h3 style="margin:0 0 6px">أولوية البيع: ${sell.name} (${sell.team_short})</h3>
+           <div class="subtitle">السعر: £${sell.price}m • EP: ${sell.ep_next} • المؤشر: ${sell.score} • الجاهزية: ${sell.chance}%</div>
+           <p style="margin:8px 0 0">${sell.reason || ""}</p>`
+        : `<h3 style="margin:0">لا يوجد مرشح بيع حالياً</h3>`;
 
-      const posOrder = [
-        { pos: 1, title: "حراسة المرمى (GK)" },
-        { pos: 2, title: "الدفاع (DEF)" },
-        { pos: 3, title: "الوسط (MID)" },
-        { pos: 4, title: "الهجوم (FWD)" },
-      ];
-
-      document.getElementById("pitch-groups").innerHTML = posOrder.map(({ pos, title }) => {
-        const players = squad.filter((p) => p.pos === pos);
-        return `
-          <h3>${title} (${players.length})</h3>
-          <div class="pitch-row">
-            ${players.map((p) => `
-              <div class="player-card">
-                <img src="${p.photo_url || ""}" alt="${p.name}" onerror="this.style.display='none'" />
+      const alts = decision.buy_alternatives || [];
+      document.getElementById("buy-card").innerHTML =
+        `<h3 style="margin:0 0 6px">بدائل الشراء المقترحة</h3>` +
+        (alts.length
+          ? alts.map(a => `
+              <div class="alt-item">
                 <div>
-                  <strong>${p.name}</strong>
-                  <div class="sub">${p.team_short || ""} • £${p.price}m</div>
-                  <div class="sub">EP: ${p.ep_next} • ${p.status_label || ""}</div>
+                  <strong>${a.name}</strong> <span class="subtitle">(${a.team_short} • £${a.price}m)</span>
+                  <div class="subtitle">${a.reason || ""}</div>
                 </div>
-              </div>`).join("")}
-          </div>`;
-      }).join("");
+                <span class="pill bank">S: ${a.score ?? a.ep_next}</span>
+              </div>
+            `).join("")
+          : `<div class="subtitle">لا توجد بدائل ضمن الميزانية الحالية.</div>`);
 
-      document.getElementById("json-preview").textContent = JSON.stringify(report, null, 2);
+      // Export & Edit
+      document.getElementById("report-json").value = JSON.stringify(report, null, 2);
+      const teamDraft = {
+        bank_millions: bank,
+        player_ids: [],
+        player_names: squad.map(p => p.name).filter(Boolean),
+      };
+      document.getElementById("team-json").value = JSON.stringify(teamDraft, null, 2);
     }
 
     async function loadReport() {
-      const statusEl = document.getElementById("status-text");
-      statusEl.classList.remove("error");
-      statusEl.textContent = "جارٍ التحميل...";
+      document.getElementById("status-line").textContent = "جاري التحديث...";
       try {
-        const res = await fetch(`./latest_report.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${REPORT_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         renderReport(data);
       } catch (err) {
-        statusEl.classList.add("error");
-        statusEl.textContent = `تعذر تحميل التقرير: ${err.message}`;
+        document.getElementById("status-line").textContent = `تعذر تحميل التقرير: ${err.message}`;
       }
     }
 
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["pitch", "analyst", "export", "edit"].forEach(name => {
+          document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tab);
+        });
+      });
+    });
+
     document.getElementById("refresh-btn").addEventListener("click", loadReport);
-
-    document.getElementById("apply-bank-btn").addEventListener("click", () => {
-      const val = parseFloat(document.getElementById("manual-bank").value);
-      if (!Number.isNaN(val)) {
-        manualBankOverride = val;
-        if (currentReport) renderReport(currentReport);
-      }
+    document.getElementById("m-close").addEventListener("click", () => {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    });
+    document.getElementById("modal-backdrop").addEventListener("click", e => {
+      if (e.target.id === "modal-backdrop") e.target.classList.add("hidden");
     });
 
-    document.getElementById("reset-bank-btn").addEventListener("click", () => {
-      manualBankOverride = null;
-      document.getElementById("manual-bank").value = "";
-      if (currentReport) renderReport(currentReport);
+    document.getElementById("copy-report-btn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("report-json").value);
     });
-
-    document.getElementById("copy-summary-btn").addEventListener("click", async () => {
-      if (!currentReport) return;
-      const bank = manualBankOverride !== null ? manualBankOverride : currentReport.bank_millions;
-      const summary = `رادار الفانتازي\nالرصيد: £${bank}m\n${currentReport.captain_tip || ""}`;
-      try {
-        await navigator.clipboard.writeText(summary);
-        alert("تم نسخ الملخص.");
-      } catch {
-        alert("تعذر النسخ تلقائياً.");
-      }
+    document.getElementById("copy-team-btn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("team-json").value);
     });
-
-    document.getElementById("download-json-btn").addEventListener("click", () => {
-      if (!currentReport) return;
-      const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
+    document.getElementById("download-team-btn").addEventListener("click", () => {
+      const blob = new Blob([document.getElementById("team-json").value], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "latest_report.json";
+      a.download = "team.json";
       a.click();
       URL.revokeObjectURL(url);
     });
