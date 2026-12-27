@@ -5,185 +5,303 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>رادار الفانتازي</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#37003c" />
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111827;
-      --panel-2: #172033;
-      --pitch-1: #0f5132;
-      --pitch-2: #146c43;
-      --line: rgba(255,255,255,0.18);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0b0614;
+      --purple: #37003c;
+      --purple-2: #26002b;
       --accent: #00ff87;
-      --purple: #38003c;
+      --card: #161124;
+      --line: rgba(255,255,255,0.12);
+      --text: #ffffff;
+      --muted: #b8b2c8;
+      --pitch-a: #0a8f47;
+      --pitch-b: #087a3d;
+      --good: #22c55e;
       --warn: #f59e0b;
       --bad: #ef4444;
-      --good: #22c55e;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
-      padding: 14px;
     }
-    .app { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
-    .topbar {
-      background: linear-gradient(135deg, var(--purple), #1e1b4b);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
+    .app { max-width: 520px; margin: 0 auto; min-height: 100vh; padding-bottom: 24px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--purple) 0%, #4f0056 100%);
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .brand h1 { margin: 0; font-size: 1.2rem; }
-    .meta { color: #e2e8f0; font-size: 0.85rem; margin-top: 4px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    button {
-      border: 1px solid rgba(255,255,255,0.15);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 8px 12px;
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.2px; }
+    .bank-pill {
+      background: rgba(0,255,135,0.16);
+      color: var(--accent);
+      border: 1px solid rgba(0,255,135,0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+    .meta { color: #e2d9f3; font-size: 0.74rem; margin-top: 4px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tabs button {
+      border: 0;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 8px 6px;
       border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
     }
-    button.active { background: var(--accent); color: #06281e; border-color: transparent; }
-    button.danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); }
-    .card {
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .card h2 { margin: 0 0 10px; font-size: 1rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    ul { margin: 0; padding-right: 18px; display: grid; gap: 6px; font-size: 0.92rem; }
+    .tabs button.active { background: var(--accent); color: #19001d; }
 
     /* Pitch */
+    .pitch-wrap { padding: 10px; }
     .pitch {
       position: relative;
-      border-radius: 18px;
-      padding: 18px 10px;
-      background: repeating-linear-gradient(
-        to bottom,
-        var(--pitch-1) 0px,
-        var(--pitch-1) 56px,
-        var(--pitch-2) 56px,
-        var(--pitch-2) 112px
-      );
-      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 4px 16px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          var(--pitch-a) 0px,
+          var(--pitch-a) 52px,
+          var(--pitch-b) 52px,
+          var(--pitch-b) 104px
+        );
+      border: 2px solid rgba(255,255,255,0.28);
       overflow: hidden;
       display: grid;
-      gap: 16px;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     .pitch::before {
       content: "";
       position: absolute;
-      inset: 14px;
-      border: 1.5px solid var(--line);
+      inset: 8px;
+      border: 1.5px solid rgba(255,255,255,0.25);
       border-radius: 10px;
       pointer-events: none;
     }
-    .row-pos {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .player-kit {
-      width: 112px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-      position: relative;
-    }
-    .player-kit img {
-      width: 54px;
-      height: 68px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #0b1220;
-    }
-    .p-name { font-weight: 700; font-size: 0.82rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .p-sub { font-size: 0.72rem; color: var(--muted); }
-    .badge {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-    .st-a { background: rgba(34,197,94,0.22); color: #86efac; }
-    .st-d { background: rgba(245,158,11,0.25); color: #fcd34d; }
-    .st-i, .st-s, .st-u { background: rgba(239,68,68,0.25); color: #fca5a5; }
-    .armband {
+    .pitch-line-mid {
       position: absolute;
-      top: 6px;
-      left: 6px;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 800;
-      font-size: 0.68rem;
-      padding: 1px 6px;
-      border-radius: 6px;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(255,255,255,0.24);
+      pointer-events: none;
+    }
+    .pitch-circle {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.24);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
     }
 
-    /* Editor */
-    .editor-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    input, select {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.16);
+    .row-pos {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 4px;
+      flex-wrap: nowrap;
+      padding: 0 2px;
+    }
+    .p-card {
+      flex: 1 1 0;
+      max-width: 78px;
+      min-width: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .p-avatar {
+      width: 48px;
+      height: 54px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+    }
+    .p-avatar img {
+      width: 48px;
+      height: 54px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 6px 6px 0 0;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+    }
+    .shirt-fallback {
+      width: 42px;
+      height: 46px;
+      border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(145deg, #2b1d42, #1a1029);
+      border: 1px solid rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: var(--accent);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    }
+    .p-name {
+      width: 100%;
+      background: #1a0b2e;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 4px 4px 0 0;
+      direction: ltr;
+    }
+    .p-val {
+      width: 100%;
+      background: #e9f7ef;
+      color: #102a1d;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 2px 1px;
+      border-radius: 0 0 4px 4px;
+      direction: ltr;
+    }
+    .dot-status {
+      position: absolute;
+      top: 0;
+      right: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #0b0614;
+    }
+    .st-a { background: var(--good); }
+    .st-d { background: var(--warn); }
+    .st-i, .st-s, .st-u { background: var(--bad); }
+    .armband {
+      position: absolute;
+      top: -2px;
+      left: 2px;
+      background: #0b0614;
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 900;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--accent);
+      z-index: 3;
+    }
+    .armband.vc { border-color: #fff; background: #334155; }
+
+    /* Cards below pitch */
+    .section { padding: 0 10px; display: grid; gap: 10px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 0.92rem; color: var(--accent); }
+    .list { margin: 0; padding-right: 16px; display: grid; gap: 6px; font-size: 0.84rem; color: #f1f5f9; }
+    .captain-banner {
+      background: rgba(0,255,135,0.1);
+      border: 1px solid rgba(0,255,135,0.28);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
-    .roster-list { display: grid; gap: 8px; }
+
+    /* Editor & Sync */
+    .editor-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    input {
+      background: #0f0a1a;
+      color: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #19001d; }
+    .btn-danger { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
     .roster-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      background: var(--panel-2);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.88rem;
+      background: #0f0a1a;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
     }
     textarea {
       width: 100%;
-      min-height: 120px;
-      background: #090d16;
-      color: #a7f3d0;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px;
+      min-height: 150px;
+      background: #09060f;
+      color: #86efac;
+      border: 1px solid var(--line);
+      border-radius: 10px;
       padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
       direction: ltr;
     }
-    .hint { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <div class="brand">
-        <h1>رادار الفانتازي</h1>
-        <div class="meta" id="metaLine">جارٍ التحميل...</div>
+    <div class="header">
+      <div class="header-top">
+        <div class="brand">
+          <h1>رادار الفانتازي</h1>
+        </div>
+        <div class="bank-pill" id="bankPill">£0.0m</div>
       </div>
+      <div class="meta" id="metaLine">جارٍ التحميل...</div>
       <div class="tabs">
         <button id="tabPitch" class="active" onclick="switchTab('pitch')">الملعب</button>
         <button id="tabEdit" onclick="switchTab('edit')">تعديل التشكيلة</button>
@@ -192,53 +310,50 @@
     </div>
 
     <div id="viewPitch">
-      <div class="grid-2">
-        <div class="card">
-          <h2>التنبيهات والتغييرات</h2>
-          <ul id="alertsList"></ul>
+      <div class="pitch-wrap">
+        <div class="pitch">
+          <div class="pitch-line-mid"></div>
+          <div class="pitch-circle"></div>
+          <div id="pitchRows" style="display:grid;gap:12px;"></div>
         </div>
-        <div class="card">
+      </div>
+
+      <div class="section">
+        <div class="panel">
           <h2>توصية المدرب والكابتن</h2>
-          <div id="captainBox" style="font-weight:700;margin-bottom:8px;"></div>
-          <ul id="adviceList"></ul>
+          <div class="captain-banner" id="captainBox">-</div>
+          <ul class="list" id="adviceList"></ul>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>التشكيلة (وضع الملعب)</h2>
-        <div class="pitch" id="pitchBoard"></div>
+        <div class="panel">
+          <h2>التنبيهات والتغييرات</h2>
+          <ul class="list" id="alertsList"></ul>
+        </div>
       </div>
     </div>
 
-    <div id="viewEdit" style="display:none;">
-      <div class="card">
-        <h2>بيع / إضافة لاعب وتحديث البنك</h2>
-        <div class="editor-bar">
-          <label>البنك (£m):
-            <input id="bankInput" type="number" step="0.1" min="0" style="width:90px;" />
-          </label>
-          <input id="playerInput" type="text" placeholder="اسم اللاعب (مثال: Saka أو Palmer)" style="flex:1;min-width:180px;" />
-          <button class="active" onclick="addPlayer()">إضافة / تأكيد</button>
-          <button class="danger" onclick="resetOverride()">إرجاع لتقرير البوت</button>
+    <div id="viewEdit" class="section" style="display:none;margin-top:12px;">
+      <div class="panel">
+        <h2>تعديل التشكيلة والبنك</h2>
+        <div class="editor-row">
+          <input id="bankInput" type="number" step="0.1" min="0" style="width:92px;" placeholder="البنك" />
+          <input id="playerInput" type="text" placeholder="اسم اللاعب (مثال: Saka)" style="flex:1;min-width:140px;" />
+          <button class="btn btn-primary" onclick="addPlayer()">إضافة</button>
+          <button class="btn btn-danger" onclick="resetOverride()">إرجاع</button>
         </div>
-        <div class="hint">
-          عند بيع لاعب غير متاح أو مصاب، أضف بديله هنا وعدّل البنك؛ ستُحدَّث التوصيات والكابتن والملعب فوراً بناءً على أحدث بيانات <code>latest_report.json</code>.
-        </div>
-        <div class="roster-list" id="rosterList" style="margin-top:12px;"></div>
+        <div id="rosterList"></div>
+        <div class="hint">التغييرات تُحفظ فوراً على هاتفك وتعيد حساب الملعب والكابتن. لمزامنة بوت التلغرام، انسخ النص من تبويب <strong>تصدير team.json</strong>.</div>
       </div>
     </div>
 
-    <div id="viewSync" style="display:none;">
-      <div class="card">
-        <h2>مزامنة التشكيلة مع بوت التلغرام</h2>
-        <div class="editor-bar">
-          <button class="active" onclick="copyJson()">نسخ team.json</button>
-          <button onclick="downloadJson()">تحميل ملف team.json</button>
+    <div id="viewSync" class="section" style="display:none;margin-top:12px;">
+      <div class="panel">
+        <h2>مزامنة team.json مع GitHub</h2>
+        <div class="editor-row">
+          <button class="btn btn-primary" onclick="copyJson()">نسخ النص</button>
+          <button class="btn" style="background:#334155;color:#fff;" onclick="downloadJson()">تحميل الملف</button>
         </div>
         <textarea id="jsonOutput" readonly></textarea>
-        <div class="hint">
-          استبدل محتوى <code>team.json</code> في GitHub بهذا النص ليواصل <code>monitor.py</code> مراقبة تشكيلتك الجديدة تلقائياً.
-        </div>
       </div>
     </div>
   </div>
@@ -260,7 +375,6 @@
       overrideState = null;
       renderAll();
     }
-
     function switchTab(tab) {
       viewPitch.style.display = tab === "pitch" ? "" : "none";
       viewEdit.style.display  = tab === "edit"  ? "" : "none";
@@ -275,91 +389,66 @@
       const baseSquad = baseReport.squad || [];
       const baseBank = Number(baseReport.bank_millions || 0);
       if (!overrideState) {
-        return {
-          bank: baseBank,
-          players: baseSquad.map(p => p.name),
-          squad: baseSquad,
-          isCustom: false
-        };
+        return { bank: baseBank, players: baseSquad.map(p => p.name), squad: baseSquad, isCustom: false };
       }
       const byName = new Map(baseSquad.map(p => [p.name.toLowerCase(), p]));
-      const squad = overrideState.players.map((name, idx) => {
-        const found = byName.get(name.toLowerCase());
-        return found || {
-          id: "custom-" + idx,
-          name,
-          pos: 3,
-          pos_label: "MID",
-          price: 0,
-          status: "a",
-          status_label: "مُعدّل",
-          news: "بانتظار مزامنة البوت",
-          ep_next: 0,
-          photo_url: ""
-        };
-      });
-      return {
-        bank: Number(overrideState.bank ?? baseBank),
-        players: overrideState.players,
-        squad,
-        isCustom: true
-      };
+      const squad = overrideState.players.map((name, idx) =>
+        byName.get(name.toLowerCase()) || {
+          id: "custom-" + idx, name, pos: 3, pos_label: "MID",
+          price: 0, status: "a", status_label: "مُعدّل", news: "", ep_next: 0, photo_url: ""
+        }
+      );
+      return { bank: Number(overrideState.bank ?? baseBank), players: overrideState.players, squad, isCustom: true };
     }
 
     function computeCoaching(model) {
       const flagged = model.squad.filter(p => ["i", "s", "u"].includes(p.status) || (p.status === "d" && p.news));
       const advice = flagged.slice(0, 3).map(p =>
-        `مراجعة ${p.name} (${p.status_label}) — الميزانية المتاحة تقريباً £${(Number(p.price || 0) + model.bank).toFixed(1)}m`
+        `مراجعة ${p.name} (${p.status_label}) — ميزانية تقريبية £${(Number(p.price || 0) + model.bank).toFixed(1)}m`
       );
       if (!advice.length) advice.push("لا توجد تبديلات اضطرارية الآن.");
-
       const sorted = [...model.squad].sort((a, b) => Number(b.ep_next || 0) - Number(a.ep_next || 0));
       const avail = sorted.filter(p => p.status === "a");
       const cap = avail[0]?.name || sorted[0]?.name || "-";
       const vc  = avail[1]?.name || sorted[1]?.name || "-";
-      return {
-        captain: avail.length >= 2 ? `الكابتن المقترح: ${cap} | النائب: ${vc}` : (baseReport.captain_tip || ""),
-        capName: cap,
-        vcName: vc,
-        advice
-      };
+      return { captain: `الكابتن: ${cap}  |  النائب: ${vc}`, capName: cap, vcName: vc, advice };
     }
 
     function renderPitch(model, coaching) {
       const dt = baseReport.updated_at ? new Date(baseReport.updated_at).toLocaleString("ar-DZ") : "-";
-      metaLine.textContent =
-        `آخر تحديث: ${dt} | البنك: £${model.bank.toFixed(1)}m` + (model.isCustom ? " (تعديل محلي غير مُزامَن)" : "");
+      bankPill.textContent = `£${model.bank.toFixed(1)}m`;
+      metaLine.textContent = `آخر تحديث: ${dt}` + (model.isCustom ? " • تعديل محلي" : "");
 
       const alerts = baseReport.alerts || [];
-      alertsList.innerHTML = alerts.length
-        ? alerts.map(a => `<li>${a}</li>`).join("")
-        : "<li>لا توجد تغييرات جديدة.</li>";
-
+      alertsList.innerHTML = alerts.length ? alerts.map(a => `<li>${a}</li>`).join("") : "<li>لا توجد تغييرات جديدة.</li>";
       captainBox.textContent = coaching.captain;
       adviceList.innerHTML = coaching.advice.map(x => `<li>${x}</li>`).join("");
 
       const groups = { 1: [], 2: [], 3: [], 4: [] };
       model.squad.forEach(p => (groups[p.pos] || groups[3]).push(p));
 
-      const renderPlayer = (p) => {
+      const cardHtml = (p) => {
         const arm = p.name === coaching.capName ? `<span class="armband">C</span>`
-                  : p.name === coaching.vcName  ? `<span class="armband" style="background:#e2e8f0;">VC</span>`
-                  : "";
-        const img = p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.style.display='none'">` : "";
+                  : p.name === coaching.vcName  ? `<span class="armband vc">V</span>` : "";
         const stClass = `st-${["a","d","i","s","u"].includes(p.status) ? p.status : "a"}`;
+        const initials = (p.name || "?").slice(0, 3).toUpperCase();
+        const avatar = p.photo_url
+          ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'shirt-fallback\\'>${initials}</div>'">`
+          : `<div class="shirt-fallback">${initials}</div>`;
         return `
-          <div class="player-kit">
+          <div class="p-card">
             ${arm}
-            ${img}
+            <span class="dot-status ${stClass}" title="${p.status_label || p.status}"></span>
+            <div class="p-avatar">${avatar}</div>
             <div class="p-name">${p.name}</div>
-            <div class="p-sub">${p.pos_label} · £${Number(p.price || 0).toFixed(1)}m · xPts ${Number(p.ep_next || 0).toFixed(1)}</div>
-            <span class="badge ${stClass}">${p.status_label || p.status}</span>
+            <div class="p-val">£${Number(p.price || 0).toFixed(1)} · ${Number(p.ep_next || 0).toFixed(1)}</div>
           </div>
         `;
       };
 
-      pitchBoard.innerHTML = [1, 2, 3, 4]
-        .map(pos => `<div class="row-pos">${groups[pos].map(renderPlayer).join("")}</div>`)
+      pitchRows.innerHTML = [1, 2, 3, 4]
+        .filter(pos => groups[pos].length)
+        .map(pos => `<div class="row-pos">${groups[pos].map(cardHtml).join("")}</div>`)
         .join("");
     }
 
@@ -367,17 +456,12 @@
       bankInput.value = model.bank;
       bankInput.onchange = () => {
         overrideState = { bank: Number(bankInput.value || 0), players: [...model.players] };
-        saveOverride();
-        renderAll();
+        saveOverride(); renderAll();
       };
-
       rosterList.innerHTML = model.squad.map((p, i) => `
         <div class="roster-item">
-          <div>
-            <strong>${p.name}</strong>
-            <span style="color:var(--muted);font-size:0.8rem;"> (${p.pos_label} · £${Number(p.price || 0).toFixed(1)}m · ${p.status_label || p.status})</span>
-          </div>
-          <button class="danger" onclick="removePlayer(${i})">بيع / حذف</button>
+          <div><strong>${p.name}</strong> <span style="color:var(--muted);font-size:0.76rem;">${p.pos_label} · £${Number(p.price || 0).toFixed(1)}m</span></div>
+          <button class="btn btn-danger" onclick="removePlayer(${i})">بيع</button>
         </div>
       `).join("");
     }
@@ -389,41 +473,28 @@
       const players = [...model.players];
       if (!players.some(x => x.toLowerCase() === name.toLowerCase())) players.push(name);
       overrideState = { bank: Number(bankInput.value ?? model.bank), players };
-      saveOverride();
-      playerInput.value = "";
-      renderAll();
+      saveOverride(); playerInput.value = ""; renderAll();
     }
-
-    function removePlayer(index) {
+    function removePlayer(i) {
       const model = getActiveModel();
-      const players = model.players.filter((_, idx) => idx !== index);
-      overrideState = { bank: Number(bankInput.value ?? model.bank), players };
-      saveOverride();
-      renderAll();
+      overrideState = { bank: Number(bankInput.value ?? model.bank), players: model.players.filter((_, idx) => idx !== i) };
+      saveOverride(); renderAll();
     }
-
     function buildTeamJson() {
       const model = getActiveModel();
       return JSON.stringify({ players: model.players, bank_millions: model.bank }, null, 2);
     }
     function updateSyncBox() { jsonOutput.value = buildTeamJson(); }
-    function copyJson() {
-      navigator.clipboard?.writeText(buildTeamJson());
-      alert("تم نسخ team.json");
-    }
+    function copyJson() { navigator.clipboard?.writeText(buildTeamJson()); alert("تم نسخ team.json"); }
     function downloadJson() {
-      const blob = new Blob([buildTeamJson()], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "team.json";
-      a.click();
+      a.href = URL.createObjectURL(new Blob([buildTeamJson()], { type: "application/json" }));
+      a.download = "team.json"; a.click();
     }
-
     function renderAll() {
       if (!baseReport) return;
       const model = getActiveModel();
-      const coaching = computeCoaching(model);
-      renderPitch(model, coaching);
+      renderPitch(model, computeCoaching(model));
       renderEditor(model);
       updateSyncBox();
     }
@@ -433,9 +504,7 @@
       .then(data => { baseReport = data; renderAll(); })
       .catch(() => { metaLine.textContent = "تعذر تحميل latest_report.json"; });
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
 </body>
 </html>
