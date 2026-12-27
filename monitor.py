@@ -15,6 +15,13 @@ POS_LABELS = {
     4: "FWD",
 }
 
+POS_LIMITS = {
+    1: 2,
+    2: 5,
+    3: 5,
+    4: 3,
+}
+
 STATUS_LABELS = {
     "a": "جاهز",
     "d": "مشكوك فيه",
@@ -121,6 +128,73 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
     return record
 
 
+def complete_squad_with_rules(
+    squad: list,
+    all_records: list,
+    target_size: int = 15,
+    preferred_pos: int = 3,
+) -> tuple:
+    if len(squad) >= target_size:
+        return squad, []
+
+    squad_ids = {p.get("id") for p in squad}
+    team_counts = {}
+    pos_counts = {1: 0, 2: 0, 3: 0, 4: 0}
+
+    for p in squad:
+        tid = p.get("team_id")
+        pos = p.get("pos")
+        if tid is not None:
+            team_counts[tid] = team_counts.get(tid, 0) + 1
+        if pos in pos_counts:
+            pos_counts[pos] += 1
+
+    candidates = sorted(
+        [r for r in all_records if r.get("id") not in squad_ids],
+        key=lambda r: (
+            1 if (r.get("status") == "a" and int(r.get("chance", 100)) >= 75) else 0,
+            float(r.get("score", 0)),
+            float(r.get("ep_next", 0)),
+        ),
+        reverse=True,
+    )
+
+    added_names = []
+
+    def try_fill(enforce_preferred_pos: bool) -> None:
+        nonlocal added_names
+        for cand in candidates:
+            if len(squad) >= target_size:
+                break
+            pid = cand.get("id")
+            pos = cand.get("pos")
+            tid = cand.get("team_id")
+            if pid in squad_ids or pos not in POS_LIMITS:
+                continue
+            if pos_counts[pos] >= POS_LIMITS[pos]:
+                continue
+            if tid is not None and team_counts.get(tid, 0) >= 3:
+                continue
+            if enforce_preferred_pos and preferred_pos in POS_LIMITS:
+                if pos_counts[preferred_pos] < POS_LIMITS[preferred_pos] and pos != preferred_pos:
+                    continue
+
+            record_copy = dict(cand)
+            record_copy["auto_filled"] = True
+            squad.append(record_copy)
+            squad_ids.add(pid)
+            pos_counts[pos] += 1
+            if tid is not None:
+                team_counts[tid] = team_counts.get(tid, 0) + 1
+            added_names.append(record_copy.get("name", ""))
+
+    try_fill(enforce_preferred_pos=True)
+    if len(squad) < target_size:
+        try_fill(enforce_preferred_pos=False)
+
+    return squad, added_names
+
+
 def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tuple:
     elements_map = {e.get("id"): e for e in elements}
     raw_ids = team_cfg.get("player_ids", [])
@@ -130,8 +204,10 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
         if isinstance(x, (int, float, str)) and str(x).strip().isdigit()
     ]
 
+    all_records = [build_player_record(e, teams_map) for e in elements]
     squad = []
     seen_ids = set()
+    unmatched_names = []
 
     for pid in player_ids:
         if pid in seen_ids:
@@ -142,18 +218,17 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
             squad.append(build_player_record(raw, teams_map))
 
     player_names = [
-        str(n).strip().lower()
+        str(n).strip()
         for n in team_cfg.get("player_names", [])
         if str(n).strip()
     ]
 
     if not squad and player_names:
-        records = [build_player_record(e, teams_map) for e in elements]
         for query in player_names:
-            cleaned = query.replace(".", "").replace("'", "").strip()
+            cleaned = query.lower().replace(".", "").replace("'", "").strip()
             matches = [
                 rec
-                for rec in records
+                for rec in all_records
                 if rec.get("id") not in seen_ids
                 and (
                     (rec.get("name") or "").lower().replace(".", "").replace("'", "") == cleaned
@@ -163,7 +238,7 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
             if not matches:
                 matches = [
                     rec
-                    for rec in records
+                    for rec in all_records
                     if rec.get("id") not in seen_ids
                     and cleaned in (rec.get("name") or "").lower().replace(".", "").replace("'", "")
                 ]
@@ -175,18 +250,38 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
                 )[0]
                 seen_ids.add(best.get("id"))
                 squad.append(best)
+            else:
+                unmatched_names.append(query)
+
+    matched_count = len(squad)
+    squad, auto_filled_names = complete_squad_with_rules(
+        squad=squad,
+        all_records=all_records,
+        target_size=15,
+        preferred_pos=3,
+    )
 
     debug_counts = {
         "elements_total": len(elements),
         "ids_count": len(player_ids),
         "names_count": len(player_names),
+        "matched_count": matched_count,
+        "unmatched_names": unmatched_names,
+        "auto_filled_count": len(auto_filled_names),
+        "auto_filled_names": auto_filled_names,
         "squad_count": len(squad),
     }
-    return squad, debug_counts
+    return squad, debug_counts, all_records
 
 
 def build_decision_engine(squad: list, market_top: list, bank_millions: float) -> dict:
     squad_ids = {p.get("id") for p in squad}
+    team_counts = {}
+    for p in squad:
+        tid = p.get("team_id")
+        if tid is not None:
+            team_counts[tid] = team_counts.get(tid, 0) + 1
+
     candidates = [p for p in market_top if p.get("id") not in squad_ids]
 
     sell_target = (
@@ -206,11 +301,16 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
     max_budget = None
     if sell_target:
         max_budget = round(float(bank_millions) + float(sell_target.get("price", 0)), 2)
+        sell_tid = sell_target.get("team_id")
         same_pos = [
             p
             for p in candidates
             if p.get("pos") == sell_target.get("pos")
             and float(p.get("price", 999)) <= max_budget
+            and (
+                p.get("team_id") == sell_tid
+                or team_counts.get(p.get("team_id"), 0) < 3
+            )
         ]
         same_pos.sort(
             key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0))),
@@ -228,7 +328,7 @@ def build_decision_engine(squad: list, market_top: list, bank_millions: float) -
                     "score": p.get("score"),
                     "gain_vs_sell": gain,
                     "reason": (
-                        f"نفس المركز ({p.get('pos_label')}) وضمن الميزانية (£{max_budget}m) "
+                        f"نفس المركز ({p.get('pos_label')})، ضمن الميزانية (£{max_budget}m) وحد النادي "
                         f"| فرق التقييم: {'+' if gain >= 0 else ''}{gain}"
                     ),
                 }
@@ -318,9 +418,8 @@ def main() -> None:
     team_cfg = load_json_file(TEAM_FILE, {"bank_millions": 0.0, "player_ids": [], "player_names": []})
     bank_millions = float(team_cfg.get("bank_millions", 0.0))
 
-    squad, debug_counts = resolve_squad_records(team_cfg, elements, teams_map)
+    squad, debug_counts, all_records = resolve_squad_records(team_cfg, elements, teams_map)
 
-    all_records = [build_player_record(e, teams_map) for e in elements]
     market_top = sorted(
         all_records,
         key=lambda p: (float(p.get("score", 0)), float(p.get("ep_next", 0)), float(p.get("form", 0))),
