@@ -408,9 +408,9 @@ def generate_ai_verdict(report_payload):
         print("GEMINI_ERR: missing GEMINI_API_KEY")
         return ""
     prompt = (
-        "أنت محلل فانتازي الدوري الإنجليزي (FPL) محترف. اكتب 3 نقاط قصيرة ومباشرة بالعربية "
-        "بناءً على التقرير التالي: 1) الكابتن ونائبه 2) أخطر مخاطرة (إصابة أو تكدّس دفاعي أو مواجهة صعبة) "
-        "3) قرار التبديل/الاحتفاظ مع احترام حد 3 لاعبين من نفس النادي والميزانية والتبديلات المجانية. "
+        "أنت محلل فانتازي الدوري الإنجليزي (FPL) محترف. اكتب تحليلاً مختصراً بالعربية "
+        "من 4 نقاط: 1) الكابتن ونائبه 2) أخطر مخاطرة (إصابات، تكدّس دفاعي، أو مواجهات صعبة) "
+        "3) ماذا أبيع ولماذا 4) ماذا أشتري ولماذا مع احترام الميزانية والتبديلات المجانية وحد 3 لاعبين من نفس النادي. "
         f"{json.dumps(report_payload, ensure_ascii=False)[:6500]}"
     )
     r = None
@@ -589,7 +589,13 @@ def main():
         "starters": [f"{p['name']} ({p['team_short']}, {p['next_opp']})" for p in user_xi],
         "bench": [f"#{i+1} {p['name']}" for i, p in enumerate(user_bench)],
         "risk_warnings": risk_warnings,
-        "sell": sell_candidate["name"] if sell_candidate else None,
+        "sell": {
+            "name": sell_candidate["name"],
+            "team": sell_candidate["team_short"],
+            "price": sell_price,
+            "score": sell_candidate["score"],
+            "opp": sell_candidate["next_opp"],
+        } if sell_candidate else None,
         "buy_alternatives": buy_alternatives,
         "verdict": verdict,
     }
