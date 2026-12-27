@@ -256,11 +256,7 @@
     .mini-stat .k { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
     .mini-stat .v { font-size: 1rem; font-weight: 900; margin-top: 2px; }
 
-    .analyst-box {
-      padding: 14px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border);
-      margin-bottom: 10px;
-    }
+    .analyst-box { padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border); margin-bottom: 10px; }
     .analyst-title { font-size: 0.88rem; font-weight: 900; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .analyst-bullets { margin: 0; padding-right: 18px; font-size: 0.87rem; }
     .analyst-bullets li { margin-bottom: 6px; }
@@ -436,12 +432,9 @@
 
     function buildPlayerAnalysis(p) {
       const de = REPORT?.decision_engine || {};
-      const sellId = de.sell?.id;
-      const buyIds = new Set((de.buy_alternatives || []).map(x => x.id));
       const isCap = p.name === de.captain;
       const isVC = p.name === de.vice_captain;
-      const isSell = sellId && p.id === sellId;
-      const isBuyAlt = buyIds.has(p.id);
+      const isSell = de.sell?.id && p.id === de.sell.id;
 
       const price = Number(p.price || 0);
       const ep = Number(p.ep_next || 0);
@@ -449,86 +442,38 @@
       const form = Number(p.form || 0);
       const own = Number(p.selected_by_percent || 0);
       const chance = Number(p.chance ?? 100);
-      const status = p.status || "a";
-      const pos = Number(p.pos || 0);
+      const fdr = Number(p.fdr ?? 3);
+      const nextOpp = p.next_opp || "—";
+      const xg = Number(p.xg || 0);
+      const xa = Number(p.xa || 0);
+      const valuePerM = price > 0 ? ep / price : 0;
 
-      const valuePerM = price > 0 ? (ep / price) : 0;
-      const formGap = form - ep;
+      let tagText = "احتفاظ أساسي", tagClass = "pill accent";
+      if ((p.status !== "a" && p.status !== "d") || chance < 50) { tagText = "خطر غياب"; tagClass = "pill danger"; }
+      else if (isSell) { tagText = "مرشح بيع"; tagClass = "pill danger"; }
+      else if (isCap) { tagText = "كابتن مقترح"; tagClass = "pill accent"; }
+      else if (isVC) { tagText = "نائب كابتن"; tagClass = "pill accent"; }
+      else if (score < 4.5) { tagText = "دكة / مراقبة"; tagClass = "pill warn"; }
+
       const bullets = [];
-
-      // 1. Role & priority verdict
-      let tagText = "احتفاظ منتظم";
-      let tagClass = "pill accent";
-      if (status !== "a" && status !== "d" || chance < 50) {
-        tagText = "خطر غياب مرتفع";
-        tagClass = "pill danger";
-      } else if (isSell) {
-        tagText = "أولوية بيع / تبديل";
-        tagClass = "pill danger";
-      } else if (isCap) {
-        tagText = "خيار كابتنة أول";
-        tagClass = "pill accent";
-      } else if (isVC) {
-        tagText = "نائب كابتن مناسب";
-        tagClass = "pill accent";
-      } else if (isBuyAlt) {
-        tagText = "بديل شراء مرشح";
-        tagClass = "pill warn";
-      } else if (score >= 7.2) {
-        tagText = "ركيزة أساسية";
-        tagClass = "pill accent";
-      } else if (score < 4.5) {
-        tagText = "مراقبة / دكة";
-        tagClass = "pill warn";
+      if (nextOpp !== "—") {
+        const diffLabel = fdr <= 2 ? "سهلة" : (fdr >= 4 ? "صعبة" : "متوازنة");
+        bullets.push(`<strong>المواجهة القادمة:</strong> <bdi dir="ltr">${nextOpp}</bdi> (صعوبة ${fdr}/5 — ${diffLabel}).`);
       }
-
-      // 2. Form vs Expected points
-      if (formGap >= 1.5 && ep >= 4.0) {
-        bullets.push(`<strong>زخم أعلى من التوقع:</strong> الفورم (${form.toFixed(1)}) يتفوق على xPts (${ep.toFixed(1)})، مما يعكس حدة تهديفية أو مكافآت إضافية، لكن احذر من ارتداد طبيعي.`);
-      } else if (formGap <= -1.5 && score < 5.5) {
-        bullets.push(`<strong>تراجع في المردود:</strong> الفورم (${form.toFixed(1)}) أضعف من المتوقع (${ep.toFixed(1)})؛ راقب دقائق اللعب قبل تثبيته أساسياً.`);
-      } else if (ep >= 6.0) {
-        bullets.push(`<strong>سقف نقاط مرتفع:</strong> توقعات الجولة (${ep.toFixed(1)} xPts) تمنحه أرضية قوية للخروج بنتيجة مؤثرة.`);
+      if (xg + xa > 0) {
+        bullets.push(`<strong>الفاعلية الهجومية:</strong> <bdi dir="ltr">xG: ${xg.toFixed(2)} | xA: ${xa.toFixed(2)}</bdi> مع فورم <bdi dir="ltr">${form.toFixed(1)}</bdi> مقابل <bdi dir="ltr">${ep.toFixed(1)} xPts</bdi>.`);
       } else {
-        bullets.push(`<strong>إيقاع متوازن:</strong> الفورم (${form.toFixed(1)}) يتماشى تقريباً مع المتوقع (${ep.toFixed(1)} xPts) دون شذوذ حاد.`);
+        const trend = form > ep + 1 ? "أعلى من التوقع" : (form < ep - 1 ? "أقل من التوقع" : "متوازن");
+        bullets.push(`<strong>الزخم:</strong> الفورم <bdi dir="ltr">${form.toFixed(1)}</bdi> (${trend}) مقابل <bdi dir="ltr">${ep.toFixed(1)} xPts</bdi>.`);
+      }
+      const ownNote = own >= 35 ? "ركيزة جماهيرية (Template)" : (own <= 10 ? "تفاضلي (Differential)" : "انتشار متوسط");
+      bullets.push(`<strong>الموقف:</strong> ${ownNote} (<bdi dir="ltr">${own.toFixed(1)}%</bdi>) وقيمة <bdi dir="ltr">${valuePerM.toFixed(2)} xPts/£m</bdi>.`);
+
+      if (chance < 75 || p.status !== "a") {
+        bullets.push(`<strong>جاهزية:</strong> ${chance}%${p.news ? ` — <bdi dir="ltr">${p.news}</bdi>` : ""}.`);
       }
 
-      // 3. Ownership & Price value
-      if (own >= 35) {
-        bullets.push(`<strong>حماية ترتيب (Template):</strong> ملكيته ${own.toFixed(1)}% تجعل غيابه مؤلماً في الترتيب العام، لذا الأفضل التغطية أو الكابتنة الحذرة.`);
-      } else if (own <= 10 && score >= 5.8) {
-        bullets.push(`<strong>ورقة تفاضلية (Differential):</strong> ملكيته المنخفضة (${own.toFixed(1)}%) تمنحك قفزة ترتيب إذا انفجر في الجولة.`);
-      } else {
-        bullets.push(`<strong>انتشار متوسط:</strong> ملكيته (${own.toFixed(1)}%) توازن بين الأمان والتميّز.`);
-      }
-
-      // 4. Position-specific advice
-      if (pos === 1) {
-        bullets.push(price <= 5.0
-          ? `<strong>اقتصاد في الحراسة:</strong> سعر ${price.toFixed(1)}m مناسب إذا كان يحافظ على نظافة شباك أو تصديات جزاء.`
-          : `<strong>حارس متميز:</strong> تبرير سعره (${price.toFixed(1)}m) يتطلب استقراراً دفاعياً لفريقه في الجولة القادمة.`);
-      } else if (pos === 2) {
-        bullets.push(valuePerM >= 1.0
-          ? `<strong>قيمة دفاعية جيدة:</strong> نسبة المتوقع للسعر (${valuePerM.toFixed(2)}) تدعم بقاءه ضمن خط الدفاع.`
-          : `<strong>مراجعة دفاعية:</strong> المدافع بسعر ${price.toFixed(1)}m يحتاج مساهمة هجومية أو شباكاً نظيفة لتبرير استمراره.`);
-      } else if (pos === 3) {
-        bullets.push(score >= 6.5
-          ? `<strong>محرك وسط مؤثر:</strong> مؤشره (${score.toFixed(2)}) يضعه في فئة الأوساط القابلة للثبات.`
-          : `<strong>تقييم خط الوسط:</strong> يتطلب مقارنة مع بدائل بنفس السعر تملك لمسات أخطر داخل الصندوق.`);
-      } else if (pos === 4) {
-        bullets.push(ep >= 5.5
-          ? `<strong>ثقل هجومي:</strong> مهاجم يمتلك ${ep.toFixed(1)} xPts يستحق الأولوية في التشكيل الأساسي.`
-          : `<strong>حساسية التهديف:</strong> المهاجم يعتمد على إنهاء الفرص؛ أي هبوط في الدقائق يرفع احتمال بيعه.`);
-      }
-
-      // 5. Injury / squad-engine note
-      if (chance < 75 || status !== "a") {
-        bullets.push(`<strong>تنبيه جاهزية:</strong> النسبة الحالية ${chance}%${p.news ? ` (${p.news})` : ""} — جهّز بديلاً قوياً في الدكة.`);
-      } else if (isSell && de.sell?.reason) {
-        bullets.push(`<strong>لماذا يظهر في البيع:</strong> ${de.sell.reason}`);
-      }
-
-      const metrics = `قيمة/سعر: <bdi dir="ltr">${valuePerM.toFixed(2)}</bdi> • فرق الفورم: ${fmtSigned(formGap)} • المركز: ${p.pos_label || "—"}`;
+      const metrics = `ICT: <bdi dir="ltr">${Number(p.ict || 0).toFixed(1)}</bdi> • الدقائق: <bdi dir="ltr">${p.minutes || 0}'</bdi> • القيمة: <bdi dir="ltr">${valuePerM.toFixed(2)}</bdi>`;
       return { tagText, tagClass, bullets, metrics };
     }
 
