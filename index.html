@@ -283,6 +283,7 @@
       </div>
       <div class="header-actions">
         <span class="pill accent" id="bankPill"><bdi dir="ltr">£0.0m</bdi></span>
+        <span class="pill" id="ftPill">FT: 1</span>
         <span class="pill" id="capPill">C: — • VC: —</span>
         <span class="pill" id="deadlinePill">الديدلاين: —</span>
         <span class="pill" id="updatedPill">—</span>
@@ -332,6 +333,7 @@
 
     <section id="decisionsTab" class="tab-panel">
       <div id="verdictCard" class="card glass highlight"></div>
+      <div id="riskCard" class="card glass warn" style="display:none;"></div>
       <div id="lineupPlanCard" class="card glass highlight"></div>
       <div class="stats-grid" id="decisionStats"></div>
       <div id="freeRoamCard" class="card glass warn" style="display:none;"></div>
@@ -448,7 +450,6 @@
 
       const price = Number(p.price || 0);
       const ep = Number(p.ep_next || 0);
-      const score = Number(p.score || 0);
       const form = Number(p.form || 0);
       const own = Number(p.selected_by_percent || 0);
       const chance = Number(p.chance ?? 100);
@@ -651,7 +652,24 @@
 
     function renderDecisions() {
       const de = REPORT.decision_engine || {}, sum = de.analysis_summary || {}, bestGain = Number(sum.best_transfer_gain || 0);
-      document.getElementById("verdictCard").innerHTML = `<h3 style="margin-bottom:6px;">ملخص قرار المحلل</h3><div style="font-size:1.02rem;font-weight:800;">${sum.verdict || "—"}</div>`;
+      const aiBlock = sum.ai_verdict
+        ? `<div class="analyst-box" style="margin-top:10px;white-space:pre-line;"><strong>قراءة Gemini التكتيكية:</strong>\n${sum.ai_verdict}</div>`
+        : "";
+      document.getElementById("verdictCard").innerHTML = `
+        <h3 style="margin-bottom:6px;">ملخص قرار المحلل</h3>
+        <div style="font-size:1.02rem;font-weight:800;">${sum.verdict || "—"}</div>
+        ${aiBlock}
+      `;
+
+      const riskCard = document.getElementById("riskCard");
+      const risks = REPORT.risk_warnings || [];
+      if (risks.length) {
+        riskCard.style.display = "block";
+        riskCard.innerHTML = `<h3>تنبيهات التكدّس والمخاطر</h3>${risks.map(r => `<div class="list-item">${r}</div>`).join("")}`;
+      } else {
+        riskCard.style.display = "none";
+      }
+
       document.getElementById("decisionStats").innerHTML = `
         <div class="stat-card glass"><div class="label">اللاعبون</div><div class="value">${sum.squad_count ?? 15}</div></div>
         <div class="stat-card glass"><div class="label">مخاطر</div><div class="value">${sum.risky_players ?? 0}</div></div>
@@ -724,6 +742,7 @@
         const count = (REPORT.squad || []).length;
         document.getElementById("subtitleText").textContent = `تم تحميل التقرير (${count} لاعب في التشكيلة)`;
         document.getElementById("bankPill").innerHTML = fmtPrice(REPORT.bank_millions);
+        document.getElementById("ftPill").textContent = `FT: ${REPORT.free_transfers ?? 1}`;
         const de = REPORT.decision_engine || {};
         document.getElementById("capPill").textContent = `C: ${de.captain || "—"} • VC: ${de.vice_captain || "—"}`;
         const dl = REPORT.deadline || {};
@@ -746,7 +765,8 @@
       const plan = REPORT.lineup_plan || {};
       const xiNames = (plan.starters || []).map(p => p.name).join(", ");
       const benchNames = (plan.bench || []).map(b => `#${b.rank} ${b.name}`).join(", ");
-      const text = `${REPORT.captain_tip || ""}\nالخطة: ${plan.formation || "—"}\nأساسي: ${xiNames}\nاحتياط: ${benchNames}\n${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
+      const ai = REPORT.decision_engine?.analysis_summary?.ai_verdict || "";
+      const text = `${REPORT.captain_tip || ""}\nالخطة: ${plan.formation || "—"}\nأساسي: ${xiNames}\nاحتياط: ${benchNames}\n${ai || REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
       await navigator.clipboard.writeText(text); alert("تم نسخ ملخص القرارات");
     });
 
