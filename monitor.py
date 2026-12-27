@@ -417,7 +417,7 @@ def generate_ai_verdict(report_payload):
     try:
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"gemini-2.5-flash:generateContent?key={api_key}"
+            f"gemini-3.5-flash-lite:generateContent?key={api_key}"
         )
         r = requests.post(
             url,
