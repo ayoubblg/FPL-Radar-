@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import urllib.request
@@ -23,6 +24,32 @@ STATUS_LABELS = {
     "s": "موقوف",
     "n": "خارج القائمة",
 }
+
+IMPACT_KEYWORDS = (
+    "injury",
+    "injured",
+    "ruled out",
+    "hamstring",
+    "ankle",
+    "knee",
+    "groin",
+    "muscle",
+    "fitness",
+    "doubt",
+    "ban",
+    "banned",
+    "suspended",
+    "suspension",
+    "transfer",
+    "signed",
+    "signing",
+    "loan",
+    "deal",
+    "medical",
+    "surgery",
+    "lineup",
+    "team news",
+)
 
 
 def fetch_json(url: str) -> dict:
@@ -52,6 +79,52 @@ def save_json_file(path: str, data) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def parse_iso_dt(value: str):
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+def get_next_deadline_info(events: list, now_utc: datetime) -> dict:
+    upcoming = []
+    for ev in events or []:
+        if ev.get("finished"):
+            continue
+        dt = parse_iso_dt(ev.get("deadline_time", ""))
+        if dt and dt > now_utc:
+            hours_left = (dt - now_utc).total_seconds() / 3600.0
+            upcoming.append((dt, hours_left, ev))
+
+    if not upcoming:
+        return {
+            "event_id": None,
+            "name": "—",
+            "deadline_utc": None,
+            "hours_left": None,
+            "window": None,
+        }
+
+    upcoming.sort(key=lambda x: x[0])
+    dt, hours_left, ev = upcoming[0]
+
+    window = None
+    if hours_left <= 2.0:
+        window = "2h"
+    elif hours_left <= 24.0:
+        window = "24h"
+
+    return {
+        "event_id": ev.get("id"),
+        "name": ev.get("name") or f"GW{ev.get('id')}",
+        "deadline_utc": dt.isoformat(),
+        "hours_left": round(hours_left, 2),
+        "window": window,
+    }
+
+
 def score_player(p: dict) -> float:
     ep = float(p.get("ep_next") or 0.0)
     form = float(p.get("form") or 0.0)
@@ -60,9 +133,9 @@ def score_player(p: dict) -> float:
     penalty = 0.0 if status == "a" else (2.5 if status == "d" else 6.0)
 
     selected_pct = float(p.get("selected_by_percent") or 0.0)
-    crowd_bonus = min(1.2, selected_pct / 40.0) * 0.35
+    ownership_bonus = min(1.0, selected_pct / 50.0) * 0.25
 
-    base = (ep * 0.72 + form * 0.28) * (chance / 100.0) + crowd_bonus - penalty
+    base = (ep * 0.70 + form * 0.30) * (chance / 100.0) + ownership_bonus - penalty
     return round(max(0.0, base), 2)
 
 
@@ -77,6 +150,7 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
     form = float(p.get("form") or 0.0)
     selected_by_percent = float(p.get("selected_by_percent") or 0.0)
     total_points = int(p.get("total_points") or 0)
+    event_points = int(p.get("event_points") or 0)
 
     chance_raw = p.get("chance_of_playing_next_round")
     chance = (0 if status in ("i", "u", "s") else 100) if chance_raw is None else int(chance_raw)
@@ -94,10 +168,11 @@ def build_player_record(p: dict, teams_map: dict) -> dict:
         "form": form,
         "selected_by_percent": selected_by_percent,
         "total_points": total_points,
+        "event_points": event_points,
         "chance": chance,
         "status": status,
         "status_label": STATUS_LABELS.get(status, status),
-        "news": p.get("news") or "",
+        "news": (p.get("news") or "").strip(),
         "photo_url": (
             f"https://resources.premierleague.com/premierleague/photos/players/110x140/p{code}.png"
             if code
@@ -133,7 +208,7 @@ def _add_player(squad: list, cand: dict, squad_ids: set, pos_counts: dict, team_
     return rec
 
 
-def build_starter_squad_by_rules(all_records: list, budget_millions: float = 100.0) -> tuple:
+def build_squad_by_rules(all_records: list, budget_millions: float = 100.0, flag: str = "draft_pick") -> tuple:
     pos_counts = {1: 0, 2: 0, 3: 0, 4: 0}
     team_counts = {}
     squad, used_ids = [], set()
@@ -158,7 +233,7 @@ def build_starter_squad_by_rules(all_records: list, budget_millions: float = 100
         reserve = (15 - len(squad) - 1) * 3.9
         if spent + price + reserve > budget_millions:
             continue
-        _add_player(squad, r, used_ids, pos_counts, team_counts, "draft_pick")
+        _add_player(squad, r, used_ids, pos_counts, team_counts, flag)
         spent = round(spent + price, 1)
 
     if len(squad) < 15:
@@ -171,12 +246,12 @@ def build_starter_squad_by_rules(all_records: list, budget_millions: float = 100
             price = float(r.get("price", 0.0))
             if spent + price > budget_millions:
                 continue
-            _add_player(squad, r, used_ids, pos_counts, team_counts, "draft_pick")
+            _add_player(squad, r, used_ids, pos_counts, team_counts, flag)
             spent = round(spent + price, 1)
 
     return squad, {
-        "mode": "draft_rules",
-        "budget_millions": budget_millions,
+        "mode": flag,
+        "budget_millions": round(budget_millions, 1),
         "spent_millions": spent,
         "remaining_bank": round(budget_millions - spent, 1),
         "squad_count": len(squad),
@@ -236,7 +311,7 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
 
     if bool(team_cfg.get("draft_mode", False)) or (not player_ids and not player_names):
         budget = float(team_cfg.get("squad_budget_millions", 100.0))
-        squad, draft_meta = build_starter_squad_by_rules(all_records, budget_millions=budget)
+        squad, draft_meta = build_squad_by_rules(all_records, budget_millions=budget, flag="draft_pick")
         return squad, {
             "elements_total": len(elements),
             "ids_count": len(player_ids),
@@ -288,18 +363,24 @@ def resolve_squad_records(team_cfg: dict, elements: list, teams_map: dict) -> tu
     }, all_records
 
 
-def fetch_squad_news(squad: list, feeds: list = NEWS_FEEDS, limit: int = 12) -> list:
-    if not squad or not feeds:
+def _has_impact_keyword(text: str) -> bool:
+    low = text.lower()
+    return any(k in low for k in IMPACT_KEYWORDS)
+
+
+def fetch_squad_news(squad: list, feeds: list = NEWS_FEEDS, limit: int = 8) -> list:
+    if not feeds:
         return []
 
-    keywords = []
-    for p in squad:
+    player_terms = []
+    team_terms = set()
+    for p in squad or []:
         name = (p.get("name") or "").strip().lower()
         team = (p.get("team_short") or "").strip().lower()
         if len(name) >= 4:
-            keywords.append((name, p.get("name"), p.get("team_short")))
+            player_terms.append((name, p.get("name"), p.get("team_short")))
         if team:
-            keywords.append((team, p.get("name"), p.get("team_short")))
+            team_terms.add(team)
 
     items_out = []
     seen_links = set()
@@ -307,7 +388,7 @@ def fetch_squad_news(squad: list, feeds: list = NEWS_FEEDS, limit: int = 12) -> 
     for url in feeds:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (FPL-Radar-Bot)"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=12) as resp:
                 xml_data = resp.read()
             root = ET.fromstring(xml_data)
             for item in root.findall(".//item"):
@@ -318,16 +399,31 @@ def fetch_squad_news(squad: list, feeds: list = NEWS_FEEDS, limit: int = 12) -> 
                     continue
 
                 hay = title.lower()
-                matched = next(((p_name, t_short) for kw, p_name, t_short in keywords if kw in hay), None)
-                if matched:
-                    seen_links.add(link)
-                    items_out.append({
-                        "title": title,
-                        "link": link,
-                        "published": pub_date,
-                        "player": matched[0],
-                        "team_short": matched[1],
-                    })
+                matched_player = next(((p_name, t_short) for kw, p_name, t_short in player_terms if kw in hay), None)
+                is_impact = _has_impact_keyword(hay)
+
+                if matched_player:
+                    if not is_impact and len(matched_player[0]) <= 5:
+                        continue
+                    category = "player_impact" if is_impact else "player_squad"
+                    label_player, label_team = matched_player
+                elif is_impact:
+                    category = "league_impact"
+                    label_player, label_team = "الدوري / السوق", "EPL"
+                else:
+                    continue
+
+                seen_links.add(link)
+                sig = hashlib.sha256(f"{link}|{title}".encode("utf-8")).hexdigest()[:16]
+                items_out.append({
+                    "id": sig,
+                    "title": title,
+                    "link": link,
+                    "published": pub_date,
+                    "category": category,
+                    "player": label_player,
+                    "team_short": label_team,
+                })
                 if len(items_out) >= limit:
                     return items_out
         except Exception:
@@ -480,6 +576,116 @@ def build_decision_engine(squad: list, all_records: list, bank_millions: float, 
     }
 
 
+def build_comparison_payload(squad: list, analyst_squad: list, decision_engine: dict) -> dict:
+    user_ids = {p.get("id"): p for p in squad}
+    analyst_ids = {p.get("id"): p for p in analyst_squad}
+
+    shared_ids = sorted(set(user_ids.keys()) & set(analyst_ids.keys()))
+    only_user = [user_ids[pid] for pid in sorted(set(user_ids.keys()) - set(analyst_ids.keys()))]
+    only_analyst = [analyst_ids[pid] for pid in sorted(set(analyst_ids.keys()) - set(user_ids.keys()))]
+
+    user_ep = round(sum(float(p.get("ep_next", 0)) for p in squad), 1)
+    analyst_ep = round(sum(float(p.get("ep_next", 0)) for p in analyst_squad), 1)
+
+    return {
+        "user_ep_total": user_ep,
+        "analyst_ep_total": analyst_ep,
+        "ep_diff": round(analyst_ep - user_ep, 1),
+        "shared_count": len(shared_ids),
+        "shared_players": [user_ids[pid].get("name") for pid in shared_ids],
+        "only_user": [{"id": p.get("id"), "name": p.get("name"), "team_short": p.get("team_short"), "ep_next": p.get("ep_next")} for p in only_user],
+        "only_analyst": [{"id": p.get("id"), "name": p.get("name"), "team_short": p.get("team_short"), "ep_next": p.get("ep_next")} for p in only_analyst],
+        "analyst_captain": decision_engine.get("captain"),
+        "analyst_vice_captain": decision_engine.get("vice_captain"),
+    }
+
+
+def update_accuracy_log(prev_state: dict, deadline_info: dict, squad: list, analyst_squad: list, decision_engine: dict, all_map: dict) -> list:
+    log = list(prev_state.get("accuracy_log", []))
+    snapshots = dict(prev_state.get("pre_deadline_snapshots", {}))
+
+    event_id = deadline_info.get("event_id")
+    window = deadline_info.get("window")
+
+    # تثبيت لقطة ما قبل الديدلاين مرة واحدة لكل جولة
+    if event_id and window in ("24h", "2h"):
+        key = str(event_id)
+        if key not in snapshots:
+            user_ids = [p.get("id") for p in squad]
+            analyst_ids = [p.get("id") for p in analyst_squad]
+            snapshots[key] = {
+                "event_id": event_id,
+                "event_name": deadline_info.get("name"),
+                "captured_at": datetime.now(timezone.utc).isoformat(),
+                "user_ids": user_ids,
+                "analyst_ids": analyst_ids,
+                "user_captain_id": next((p.get("id") for p in squad if p.get("name") == decision_engine.get("captain")), None),
+                "analyst_captain_id": next((p.get("id") for p in analyst_squad if p.get("name") == decision_engine.get("captain")), None),
+                "finalized": False,
+            }
+
+    # تقييم الجولات المثبتة إذا ظهرت نقاط فعلية
+    updated_entries = []
+    existing_by_event = {str(item.get("event_id")): item for item in log}
+
+    for key, snap in snapshots.items():
+        u_ids = snap.get("user_ids", [])
+        a_ids = snap.get("analyst_ids", [])
+        if not u_ids or not a_ids:
+            continue
+
+        u_pts = sum(int(all_map.get(pid, {}).get("event_points", 0)) for pid in u_ids)
+        a_pts = sum(int(all_map.get(pid, {}).get("event_points", 0)) for pid in a_ids)
+
+        u_cap = int(all_map.get(snap.get("user_captain_id"), {}).get("event_points", 0))
+        a_cap = int(all_map.get(snap.get("analyst_captain_id"), {}).get("event_points", 0))
+
+        entry = {
+            "event_id": snap.get("event_id"),
+            "event_name": snap.get("event_name"),
+            "captured_at": snap.get("captured_at"),
+            "user_points": u_pts + u_cap,
+            "analyst_points": a_pts + a_cap,
+            "diff": (a_pts + a_cap) - (u_pts + u_cap),
+            "note": "بدون تبديلات يدوية أو أوتو-سب",
+        }
+        existing_by_event[key] = entry
+
+    for key in sorted(existing_by_event.keys(), key=lambda x: int(x) if x.isdigit() else 0):
+        updated_entries.append(existing_by_event[key])
+
+    prev_state["pre_deadline_snapshots"] = snapshots
+    prev_state["accuracy_log"] = updated_entries[-15:]
+    return prev_state["accuracy_log"]
+
+
+def format_telegram_message(deadline_info: dict, decision_engine: dict, status_alerts: list, impact_news: list, window_triggered: str | None) -> str:
+    lines = ["رادار الفانتازي — تنبيه مشروط"]
+    if window_triggered:
+        lines.append(f"السبب: نافذة الديدلاين ({window_triggered}) — {deadline_info.get('name')}")
+    else:
+        lines.append(f"السبب: تغيّر مؤثر — {deadline_info.get('name')}")
+
+    lines.append(
+        f"الكابتن: {decision_engine.get('captain') or '—'} | النائب: {decision_engine.get('vice_captain') or '—'}"
+    )
+    sell = decision_engine.get("sell")
+    if sell:
+        lines.append(f"أولوية البيع: {sell.get('name')} ({sell.get('team_short')})")
+
+    if status_alerts:
+        lines.append("تغيّر جاهزية:")
+        for a in status_alerts[:4]:
+            lines.append(f"• {a}")
+
+    if impact_news:
+        lines.append("أخبار مؤثرة:")
+        for n in impact_news[:2]:
+            lines.append(f"• {n.get('player')} ({n.get('team_short')}): {n.get('title')}")
+
+    return "\n".join(lines)
+
+
 def send_telegram_if_configured(message: str) -> None:
     token = os.environ.get("TG_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TG_CHAT_ID", "").strip()
@@ -496,20 +702,33 @@ def send_telegram_if_configured(message: str) -> None:
 
 
 def main() -> None:
+    now_utc = datetime.now(timezone.utc)
     bootstrap = fetch_json(BOOTSTRAP_URL)
     elements = bootstrap.get("elements", [])
+    events = bootstrap.get("events", [])
     teams_map = {t.get("id"): t for t in bootstrap.get("teams", [])}
+
+    deadline_info = get_next_deadline_info(events, now_utc)
 
     team_cfg = load_json_file(
         TEAM_FILE,
-        {"draft_mode": True, "squad_budget_millions": 100.0, "bank_millions": 0.0, "player_ids": [], "player_names": []},
+        {"draft_mode": False, "squad_budget_millions": 100.0, "bank_millions": 0.0, "player_ids": [], "player_names": []},
     )
     bank_millions = float(team_cfg.get("bank_millions", 0.0))
 
     squad, debug_counts, all_records = resolve_squad_records(team_cfg, elements, teams_map)
+    all_map = {p.get("id"): p for p in all_records}
+
     draft_meta = debug_counts.get("draft_meta", {})
-    if draft_meta.get("mode") == "draft_rules":
+    if draft_meta.get("mode") == "draft_pick":
         bank_millions = float(draft_meta.get("remaining_bank", bank_millions))
+
+    squad_value = round(sum(float(p.get("price", 0.0)) for p in squad) + bank_millions, 1)
+    analyst_squad, analyst_meta = build_squad_by_rules(
+        all_records,
+        budget_millions=max(95.0, squad_value if squad_value > 0 else 100.0),
+        flag="analyst_pick",
+    )
 
     market_top = sorted(
         all_records,
@@ -519,47 +738,107 @@ def main() -> None:
 
     prev_state = load_json_file(STATE_FILE, {})
     prev_statuses = prev_state.get("statuses", {})
-    seen_news_links = set(prev_state.get("seen_news_links", []))
+    seen_alert_sigs = set(prev_state.get("seen_alert_sigs", []))
+    sent_deadline_windows = set(prev_state.get("sent_deadline_windows", []))
 
-    current_statuses, alerts = {}, []
+    current_statuses = {}
+    status_alerts = []
+    in_app_alerts = []
+
     for p in squad:
-        pid_str = str(p.get("id"))
+        pid = p.get("id")
+        pid_str = str(pid)
         st = p.get("status")
+        chance = int(p.get("chance", 100))
+        news = p.get("news", "")
         current_statuses[pid_str] = st
-        if prev_statuses.get(pid_str) and prev_statuses.get(pid_str) != st and st != "a":
-            alerts.append(f"{p.get('name')} ({p.get('team_short')}): {p.get('status_label')} - {p.get('news')}")
+
+        prev_st = prev_statuses.get(pid_str)
+        if prev_st and prev_st != st and st != "a":
+            sig = hashlib.sha256(f"{pid}|{prev_st}->{st}|{chance}|{news}".encode("utf-8")).hexdigest()[:16]
+            msg = f"{p.get('name')} ({p.get('team_short')}): {p.get('status_label')} — {news or 'تحديث جاهزية'}"
+            status_alerts.append(msg)
+            if sig not in seen_alert_sigs:
+                seen_alert_sigs.add(sig)
+                in_app_alerts.append({
+                    "id": sig,
+                    "type": "status_change",
+                    "title": msg,
+                    "created_at": now_utc.isoformat(),
+                })
 
     news_feed = fetch_squad_news(squad)
+    impact_news_new = []
     for n in news_feed:
-        link = n.get("link")
-        if link and link not in seen_news_links:
-            seen_news_links.add(link)
-            alerts.append(f"[خبر] {n.get('player')} ({n.get('team_short')}): {n.get('title')}")
+        sig = n.get("id")
+        if n.get("category") in ("player_impact", "league_impact") and sig and sig not in seen_alert_sigs:
+            seen_alert_sigs.add(sig)
+            impact_news_new.append(n)
+            in_app_alerts.append({
+                "id": sig,
+                "type": "news_impact",
+                "title": f"{n.get('player')} ({n.get('team_short')}): {n.get('title')}",
+                "link": n.get("link"),
+                "created_at": now_utc.isoformat(),
+            })
 
     decision_engine = build_decision_engine(squad, all_records, bank_millions, draft_meta)
+    comparison = build_comparison_payload(squad, analyst_squad, decision_engine)
+    accuracy_log = update_accuracy_log(prev_state, deadline_info, squad, analyst_squad, decision_engine, all_map)
+
+    # نافذة الديدلاين (مرة واحدة لكل جولة ولكل نافذة: 24h ثم 2h)
+    window_triggered = None
+    ev_id = deadline_info.get("event_id")
+    win = deadline_info.get("window")
+    if ev_id and win:
+        win_key = f"{ev_id}:{win}"
+        if win_key not in sent_deadline_windows:
+            sent_deadline_windows.add(win_key)
+            window_triggered = win
+            dl_id = hashlib.sha256(win_key.encode("utf-8")).hexdigest()[:16]
+            in_app_alerts.insert(0, {
+                "id": dl_id,
+                "type": "deadline",
+                "title": f"اقتراب الموعد النهائي ({win}) — {deadline_info.get('name')}",
+                "created_at": now_utc.isoformat(),
+            })
+
     cap_name = decision_engine.get("captain") or "—"
     vice_name = decision_engine.get("vice_captain") or "—"
+    now_iso = now_utc.isoformat()
 
-    now_iso = datetime.now(timezone.utc).isoformat()
     save_json_file(REPORT_FILE, {
         "updated_at": now_iso,
+        "deadline": deadline_info,
         "bank_millions": bank_millions,
-        "alerts": alerts,
+        "squad_value_millions": squad_value,
+        "alerts": [a.get("title") for a in in_app_alerts],
+        "alerts_detail": in_app_alerts,
         "news_feed": news_feed,
         "captain_tip": f"الكابتن المقترح: {cap_name} | النائب: {vice_name}",
         "squad": squad,
+        "analyst_squad": analyst_squad,
+        "analyst_meta": analyst_meta,
         "market_top": market_top,
         "decision_engine": decision_engine,
+        "comparison": comparison,
+        "accuracy_log": accuracy_log,
         "debug_counts": debug_counts,
     })
+
     save_json_file(STATE_FILE, {
         "updated_at": now_iso,
         "statuses": current_statuses,
-        "seen_news_links": list(seen_news_links)[-200:],
+        "seen_alert_sigs": list(seen_alert_sigs)[-400:],
+        "sent_deadline_windows": list(sent_deadline_windows)[-40:],
+        "pre_deadline_snapshots": prev_state.get("pre_deadline_snapshots", {}),
+        "accuracy_log": accuracy_log,
     })
 
-    if alerts:
-        send_telegram_if_configured("FPL Radar Alerts:\n" + "\n".join(alerts))
+    # إرسال خارجي فقط عند تغيّر جاهزية أو خبر مؤثر جديد أو دخول نافذة الديدلاين
+    if status_alerts or impact_news_new or window_triggered:
+        msg = format_telegram_message(deadline_info, decision_engine, status_alerts, impact_news_new, window_triggered)
+        send_telegram_if_configured(msg)
 
 
 if __name__ == "__main__":
