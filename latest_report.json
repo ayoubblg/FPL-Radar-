@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-27T23:24:02.849876+00:00",
+  "updated_at": "2026-12-27T23:30:57.219831+00:00",
   "bank_millions": 5.4,
   "free_transfers": 1,
   "deadline": {
     "event_id": 18,
     "event_name": "Gameweek 18",
-    "hours_left": 42.6
+    "hours_left": 42.5
   },
   "captain_tip": "الكابتن المقترح: Haaland • نائب الكابتن: Barnes",
   "squad": [
