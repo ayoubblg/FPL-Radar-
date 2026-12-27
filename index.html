@@ -113,4 +113,342 @@
 
     button:hover { transform: translateY(-1px); }
 
-    h2 { margin: 0 0 1
+    h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
+    h3 { margin: 12px 0 6px; font-size: 0.98rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .item {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+    }
+
+    .pill.ok { color: var(--accent); }
+    .pill.warn { color: var(--warn); }
+    .pill.bad { color: var(--danger); }
+
+    .pitch-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .player-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .player-card img {
+      width: 44px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none; }
+
+    pre {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow: auto;
+      max-height: 420px;
+      font-size: 0.82rem;
+      direction: ltr;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <div class="header-top">
+        <div>
+          <h1>رادار الفانتازي</h1>
+          <div id="status-text" class="status">جارٍ التحميل...</div>
+        </div>
+        <button id="refresh-btn" type="button">تحديث الآن</button>
+      </div>
+
+      <div class="badges">
+        <span id="bank-badge" class="badge">£0.0m</span>
+        <span class="badge muted">وضع المحلل المستقل</span>
+        <span id="updated-badge" class="badge muted">—</span>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-decisions" class="active" type="button">قرارات المحلل</button>
+        <button id="tab-pitch" type="button">الملعب</button>
+        <button id="tab-manual" type="button">تعديل اختياري</button>
+        <button id="tab-export" type="button">تصدير</button>
+      </div>
+    </section>
+
+    <section id="view-decisions" class="grid-2">
+      <div class="card">
+        <h2>قرارات البيع والشراء (مع السبب)</h2>
+        <div id="sell-box"></div>
+        <h3>بدائل الشراء المقترحة</h3>
+        <div id="buy-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>الكابتن والنائب + تنبيهات السوق</h2>
+        <div id="captain-box" class="item"></div>
+        <h3>التنبيهات</h3>
+        <div id="alerts-box"></div>
+      </div>
+    </section>
+
+    <section id="view-pitch" class="card hidden">
+      <h2>تشكيلة الملعب</h2>
+      <div id="pitch-groups"></div>
+    </section>
+
+    <section id="view-manual" class="card hidden">
+      <h2>تعديل اختياري (محلي في المتصفح)</h2>
+      <p class="sub">يمكنك اختبار رصيد بنك مختلف مؤقتاً لمعاينة البدائل دون تعديل ملفات المستودع.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input id="manual-bank" type="number" step="0.1" placeholder="مثال: 5.4"
+          style="padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,0.3); color:var(--text);" />
+        <button id="apply-bank-btn" type="button">تطبيق</button>
+        <button id="reset-bank-btn" type="button">إعادة للافتراضي</button>
+      </div>
+    </section>
+
+    <section id="view-export" class="card hidden">
+      <h2>تصدير التقرير</h2>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <button id="copy-summary-btn" type="button">نسخ ملخص عربي</button>
+        <button id="download-json-btn" type="button">تنزيل JSON</button>
+      </div>
+      <pre id="json-preview"></pre>
+    </section>
+  </div>
+
+  <script>
+    let currentReport = null;
+    let manualBankOverride = null;
+
+    const tabs = {
+      decisions: { btn: document.getElementById("tab-decisions"), view: document.getElementById("view-decisions") },
+      pitch: { btn: document.getElementById("tab-pitch"), view: document.getElementById("view-pitch") },
+      manual: { btn: document.getElementById("tab-manual"), view: document.getElementById("view-manual") },
+      export: { btn: document.getElementById("tab-export"), view: document.getElementById("view-export") },
+    };
+
+    function switchTab(name) {
+      Object.entries(tabs).forEach(([key, obj]) => {
+        const active = key === name;
+        obj.btn.classList.toggle("active", active);
+        obj.view.classList.toggle("hidden", !active);
+      });
+    }
+
+    Object.entries(tabs).forEach(([key, obj]) => {
+      obj.btn.addEventListener("click", () => switchTab(key));
+    });
+
+    function buildFallbackEngine(squad, marketTop, bank) {
+      if (!Array.isArray(squad) || squad.length === 0) {
+        return { sell: null, buy_alternatives: [], captain: "—", vice_captain: "—" };
+      }
+      const squadIds = new Set(squad.map((p) => p.id));
+      const candidates = (marketTop || []).filter((p) => !squadIds.has(p.id));
+
+      const sell = [...squad].sort((a, b) => (a.ep_next ?? 0) - (b.ep_next ?? 0) || (b.price ?? 0) - (a.price ?? 0))[0];
+      const maxBudget = Number((bank + (sell?.price ?? 0)).toFixed(2));
+
+      const buyAlternatives = candidates
+        .filter((p) => p.pos === sell?.pos && (p.price ?? 999) <= maxBudget)
+        .sort((a, b) => (b.ep_next ?? 0) - (a.ep_next ?? 0))
+        .slice(0, 3)
+        .map((p) => ({
+          ...p,
+          reason: `نفس المركز (${p.pos_label}) وضمن الميزانية (£${maxBudget}m)`,
+        }));
+
+      const ranked = [...squad].sort((a, b) => (b.ep_next ?? 0) - (a.ep_next ?? 0));
+      return {
+        sell: sell ? { ...sell, reason: "الأقل تقييماً (ep_next) ضمن التشكيلة" } : null,
+        buy_alternatives: buyAlternatives,
+        captain: ranked[0]?.name || "—",
+        vice_captain: ranked[1]?.name || "—",
+      };
+    }
+
+    function renderReport(report) {
+      currentReport = report;
+      const statusEl = document.getElementById("status-text");
+      const bank = manualBankOverride !== null ? manualBankOverride : Number(report.bank_millions ?? 0);
+      const squad = Array.isArray(report.squad) ? report.squad : [];
+      const marketTop = Array.isArray(report.market_top) ? report.market_top : [];
+      const engine = report.decision_engine || buildFallbackEngine(squad, marketTop, bank);
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = `تم تحميل التقرير بنجاح (${squad.length} لاعب في التشكيلة)`;
+
+      document.getElementById("bank-badge").textContent = `£${bank.toFixed(1)}m`;
+      document.getElementById("updated-badge").textContent = report.updated_at
+        ? new Date(report.updated_at).toLocaleString("ar-DZ")
+        : "—";
+
+      const sellBox = document.getElementById("sell-box");
+      if (engine.sell) {
+        sellBox.innerHTML = `
+          <div class="item">
+            <div>
+              <strong>بيع: ${engine.sell.name}</strong> <span class="sub">(${engine.sell.team_short || ""})</span>
+              <div class="sub">${engine.sell.reason || ""}</div>
+            </div>
+            <span class="pill bad">£${engine.sell.price}m | EP ${engine.sell.ep_next}</span>
+          </div>`;
+      } else {
+        sellBox.innerHTML = `<div class="sub">لا يوجد لاعب محدد للبيع.</div>`;
+      }
+
+      const buyBox = document.getElementById("buy-box");
+      const buys = engine.buy_alternatives || [];
+      buyBox.innerHTML = buys.length
+        ? buys.map((p) => `
+            <div class="item">
+              <div>
+                <strong>${p.name}</strong> <span class="sub">(${p.team_short || ""})</span>
+                <div class="sub">${p.reason || ""}</div>
+              </div>
+              <span class="pill ok">£${p.price}m | EP ${p.ep_next}</span>
+            </div>`).join("")
+        : `<div class="sub">لا توجد بدائل ضمن الميزانية الحالية.</div>`;
+
+      const capBox = document.getElementById("captain-box");
+      capBox.innerHTML = `
+        <div>
+          <strong>${report.captain_tip || `الكابتن: ${engine.captain || "—"} | النائب: ${engine.vice_captain || "—"}`}</strong>
+        </div>
+        <span class="pill ok">جاهز</span>`;
+
+      const alertsBox = document.getElementById("alerts-box");
+      const alerts = report.alerts || [];
+      alertsBox.innerHTML = alerts.length
+        ? alerts.map((a) => `<div class="item"><span>${a}</span><span class="pill warn">تنبيه</span></div>`).join("")
+        : `<div class="sub">لا توجد تنبيهات جديدة حالياً.</div>`;
+
+      const posOrder = [
+        { pos: 1, title: "حراسة المرمى (GK)" },
+        { pos: 2, title: "الدفاع (DEF)" },
+        { pos: 3, title: "الوسط (MID)" },
+        { pos: 4, title: "الهجوم (FWD)" },
+      ];
+
+      document.getElementById("pitch-groups").innerHTML = posOrder.map(({ pos, title }) => {
+        const players = squad.filter((p) => p.pos === pos);
+        return `
+          <h3>${title} (${players.length})</h3>
+          <div class="pitch-row">
+            ${players.map((p) => `
+              <div class="player-card">
+                <img src="${p.photo_url || ""}" alt="${p.name}" onerror="this.style.display='none'" />
+                <div>
+                  <strong>${p.name}</strong>
+                  <div class="sub">${p.team_short || ""} • £${p.price}m</div>
+                  <div class="sub">EP: ${p.ep_next} • ${p.status_label || ""}</div>
+                </div>
+              </div>`).join("")}
+          </div>`;
+      }).join("");
+
+      document.getElementById("json-preview").textContent = JSON.stringify(report, null, 2);
+    }
+
+    async function loadReport() {
+      const statusEl = document.getElementById("status-text");
+      statusEl.classList.remove("error");
+      statusEl.textContent = "جارٍ التحميل...";
+      try {
+        const res = await fetch(`./latest_report.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderReport(data);
+      } catch (err) {
+        statusEl.classList.add("error");
+        statusEl.textContent = `تعذر تحميل التقرير: ${err.message}`;
+      }
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", loadReport);
+
+    document.getElementById("apply-bank-btn").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("manual-bank").value);
+      if (!Number.isNaN(val)) {
+        manualBankOverride = val;
+        if (currentReport) renderReport(currentReport);
+      }
+    });
+
+    document.getElementById("reset-bank-btn").addEventListener("click", () => {
+      manualBankOverride = null;
+      document.getElementById("manual-bank").value = "";
+      if (currentReport) renderReport(currentReport);
+    });
+
+    document.getElementById("copy-summary-btn").addEventListener("click", async () => {
+      if (!currentReport) return;
+      const bank = manualBankOverride !== null ? manualBankOverride : currentReport.bank_millions;
+      const summary = `رادار الفانتازي\nالرصيد: £${bank}m\n${currentReport.captain_tip || ""}`;
+      try {
+        await navigator.clipboard.writeText(summary);
+        alert("تم نسخ الملخص.");
+      } catch {
+        alert("تعذر النسخ تلقائياً.");
+      }
+    });
+
+    document.getElementById("download-json-btn").addEventListener("click", () => {
+      if (!currentReport) return;
+      const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "latest_report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    loadReport();
+  </script>
+</body>
+</html>
