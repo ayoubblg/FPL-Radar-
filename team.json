@@ -1,22 +1,23 @@
 {
-  "bank": 5.4,
+  "entry_id": null,
+  "bank": 0.0,
   "free_transfers": 1,
+  "sell_prices": {},
   "players_preview": [
-    "Trafford",
-    "Verbruggen",
+    "Horníček",
     "De Cuyper",
-    "Gvardiol",
+    "Silva",
     "Hall",
     "Hume",
-    "O'Nien",
     "Barnes",
-    "O.Dango",
-    "Manzambi",
-    "Maddison",
-    "Gomez",
+    "Dango",
+    "Manza",
+    "B.Fernandes",
     "Haaland",
     "N.Jackson",
+    "Tzolakis",
+    "O'Nien",
+    "Gomez",
     "Calvert-Lewin"
-  ],
-  "picks": []
+  ]
 }
