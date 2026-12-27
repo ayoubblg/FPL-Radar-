@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T19:07:30.522609+00:00",
+  "updated_at": "2026-12-27T19:14:06.646728+00:00",
   "statuses": {
     "411": "a",
     "453": "a",
@@ -18,11 +18,11 @@
     "661": "a"
   },
   "seen_alert_sigs": [
-    "161ebbd8528ffb78",
-    "c23dd65a7000a6e8",
-    "b979f96de410abe4",
     "1cb374dc851b88b9",
-    "67d63519a81c123b"
+    "67d63519a81c123b",
+    "b979f96de410abe4",
+    "161ebbd8528ffb78",
+    "c23dd65a7000a6e8"
   ],
   "sent_deadline_windows": [],
   "pre_deadline_snapshots": {},
