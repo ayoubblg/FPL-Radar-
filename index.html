@@ -212,13 +212,17 @@
     }
     .player-avatar-wrap img { width: 60px; height: 68px; object-fit: cover; object-position: top center; }
     .jersey-badge {
-      width: 54px; height: 54px; margin: auto; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 56px; height: 56px; margin: auto; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.76rem; color: var(--accent);
+      gap: 2px; padding: 4px;
     }
-    .jersey-badge span { font-size: 0.62rem; color: #cbd5e1; font-weight: 700; }
-    .player-name { font-size: 0.8rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jersey-badge img { width: 32px; height: 32px; object-fit: contain; }
+    .jersey-badge span { font-size: 0.58rem; color: #cbd5e1; font-weight: 800; line-height: 1; }
+    .player-name {
+      font-size: 0.76rem; font-weight: 900; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; direction: ltr; unicode-bidi: isolate;
+    }
     .player-sub { display: flex; justify-content: center; gap: 4px; font-size: 0.69rem; color: #cbd5e1; margin-top: 2px; font-weight: 700; }
     .player-score { margin-top: 4px; font-size: 0.72rem; font-weight: 900; color: var(--accent); background: rgba(0, 255, 135, 0.11); border-radius: 7px; padding: 1px 6px; display: inline-block; }
 
@@ -236,7 +240,7 @@
       .player-card { width: 68px; min-width: 58px; padding: 6px 3px; border-radius: 11px; }
       .player-avatar-wrap { width: 46px; height: 50px; }
       .player-avatar-wrap img { width: 44px; height: 48px; }
-      .player-name { font-size: 0.68rem; }
+      .player-name { font-size: 0.67rem; }
       .player-sub { font-size: 0.59rem; }
       .player-score { font-size: 0.62rem; padding: 1px 4px; }
     }
@@ -328,10 +332,12 @@
 
     <section id="decisionsTab" class="tab-panel">
       <div id="verdictCard" class="card glass highlight"></div>
+      <div id="lineupPlanCard" class="card glass highlight"></div>
       <div class="stats-grid" id="decisionStats"></div>
       <div id="freeRoamCard" class="card glass warn" style="display:none;"></div>
       <div id="sellCard" class="card glass danger"></div>
       <div id="buyCard" class="card glass"></div>
+      <div id="rebuildCard" class="card glass"></div>
     </section>
 
     <section id="compareTab" class="tab-panel">
@@ -432,6 +438,10 @@
 
     function buildPlayerAnalysis(p) {
       const de = REPORT?.decision_engine || {};
+      const plan = REPORT?.lineup_plan || {};
+      const starterIds = new Set(plan.starters_ids || []);
+      const benchItem = (plan.bench || []).find(b => b.id === p.id);
+
       const isCap = p.name === de.captain;
       const isVC = p.name === de.vice_captain;
       const isSell = de.sell?.id && p.id === de.sell.id;
@@ -453,9 +463,15 @@
       else if (isSell) { tagText = "مرشح بيع"; tagClass = "pill danger"; }
       else if (isCap) { tagText = "كابتن مقترح"; tagClass = "pill accent"; }
       else if (isVC) { tagText = "نائب كابتن"; tagClass = "pill accent"; }
-      else if (score < 4.5) { tagText = "دكة / مراقبة"; tagClass = "pill warn"; }
+      else if (benchItem) { tagText = `احتياط #${benchItem.rank}`; tagClass = "pill warn"; }
 
       const bullets = [];
+      if (starterIds.has(p.id)) {
+        bullets.push(`<strong>دور الجولة:</strong> أدخله <strong>أساسياً</strong> ضمن خطة ${plan.formation || "الفريق"}.`);
+      } else if (benchItem) {
+        bullets.push(`<strong>دور الجولة:</strong> ضعه في <strong>الاحتياط (ترتيب #${benchItem.rank})</strong>.`);
+      }
+
       if (nextOpp !== "—") {
         const diffLabel = fdr <= 2 ? "سهلة" : (fdr >= 4 ? "صعبة" : "متوازنة");
         bullets.push(`<strong>المواجهة القادمة:</strong> <bdi dir="ltr">${nextOpp}</bdi> (صعوبة ${fdr}/5 — ${diffLabel}).`);
@@ -540,16 +556,30 @@
       el.className = `player-card ${riskClass}`;
       const capBadge = p.name === capName ? `<span class="badge-cap">C</span>` : (p.name === viceName ? `<span class="badge-cap">VC</span>` : "");
       const statusDot = riskClass === "injured" ? `<span class="badge-status danger"></span>` : (riskClass === "risky" ? `<span class="badge-status warn"></span>` : "");
-      const jerseyFallback = `<div class="jersey-badge">${p.team_short || "FPL"}<span>${p.pos_label || ""}</span></div>`;
+      const badgeImg = p.team_badge_url
+        ? `<img src="${p.team_badge_url}" alt="${p.team_short || ""}" onerror="this.remove()" />`
+        : "";
+      const jerseyFallback = `
+        <div class="jersey-badge">
+          ${badgeImg}
+          <span>${p.team_short || "FPL"} • ${p.pos_label || ""}</span>
+        </div>
+      `;
       el.innerHTML = `
         ${capBadge}${statusDot}
         <div class="player-avatar-wrap">
-          ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" onerror="this.parentElement.innerHTML=${JSON.stringify(jerseyFallback).replace(/"/g, "&quot;")}" />` : jerseyFallback}
+          ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" data-fallback="1" />` : jerseyFallback}
         </div>
-        <div class="player-name">${p.name}</div>
+        <div class="player-name" title="${p.name}">${p.name}</div>
         <div class="player-sub"><span>${p.team_short}</span><span>•</span>${fmtPrice(p.price)}</div>
         <div class="player-score"><bdi dir="ltr">S: ${Number(p.score || 0).toFixed(1)}</bdi></div>
       `;
+      const avatarImg = el.querySelector('img[data-fallback="1"]');
+      if (avatarImg) {
+        avatarImg.addEventListener("error", () => {
+          avatarImg.parentElement.innerHTML = jerseyFallback;
+        }, { once: true });
+      }
       el.addEventListener("click", () => openPlayerModal(p));
       return el;
     }
@@ -576,6 +606,47 @@
       const benchEl = document.getElementById("benchContainer");
       benchEl.innerHTML = "";
       bench.forEach(p => benchEl.appendChild(createPlayerCard(p, de.captain, de.vice_captain)));
+    }
+
+    function renderLineupAndRebuild() {
+      const plan = REPORT.lineup_plan || {};
+      const starters = plan.starters || [];
+      const bench = plan.bench || [];
+      const planEl = document.getElementById("lineupPlanCard");
+
+      if (starters.length) {
+        planEl.innerHTML = `
+          <h3><span>خطة الجولة المثالية (أكبر نقاط ممكنة)</span><span class="pill accent">الخطة: ${plan.formation || "—"}</span></h3>
+          <div class="list-item">
+            <strong>أساسي (11):</strong>
+            ${starters.map(p => `<span class="pill" style="margin:3px;">${p.name} (${p.team_short}) • <bdi dir="ltr">${p.next_opp}</bdi></span>`).join("")}
+          </div>
+          <div class="list-item">
+            <strong>الاحتياط بالترتيب (4):</strong>
+            ${bench.map(b => `<span class="pill warn" style="margin:3px;">#${b.rank} ${b.name} (${b.pos_label}) • <bdi dir="ltr">${b.next_opp}</bdi></span>`).join("")}
+          </div>
+        `;
+      } else {
+        planEl.innerHTML = `<h3>خطة الجولة المثالية</h3><div class="empty">لا توجد تشكيلة كافية لحساب الخطة.</div>`;
+      }
+
+      const alt = REPORT.rebuild_alternatives || {};
+      const rebuildEl = document.getElementById("rebuildCard");
+      const groups = ["GK", "DEF", "MID", "FWD"].filter(k => (alt[k] || []).length);
+
+      rebuildEl.innerHTML = `
+        <h3>بدائل التغيير الشامل (لو غيّرت التشكيلة بالكامل)</h3>
+        ${groups.length ? groups.map(pos => `
+          <div class="list-item">
+            <strong>${pos}:</strong>
+            ${alt[pos].map(p => `
+              <span class="pill ${p.owned ? "accent" : ""}" style="margin:3px;">
+                ${p.name} (${p.team_short}) ${fmtPrice(p.price)} • S: <bdi dir="ltr">${Number(p.score).toFixed(1)}</bdi> • <bdi dir="ltr">${p.next_opp}</bdi>
+              </span>
+            `).join("")}
+          </div>
+        `).join("") : `<div class="empty">شغّل monitor.py لتوليد بدائل المراكز.</div>`}
+      `;
     }
 
     function renderDecisions() {
@@ -658,7 +729,7 @@
         const dl = REPORT.deadline || {};
         document.getElementById("deadlinePill").textContent = dl.hours_left != null ? `الديدلاين: ${dl.hours_left}h` : "الديدلاين: —";
         document.getElementById("updatedPill").textContent = REPORT.updated_at ? new Date(REPORT.updated_at).toLocaleString("ar-DZ") : "—";
-        renderPitch(); renderDecisions(); renderComparison(); renderAccuracy(); renderNewsAndAlerts(); handleInAppAlerts();
+        renderPitch(); renderDecisions(); renderLineupAndRebuild(); renderComparison(); renderAccuracy(); renderNewsAndAlerts(); handleInAppAlerts();
       } catch (err) {
         document.getElementById("subtitleText").textContent = "تعذر تحميل latest_report.json — تأكد من وجود الملف في نفس المجلد.";
       }
@@ -672,7 +743,10 @@
     });
     document.getElementById("copySummaryBtn").addEventListener("click", async () => {
       if (!REPORT) return;
-      const text = `${REPORT.captain_tip || ""}\n${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
+      const plan = REPORT.lineup_plan || {};
+      const xiNames = (plan.starters || []).map(p => p.name).join(", ");
+      const benchNames = (plan.bench || []).map(b => `#${b.rank} ${b.name}`).join(", ");
+      const text = `${REPORT.captain_tip || ""}\nالخطة: ${plan.formation || "—"}\nأساسي: ${xiNames}\nاحتياط: ${benchNames}\n${REPORT.decision_engine?.analysis_summary?.verdict || ""}`;
       await navigator.clipboard.writeText(text); alert("تم نسخ ملخص القرارات");
     });
 
