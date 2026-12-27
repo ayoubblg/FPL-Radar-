@@ -1,58 +1,16 @@
 {
-  "updated_at": "2026-12-27T18:43:25.854810+00:00",
+  "updated_at": "2026-12-27T18:59:23.408796+00:00",
   "deadline": {
     "event_id": 18,
     "name": "Gameweek 18",
     "deadline_utc": "2026-12-29T18:00:00+00:00",
-    "hours_left": 47.28,
+    "hours_left": 47.01,
     "window": null
   },
   "bank_millions": 0.3,
   "squad_value_millions": 100.0,
-  "alerts": [
-    "الدوري / السوق (EPL): Is the injury time out law flawed?",
-    "الدوري / السوق (EPL): Pochettino wants Man Utd players to ignore transfer rumours",
-    "الدوري / السوق (EPL): All done deals from September-December 2026",
-    "الدوري / السوق (EPL): Which Premier League players are close to yellow-card suspensions?",
-    "الدوري / السوق (EPL): Who is close to a yellow-card suspension in Champions League?"
-  ],
-  "alerts_detail": [
-    {
-      "id": "1cb374dc851b88b9",
-      "type": "news_impact",
-      "title": "الدوري / السوق (EPL): Is the injury time out law flawed?",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c5rmmng3m09lo?at_medium=RSS&at_campaign=rss",
-      "created_at": "2026-12-27T18:43:25.854810+00:00"
-    },
-    {
-      "id": "67d63519a81c123b",
-      "type": "news_impact",
-      "title": "الدوري / السوق (EPL): Pochettino wants Man Utd players to ignore transfer rumours",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6800v9kz447o?at_medium=RSS&at_campaign=rss",
-      "created_at": "2026-12-27T18:43:25.854810+00:00"
-    },
-    {
-      "id": "161ebbd8528ffb78",
-      "type": "news_impact",
-      "title": "الدوري / السوق (EPL): All done deals from September-December 2026",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cvgyxyxplkvo?at_medium=RSS&at_campaign=rss",
-      "created_at": "2026-12-27T18:43:25.854810+00:00"
-    },
-    {
-      "id": "c23dd65a7000a6e8",
-      "type": "news_impact",
-      "title": "الدوري / السوق (EPL): Which Premier League players are close to yellow-card suspensions?",
-      "link": "https://www.bbc.co.uk/sport/articles/cr3wj7wg35pxo?at_medium=RSS&at_campaign=rss",
-      "created_at": "2026-12-27T18:43:25.854810+00:00"
-    },
-    {
-      "id": "b979f96de410abe4",
-      "type": "news_impact",
-      "title": "الدوري / السوق (EPL): Who is close to a yellow-card suspension in Champions League?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c54g1vpypgw3o?at_medium=RSS&at_campaign=rss",
-      "created_at": "2026-12-27T18:43:25.854810+00:00"
-    }
-  ],
+  "alerts": [],
+  "alerts_detail": [],
   "news_feed": [
     {
       "id": "ee0b4243c0163870",
@@ -153,7 +111,7 @@
       "price": 6.6,
       "ep_next": 8.2,
       "form": 8.2,
-      "selected_by_percent": 26.3,
+      "selected_by_percent": 26.4,
       "total_points": 100,
       "event_points": 2,
       "chance": 100,
@@ -241,7 +199,7 @@
       "price": 6.4,
       "ep_next": 6.7,
       "form": 6.7,
-      "selected_by_percent": 6.3,
+      "selected_by_percent": 6.4,
       "total_points": 69,
       "event_points": 1,
       "chance": 100,
@@ -263,7 +221,7 @@
       "price": 6.3,
       "ep_next": 6.5,
       "form": 6.5,
-      "selected_by_percent": 1.7,
+      "selected_by_percent": 1.8,
       "total_points": 55,
       "event_points": 10,
       "chance": 100,
@@ -485,7 +443,7 @@
       "price": 6.6,
       "ep_next": 8.2,
       "form": 8.2,
-      "selected_by_percent": 26.3,
+      "selected_by_percent": 26.4,
       "total_points": 100,
       "event_points": 2,
       "chance": 100,
@@ -573,7 +531,7 @@
       "price": 6.4,
       "ep_next": 6.7,
       "form": 6.7,
-      "selected_by_percent": 6.3,
+      "selected_by_percent": 6.4,
       "total_points": 69,
       "event_points": 1,
       "chance": 100,
@@ -595,7 +553,7 @@
       "price": 6.3,
       "ep_next": 6.5,
       "form": 6.5,
-      "selected_by_percent": 1.7,
+      "selected_by_percent": 1.8,
       "total_points": 55,
       "event_points": 10,
       "chance": 100,
@@ -823,7 +781,7 @@
       "price": 6.6,
       "ep_next": 8.2,
       "form": 8.2,
-      "selected_by_percent": 26.3,
+      "selected_by_percent": 26.4,
       "total_points": 100,
       "event_points": 2,
       "chance": 100,
@@ -907,7 +865,7 @@
       "price": 6.4,
       "ep_next": 6.7,
       "form": 6.7,
-      "selected_by_percent": 6.3,
+      "selected_by_percent": 6.4,
       "total_points": 69,
       "event_points": 1,
       "chance": 100,
@@ -928,7 +886,7 @@
       "price": 6.3,
       "ep_next": 6.5,
       "form": 6.5,
-      "selected_by_percent": 1.7,
+      "selected_by_percent": 1.8,
       "total_points": 55,
       "event_points": 10,
       "chance": 100,
