@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-27T14:06:53.634371+00:00",
+  "updated_at": "2026-12-27T18:43:25.854810+00:00",
   "statuses": {
     "411": "a",
     "453": "a",
+    "426": "a",
     "53": "a",
     "115": "a",
     "95": "a",
-    "426": "a",
-    "109": "a",
     "515": "a",
+    "109": "a",
     "346": "a",
     "166": "a",
     "534": "a",
@@ -17,17 +17,14 @@
     "598": "a",
     "661": "a"
   },
-  "seen_news_links": [
-    "https://www.bbc.co.uk/sport/football/articles/cr868d3qvw5xo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/videos/c5j9m447w2vpo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/videos/c65y1wwpkdyno?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/videos/c8p3vlllnx72o?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/articles/c5m22errnkdxo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/videos/cke89lll3pqzo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/videos/c68x077789pro?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/articles/cx2z7rjn2p2o?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/articles/cm4gn8pneklxo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/articles/c9333v514ynyo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/sport/football/articles/cmzxxd5jvzkxo?at_medium=RSS&at_campaign=rss"
-  ]
+  "seen_alert_sigs": [
+    "1cb374dc851b88b9",
+    "c23dd65a7000a6e8",
+    "161ebbd8528ffb78",
+    "67d63519a81c123b",
+    "b979f96de410abe4"
+  ],
+  "sent_deadline_windows": [],
+  "pre_deadline_snapshots": {},
+  "accuracy_log": []
 }
