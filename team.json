@@ -2,10 +2,21 @@
   "bank": 5.4,
   "free_transfers": 1,
   "players_preview": [
-    "Trafford", "Verbruggen",
-    "De Cuyper", "Gvardiol", "Hall", "Hume", "O'Nien",
-    "Barnes", "O.Dango", "Manzambi", "Maddison", "Gomez",
-    "Haaland", "N.Jackson", "Calvert-Lewin"
+    "Trafford",
+    "Verbruggen",
+    "De Cuyper",
+    "Gvardiol",
+    "Hall",
+    "Hume",
+    "O'Nien",
+    "Barnes",
+    "O.Dango",
+    "Manzambi",
+    "Maddison",
+    "Gomez",
+    "Haaland",
+    "N.Jackson",
+    "Calvert-Lewin"
   ],
   "picks": []
 }
