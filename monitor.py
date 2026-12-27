@@ -118,9 +118,15 @@ def serialize_player(el, teams_by_id, fixtures_map):
     chance = el.get("chance_of_playing_next_round")
     chance_val = 100 if chance is None else int(chance)
     code = el.get("code")
+    team_code = team.get("code")
     photo_url = (
         f"https://resources.premierleague.com/premierleague/photos/players/110x140/p{code}.png"
         if code
+        else ""
+    )
+    team_badge_url = (
+        f"https://resources.premierleague.com/premierleague/badges/70/t{team_code}.png"
+        if team_code
         else ""
     )
     return {
@@ -140,6 +146,7 @@ def serialize_player(el, teams_by_id, fixtures_map):
         "news": el.get("news") or "",
         "score": compute_score(el, fx),
         "photo_url": photo_url,
+        "team_badge_url": team_badge_url,
         "next_opp": fx.get("label", "—"),
         "fdr": fx.get("fdr", 3),
         "xg": float(el.get("expected_goals") or 0.0),
@@ -185,6 +192,84 @@ def build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100
         selected.extend(chosen)
 
     return selected[:15]
+
+
+def split_xi_and_bench(squad):
+    if not squad:
+        return [], [], "0-0-0"
+
+    by_pos = {
+        1: sorted([p for p in squad if p["pos"] == 1], key=lambda x: x["score"], reverse=True),
+        2: sorted([p for p in squad if p["pos"] == 2], key=lambda x: x["score"], reverse=True),
+        3: sorted([p for p in squad if p["pos"] == 3], key=lambda x: x["score"], reverse=True),
+        4: sorted([p for p in squad if p["pos"] == 4], key=lambda x: x["score"], reverse=True),
+    }
+
+    counts = {
+        1: min(1, len(by_pos[1])),
+        2: min(3, len(by_pos[2])),
+        3: min(3, len(by_pos[3])),
+        4: min(1, len(by_pos[4])),
+    }
+    caps = {1: 1, 2: 5, 3: 5, 4: 3}
+    total = sum(counts.values())
+
+    while total < 11:
+        candidates = [
+            pos for pos in (2, 3, 4)
+            if counts[pos] < caps[pos] and len(by_pos[pos]) > counts[pos]
+        ]
+        if not candidates:
+            break
+        best_pos = max(candidates, key=lambda pos: by_pos[pos][counts[pos]]["score"])
+        counts[best_pos] += 1
+        total += 1
+
+    xi_ids = set()
+    xi = []
+    for pos in (1, 2, 3, 4):
+        for p in by_pos[pos][:counts[pos]]:
+            xi.append(p)
+            xi_ids.add(p["id"])
+
+    bench_gk = [p for p in by_pos[1] if p["id"] not in xi_ids]
+    bench_out = sorted(
+        [p for p in squad if p["id"] not in xi_ids and p["pos"] != 1],
+        key=lambda x: x["score"],
+        reverse=True,
+    )
+    bench = (bench_gk + bench_out)[:4]
+
+    formation = f"{counts[2]}-{counts[3]}-{counts[4]}"
+    return xi, bench, formation
+
+
+def build_full_rebuild_alternatives(elements, teams_by_id, fixtures_map, owned_ids, per_pos=5):
+    all_players = [serialize_player(el, teams_by_id, fixtures_map) for el in elements]
+    all_players = [p for p in all_players if p["chance"] >= 50 or p["status"] == "a"]
+
+    result = {}
+    for pos, label in POS_LABELS.items():
+        pool = sorted(
+            [p for p in all_players if p["pos"] == pos],
+            key=lambda x: (x["score"], x["ep_next"]),
+            reverse=True,
+        )
+        result[label] = [
+            {
+                "id": p["id"],
+                "name": p["name"],
+                "team_short": p["team_short"],
+                "price": p["price"],
+                "score": p["score"],
+                "ep_next": p["ep_next"],
+                "next_opp": p["next_opp"],
+                "fdr": p["fdr"],
+                "owned": p["id"] in owned_ids,
+            }
+            for p in pool[:per_pos]
+        ]
+    return result
 
 
 def normalize_name(s):
@@ -254,7 +339,13 @@ def main():
 
     analyst_squad = build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0)
 
-    ranked_for_cap = sorted(squad, key=lambda x: (x["score"], x["ep_next"]), reverse=True)
+    user_xi, user_bench, user_formation = split_xi_and_bench(squad)
+    analyst_xi, analyst_bench, analyst_formation = split_xi_and_bench(analyst_squad)
+    rebuild_alternatives = build_full_rebuild_alternatives(
+        elements, teams_by_id, fixtures_map, {p["id"] for p in squad}, per_pos=5
+    )
+
+    ranked_for_cap = sorted(user_xi if user_xi else squad, key=lambda x: (x["score"], x["ep_next"]), reverse=True)
     captain = ranked_for_cap[0]["name"] if len(ranked_for_cap) > 0 else "—"
     vice_captain = ranked_for_cap[1]["name"] if len(ranked_for_cap) > 1 else "—"
 
@@ -317,6 +408,37 @@ def main():
         "captain_tip": f"الكابتن المقترح: {captain} • نائب الكابتن: {vice_captain}",
         "squad": squad,
         "analyst_squad": analyst_squad,
+        "lineup_plan": {
+            "formation": user_formation,
+            "starters_ids": [p["id"] for p in user_xi],
+            "starters": [
+                {
+                    "id": p["id"],
+                    "name": p["name"],
+                    "pos_label": p["pos_label"],
+                    "team_short": p["team_short"],
+                    "score": p["score"],
+                    "next_opp": p["next_opp"],
+                }
+                for p in user_xi
+            ],
+            "bench": [
+                {
+                    "rank": i + 1,
+                    "id": p["id"],
+                    "name": p["name"],
+                    "pos_label": p["pos_label"],
+                    "team_short": p["team_short"],
+                    "score": p["score"],
+                    "next_opp": p["next_opp"],
+                }
+                for i, p in enumerate(user_bench)
+            ],
+            "analyst_formation": analyst_formation,
+            "analyst_starters": [p["name"] for p in analyst_xi],
+            "analyst_bench": [p["name"] for p in analyst_bench],
+        },
+        "rebuild_alternatives": rebuild_alternatives,
         "decision_engine": {
             "captain": captain,
             "vice_captain": vice_captain,
@@ -352,7 +474,7 @@ def main():
     }
 
     save_json("latest_report.json", report)
-    print(f"Saved latest_report.json | squad={len(squad)} | event={next_event_id}")
+    print(f"Saved latest_report.json | squad={len(squad)} | formation={user_formation} | event={next_event_id}")
 
 
 if __name__ == "__main__":
