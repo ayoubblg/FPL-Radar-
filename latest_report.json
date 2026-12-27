@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T01:48:43.145954+00:00",
+  "updated_at": "2026-12-27T02:09:19.061653+00:00",
   "bank_millions": 5.4,
   "alerts": [],
   "captain_tip": "الكابتن المقترح: Haaland | النائب: Barnes",
@@ -255,6 +255,25 @@
       "news": "",
       "photo_url": "https://resources.premierleague.com/premierleague/photos/players/110x140/p177815.png",
       "score": 6.2
+    },
+    {
+      "id": 53,
+      "code": 614071,
+      "name": "Manzambi",
+      "pos": 3,
+      "pos_label": "MID",
+      "team_id": 2,
+      "team_short": "AVL",
+      "price": 6.3,
+      "ep_next": 7.0,
+      "form": 7.0,
+      "chance": 100,
+      "status": "a",
+      "status_label": "جاهز",
+      "news": "",
+      "photo_url": "https://resources.premierleague.com/premierleague/photos/players/110x140/p614071.png",
+      "score": 7.0,
+      "auto_filled": true
     }
   ],
   "market_top": [
@@ -1353,26 +1372,6 @@
     },
     "buy_alternatives": [
       {
-        "id": 504,
-        "name": "Vuskovic",
-        "team_short": "BHA",
-        "price": 5.6,
-        "ep_next": 5.5,
-        "score": 5.5,
-        "gain_vs_sell": 1.2,
-        "reason": "نفس المركز (DEF) وضمن الميزانية (£10.9m) | فرق التقييم: +1.2"
-      },
-      {
-        "id": 113,
-        "name": "F.Kadıoğlu",
-        "team_short": "BHA",
-        "price": 4.3,
-        "ep_next": 5.3,
-        "score": 5.3,
-        "gain_vs_sell": 1.0,
-        "reason": "نفس المركز (DEF) وضمن الميزانية (£10.9m) | فرق التقييم: +1.0"
-      },
-      {
         "id": 598,
         "name": "Elvedi",
         "team_short": "LEE",
@@ -1380,23 +1379,54 @@
         "ep_next": 5.2,
         "score": 5.2,
         "gain_vs_sell": 0.9,
-        "reason": "نفس المركز (DEF) وضمن الميزانية (£10.9m) | فرق التقييم: +0.9"
+        "reason": "نفس المركز (DEF)، ضمن الميزانية (£10.9m) وحد النادي | فرق التقييم: +0.9"
+      },
+      {
+        "id": 60,
+        "name": "Hill",
+        "team_short": "BOU",
+        "price": 6.0,
+        "ep_next": 5.0,
+        "score": 5.0,
+        "gain_vs_sell": 0.7,
+        "reason": "نفس المركز (DEF)، ضمن الميزانية (£10.9m) وحد النادي | فرق التقييم: +0.7"
+      },
+      {
+        "id": 85,
+        "name": "Van den Berg",
+        "team_short": "BRE",
+        "price": 4.9,
+        "ep_next": 4.8,
+        "score": 4.8,
+        "gain_vs_sell": 0.5,
+        "reason": "نفس المركز (DEF)، ضمن الميزانية (£10.9m) وحد النادي | فرق التقييم: +0.5"
       }
     ],
     "captain": "Haaland",
     "vice_captain": "Barnes",
     "analysis_summary": {
-      "squad_count": 14,
+      "squad_count": 15,
       "risky_players": 0,
       "max_upgrade_budget": 10.9,
-      "best_transfer_gain": 1.2,
-      "verdict": "أولوية البيع: Gvardiol (مؤشر 4.3) وأقصى تحسن متوقع: +1.2"
+      "best_transfer_gain": 0.9,
+      "verdict": "أولوية البيع: Gvardiol (مؤشر 4.3) وأقصى تحسن متوقع: +0.9"
     }
   },
   "debug_counts": {
     "elements_total": 689,
     "ids_count": 0,
     "names_count": 15,
-    "squad_count": 14
+    "matched_count": 14,
+    "unmatched_names": [
+      "Manzano"
+    ],
+    "auto_filled_count": 1,
+    "auto_filled_names": [
+      "Manzambi"
+    ],
+    "squad_count": 15,
+    "draft_meta": {
+      "mode": "manual_plus_rules"
+    }
   }
 }
