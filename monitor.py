@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 import requests
@@ -254,6 +255,7 @@ def split_xi_and_bench(squad):
         4: sorted([p for p in squad if p["pos"] == 4], key=lambda x: x["score"], reverse=True),
     }
 
+    # حدود قانونية صارمة للرسم التكتيكي (لا تسمح بـ 4 مهاجمين أساسيين مثل 3-3-4)
     counts = {
         1: min(1, len(by_pos[1])),
         2: min(3, len(by_pos[2])),
@@ -374,13 +376,61 @@ def analyze_squad_risks(squad):
     return warnings
 
 
+def run_compliance_gate(squad, user_xi, user_bench, bank_millions, free_transfers, sell_prices_cfg, source_mode, max_per_team=3):
+    club_counts = {}
+    for p in squad:
+        short = p.get("team_short") or str(p.get("team_id"))
+        club_counts[short] = club_counts.get(short, 0) + 1
+
+    club_violations = [
+        {"club": club, "count": count}
+        for club, count in club_counts.items()
+        if count > max_per_team
+    ]
+
+    budget_ok = float(bank_millions) >= 0.0
+    xi_ids = {p["id"] for p in user_xi}
+    xi_risks = [p["name"] for p in user_xi if p["status"] != "a" or p["chance"] < 75]
+    bench_risks = [p["name"] for p in user_bench if p["id"] not in xi_ids and (p["status"] != "a" or p["chance"] < 75)]
+
+    reasons = []
+    if len(squad) != 15:
+        reasons.append(f"عدد اللاعبين {len(squad)}/15.")
+    if club_violations:
+        v_txt = "، ".join(f"{v['club']} ({v['count']})" for v in club_violations)
+        reasons.append(f"تجاوز حد الأندية: {v_txt}.")
+    if not budget_ok:
+        reasons.append(f"رصيد سالب ({bank_millions}).")
+
+    data_quality = {
+        "squad_source": source_mode,
+        "bank_status": "مؤكد" if source_mode == "entry_api" else "متغيّر/تقديري",
+        "sell_prices_status": "مؤكد" if sell_prices_cfg else "غير ظاهر (يُستخدم السعر الحالي)",
+        "free_transfers_status": "مؤكد" if source_mode == "entry_api" else "متغيّر",
+    }
+
+    return {
+        "status": "FAIL" if reasons else "PASS",
+        "reasons": reasons,
+        "club_counts": club_counts,
+        "club_violations": club_violations,
+        "budget_ok": budget_ok,
+        "free_transfers": free_transfers,
+        "xi_risks": xi_risks,
+        "bench_risks": bench_risks,
+        "data_quality": data_quality,
+    }
+
+
 def normalize_name(s):
-    return "".join(ch for ch in (s or "").lower() if ch.isalnum())
+    s = (s or "").lower()
+    s = re.sub(r"\b(o'|ø|o)\s*", "", s)
+    return "".join(ch for ch in s if ch.isalnum())
 
 
 def resolve_picks_from_preview(elements, players_preview):
     if not players_preview:
-        return []
+        return [], []
 
     exact_index = {}
     full_entries = []
@@ -394,6 +444,7 @@ def resolve_picks_from_preview(elements, players_preview):
         full_entries.append((el, web_key, second_key, combined_key))
 
     picks = []
+    unmatched = []
     used_ids = set()
 
     for raw_name in players_preview:
@@ -402,7 +453,6 @@ def resolve_picks_from_preview(elements, players_preview):
             continue
 
         chosen = None
-
         matches = [m for m in exact_index.get(key, []) if m["id"] not in used_ids]
         if matches:
             chosen = matches[0]
@@ -428,8 +478,10 @@ def resolve_picks_from_preview(elements, players_preview):
             picks.append({"element": chosen["id"], "position": len(picks) + 1})
             if len(picks) == 15:
                 break
+        else:
+            unmatched.append(raw_name)
 
-    return picks
+    return picks, unmatched
 
 
 def generate_ai_verdict(report_payload):
@@ -438,9 +490,12 @@ def generate_ai_verdict(report_payload):
         print("GEMINI_ERR: missing GEMINI_API_KEY")
         return ""
     prompt = (
-        "أنت محلل فانتازي الدوري الإنجليزي (FPL) محترف. اكتب تحليلاً مختصراً بالعربية "
-        "من 4 نقاط: 1) الكابتن ونائبه 2) أخطر مخاطرة (إصابات، تكدّس دفاعي، أو مواجهات صعبة) "
-        "3) ماذا أبيع ولماذا 4) ماذا أشتري ولماذا مع احترام الميزانية والتبديلات المجانية وحد 3 لاعبين من نفس النادي. "
+        "أنت محلل FPL منضبط. لا تفترض أرقاماً غير موجودة في JSON. "
+        "اكتب تحليلاً موجزاً بالعربية من 4 بنود: "
+        "1) حالة الامتثال (PASS/FAIL + السبب) "
+        "2) أهم إيجابية وأخطر ثغرة "
+        "3) قرار التبديل (mandatory/upgrade/roll: خروج <- دخول + الأثر على الرصيد والعدّاد) "
+        "4) التوزيع النهائي وC/V + بنود عدم اليقين. "
         f"{json.dumps(report_payload, ensure_ascii=False)[:6500]}"
     )
     r = None
@@ -504,17 +559,25 @@ def main():
     bank_millions = float(team_cfg.get("bank", 0.0))
     free_transfers = int(team_cfg.get("free_transfers", 1))
     sell_prices_cfg = team_cfg.get("sell_prices") or {}
+    source_mode = "picks_cfg" if picks else "manual"
+    unmatched_preview = []
 
     entry_id = team_cfg.get("entry_id")
     if not picks and entry_id:
         current_event_id = next((e["id"] for e in events if e.get("is_current")), None)
         ev_for_picks = current_event_id or (int(next_event_id) - 1 if next_event_id else None)
         picks, fetched_bank = fetch_entry_picks(entry_id, ev_for_picks)
+        if picks:
+            source_mode = "entry_api"
         if fetched_bank and not bank_millions:
             bank_millions = fetched_bank
 
     if not picks and team_cfg.get("players_preview"):
-        picks = resolve_picks_from_preview(elements, team_cfg["players_preview"])
+        picks, unmatched_preview = resolve_picks_from_preview(elements, team_cfg["players_preview"])
+        if picks:
+            source_mode = "players_preview"
+        if unmatched_preview:
+            print("UNMATCHED_PREVIEW:", ", ".join(unmatched_preview))
 
     squad = []
     for pk in picks:
@@ -530,6 +593,9 @@ def main():
         elements, teams_by_id, fixtures_map, squad, per_pos=5, max_per_team=3
     )
     risk_warnings = analyze_squad_risks(squad)
+    compliance = run_compliance_gate(
+        squad, user_xi, user_bench, bank_millions, free_transfers, sell_prices_cfg, source_mode
+    )
 
     ranked_for_cap = sorted(user_xi if user_xi else squad, key=lambda x: (x["score"], x["ep_next"]), reverse=True)
     captain = ranked_for_cap[0]["name"] if len(ranked_for_cap) > 0 else "—"
@@ -574,12 +640,29 @@ def main():
     best_gain = buy_alternatives[0]["gain_vs_sell"] if buy_alternatives else 0.0
     best_net_gain = buy_alternatives[0]["net_gain_after_hit"] if buy_alternatives else 0.0
 
-    if sell_candidate and buy_alternatives and best_net_gain > 0.35:
-        verdict = f"ترقية موصى بها: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']} (التبديلات المتاحة: {free_transfers})."
-    elif free_transfers == 0 and (not risky_players):
+    has_mandatory_issue = bool(compliance["xi_risks"] or compliance["club_violations"] or len(squad) != 15)
+    if has_mandatory_issue and sell_candidate and buy_alternatives:
+        transfer_reason_type = "mandatory"
+        verdict = f"تبديل إلزامي: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']}."
+    elif sell_candidate and buy_alternatives and best_net_gain > 0.35:
+        transfer_reason_type = "upgrade"
+        verdict = f"ترقية تحسينية: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']} (FT: {free_transfers})."
+    elif free_transfers == 0 and (not has_mandatory_issue):
+        transfer_reason_type = "roll_avoid_hit"
         verdict = "تجنب التبديل بخصم (-4) حالياً — الانتظار للجولة القادمة أفضل."
     else:
+        transfer_reason_type = "roll"
         verdict = "الاحتفاظ بالتبديل (Roll Transfer) مفضل حالياً مع مراقبة الجاهزية والتكدّس الدفاعي."
+
+    uncertainty_items = []
+    if source_mode != "entry_api":
+        uncertainty_items.append(f"مصدر التشكيلة {source_mode} وليس entry_api الرسمي.")
+    if unmatched_preview:
+        uncertainty_items.append(f"أسماء لم تُطابق في bootstrap: {', '.join(unmatched_preview)}.")
+    if not sell_prices_cfg:
+        uncertainty_items.append("أسعار البيع الفعلية غير مدخلة؛ تم الاعتماد على السعر الحالي.")
+    if compliance["club_violations"]:
+        uncertainty_items.append("يوجد تجاوز لحد 3 لاعبين من نفس النادي في القائمة الحالية.")
 
     user_ep_total = round(sum(p["ep_next"] for p in squad), 1)
     analyst_ep_total = round(sum(p["ep_next"] for p in analyst_squad), 1)
@@ -611,6 +694,9 @@ def main():
 
     ai_payload = {
         "event": next_event_id,
+        "compliance": compliance,
+        "transfer_reason_type": transfer_reason_type,
+        "uncertainty_items": uncertainty_items,
         "bank": bank_millions,
         "free_transfers": free_transfers,
         "formation": user_formation,
@@ -635,6 +721,10 @@ def main():
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "bank_millions": bank_millions,
         "free_transfers": free_transfers,
+        "compliance": compliance,
+        "transfer_reason_type": transfer_reason_type,
+        "uncertainty_items": uncertainty_items,
+        "unmatched_preview": unmatched_preview,
         "deadline": {
             "event_id": next_event_id,
             "event_name": next_event.get("name") if next_event else "",
@@ -713,17 +803,21 @@ def main():
 
     save_json("latest_report.json", report)
 
-    summary_text = ai_verdict or verdict
+    top_risk = risk_warnings[0] if risk_warnings else (compliance["reasons"][0] if compliance["reasons"] else "لا توجد تحذيرات حادة.")
     if alerts_detail or ai_verdict:
         msg = (
-            f"FPL Radar v2 — GW{next_event_id}\n"
-            f"الكابتن: {captain} | نائب: {vice_captain}\n"
-            f"الخطة: {user_formation}\n"
-            f"{summary_text}"
+            f"FPL Radar v2 — GW{next_event_id} [{compliance['status']}]\n"
+            f"C: {captain} | VC: {vice_captain} | {user_formation}\n"
+            f"القرار ({transfer_reason_type}): {verdict}\n"
+            f"أهم تحذير: {top_risk}"
         )
         send_telegram_if_configured(msg)
 
-    print(f"Saved latest_report.json | squad={len(squad)} | ai={bool(ai_verdict)} | event={next_event_id}")
+    print(
+        f"Saved latest_report.json | squad={len(squad)} | formation={user_formation} | "
+        f"compliance={compliance['status']} | unmatched={len(unmatched_preview)} | "
+        f"ai={bool(ai_verdict)} | event={next_event_id}"
+    )
 
 
 if __name__ == "__main__":
