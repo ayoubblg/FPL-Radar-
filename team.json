@@ -1,23 +1,23 @@
 {
   "entry_id": null,
   "bank": 0.0,
-  "free_transfers": 1,
+  "free_transfers": 0,
   "sell_prices": {},
   "players_preview": [
-    "Horníček",
+    "Verbruggen",
     "De Cuyper",
-    "Silva",
-    "Hall",
-    "Hume",
+    "Calafiori",
+    "Muharemovic",
+    "M. Sangare",
     "Barnes",
-    "Dango",
-    "Manza",
-    "B.Fernandes",
+    "O. Dango",
+    "Odegaard",
+    "B. Fernandes",
     "Haaland",
-    "N.Jackson",
-    "Tzolakis",
-    "O'Nien",
-    "Gomez",
-    "Calvert-Lewin"
+    "Barry",
+    "Kinsky",
+    "Silva",
+    "Delap",
+    "O'Nien"
   ]
 }
