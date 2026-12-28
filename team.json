@@ -2,23 +2,48 @@
   "entry_id": null,
   "bank": 0.0,
   "free_transfers": 0,
+  "captain_name": "Haaland",
+  "vice_captain_name": "B. Fernandes",
+  "chips": {
+    "bench_boost": true,
+    "triple_captain": true,
+    "wildcard": false,
+    "free_hit": false
+  },
   "sell_prices": {},
   "picks": [],
   "players_preview": [
     "Verbruggen",
     "De Cuyper",
-    "Calafiori",
+    "Hall",
     "Muharemovic",
-    "Sangare",
+    "M. Sangaré",
     "Barnes",
-    "Dango",
-    "Odegaard",
-    "B.Fernandes",
+    "O. Dango",
+    "Ødegaard",
+    "B. Fernandes",
     "Haaland",
     "Barry",
     "Kinsky",
     "Silva",
     "Delap",
     "O'Nien"
-  ]
+  ],
+  "lineup_preview": {
+    "formation": "3-5-2",
+    "starters": [
+      "Verbruggen",
+      "De Cuyper",
+      "Hall",
+      "Muharemovic",
+      "M. Sangaré",
+      "Barnes",
+      "O. Dango",
+      "Ødegaard",
+      "B. Fernandes",
+      "Haaland",
+      "Barry"
+    ],
+    "bench": ["Kinsky", "Silva", "Delap", "O'Nien"]
+  }
 }
