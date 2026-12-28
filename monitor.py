@@ -20,6 +20,14 @@ STATUS_LABELS = {
     "n": "خارج القائمة",
 }
 
+ALIAS_MAP = {
+    "msangare": ["sangare", "mamadousangare"],
+    "odango": ["dango", "ouattara", "dangouattara"],
+    "odegaard": ["odegaard", "martin"],
+    "bfernandes": ["fernandes", "bruno"],
+    "muharemovic": ["muharemovic", "tarik"],
+}
+
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -163,13 +171,15 @@ def serialize_player(el, teams_by_id, fixtures_map):
     team_code = team.get("code")
     photo_url = (
         f"https://resources.premierleague.com/premierleague/photos/players/110x140/p{code}.png"
-        if code
-        else ""
+        if code else ""
     )
     team_badge_url = (
         f"https://resources.premierleague.com/premierleague/badges/70/t{team_code}.png"
-        if team_code
-        else ""
+        if team_code else ""
+    )
+    jersey_url = (
+        f"https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{team_code}-110.png"
+        if team_code else ""
     )
     return {
         "id": el["id"],
@@ -191,6 +201,7 @@ def serialize_player(el, teams_by_id, fixtures_map):
         "score": compute_score(el, fx),
         "photo_url": photo_url,
         "team_badge_url": team_badge_url,
+        "jersey_url": jersey_url,
         "next_opp": fx.get("label", "—"),
         "fdr": fx.get("fdr", 3),
         "xg": float(el.get("expected_goals") or 0.0),
@@ -198,6 +209,72 @@ def serialize_player(el, teams_by_id, fixtures_map):
         "ict": float(el.get("ict_index") or 0.0),
         "minutes": int(el.get("minutes") or 0),
     }
+
+
+def strip_diacritics(s):
+    norm = unicodedata.normalize("NFKD", s or "")
+    return "".join(ch for ch in norm if not unicodedata.combining(ch))
+
+
+def normalize_name(s):
+    s = strip_diacritics(s).lower()
+    replacements = {
+        "é": "e", "è": "e", "ê": "e", "ë": "e",
+        "ć": "c", "č": "c", "ø": "o", "đ": "d",
+    }
+    for src, dst in replacements.items():
+        s = s.replace(src, dst)
+    s = re.sub(r"\b(o'|o)\s*", "", s)
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+def resolve_players_map(elements, names):
+    exact_index = {}
+    full_entries = []
+    for el in elements:
+        web_key = normalize_name(el.get("web_name"))
+        first_key = normalize_name(el.get("first_name"))
+        second_key = normalize_name(el.get("second_name"))
+        combined_key = f"{first_key}{second_key}"
+        if web_key:
+            exact_index.setdefault(web_key, []).append(el)
+        full_entries.append((el, web_key, first_key, second_key, combined_key))
+
+    resolved = {}
+    unmatched = []
+    used_ids = set()
+
+    for raw_name in names or []:
+        key = normalize_name(raw_name)
+        if not key:
+            continue
+        candidate_keys = [key] + [normalize_name(a) for a in ALIAS_MAP.get(key, [])]
+
+        chosen = None
+        for ck in candidate_keys:
+            matches = [m for m in exact_index.get(ck, []) if m["id"] not in used_ids]
+            if matches:
+                chosen = matches[0]
+                break
+
+        if not chosen:
+            for ck in candidate_keys:
+                for el, web_key, first_key, second_key, combined_key in full_entries:
+                    if el["id"] in used_ids:
+                        continue
+                    if ck in (second_key, combined_key) or (len(ck) >= 4 and (ck in web_key or web_key.startswith(ck))):
+                        chosen = el
+                        break
+                if chosen:
+                    break
+
+        if chosen:
+            used_ids.add(chosen["id"])
+            resolved[raw_name] = chosen
+        else:
+            unmatched.append(raw_name)
+
+    return resolved, unmatched
 
 
 def build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0, max_per_team=3):
@@ -290,64 +367,8 @@ def split_xi_and_bench(squad):
         reverse=True,
     )
     bench = (bench_gk + bench_out)[:4]
-
     formation = f"{counts[2]}-{counts[3]}-{counts[4]}"
     return xi, bench, formation
-
-
-def can_buy_candidate(candidate, sell_candidate, sell_price, squad, bank_millions, max_per_team=3):
-    if not sell_candidate or candidate["id"] == sell_candidate["id"]:
-        return False
-
-    team_id = candidate["team_id"]
-    remaining_same_team = sum(
-        1 for p in squad
-        if p["team_id"] == team_id and p["id"] != sell_candidate["id"]
-    )
-    if remaining_same_team >= max_per_team:
-        return False
-
-    budget = round(float(sell_price) + float(bank_millions), 2)
-    return float(candidate["price"]) <= budget
-
-
-def build_full_rebuild_alternatives(elements, teams_by_id, fixtures_map, squad, per_pos=5, max_per_team=3):
-    all_players = [serialize_player(el, teams_by_id, fixtures_map) for el in elements]
-    all_players = [p for p in all_players if p["chance"] >= 50 or p["status"] == "a"]
-
-    owned_ids = {p["id"] for p in squad}
-    team_counts = {}
-    for p in squad:
-        tid = p["team_id"]
-        team_counts[tid] = team_counts.get(tid, 0) + 1
-
-    result = {}
-    for pos, label in POS_LABELS.items():
-        pool = sorted(
-            [p for p in all_players if p["pos"] == pos],
-            key=lambda x: (x["score"], x["ep_next"]),
-            reverse=True,
-        )
-        chosen = []
-        for p in pool:
-            is_owned = p["id"] in owned_ids
-            if not is_owned and team_counts.get(p["team_id"], 0) >= max_per_team:
-                continue
-            chosen.append({
-                "id": p["id"],
-                "name": p["name"],
-                "team_short": p["team_short"],
-                "price": p["price"],
-                "score": p["score"],
-                "ep_next": p["ep_next"],
-                "next_opp": p["next_opp"],
-                "fdr": p["fdr"],
-                "owned": is_owned,
-            })
-            if len(chosen) == per_pos:
-                break
-        result[label] = chosen
-    return result
 
 
 def analyze_squad_risks(squad):
@@ -355,18 +376,14 @@ def analyze_squad_risks(squad):
     by_opp = {}
     for p in squad:
         by_team.setdefault(p["team_id"], []).append(p)
-        opp_key = (p["team_id"], p.get("next_opp", ""))
-        by_opp.setdefault(opp_key, []).append(p)
+        by_opp.setdefault((p["team_id"], p.get("next_opp", "")), []).append(p)
 
     warnings = []
     for tid, players in by_team.items():
         defenders = [p for p in players if p["pos"] in (1, 2)]
         if len(defenders) >= 2:
             names = "، ".join(p["name"] for p in defenders)
-            warnings.append(
-                f"تكدّس دفاعي من نفس النادي ({players[0]['team_short']}): {names} — خسارة الكلين شيت تضاعف الخسارة."
-            )
-
+            warnings.append(f"تكدّس دفاعي من نفس النادي ({players[0]['team_short']}): {names}.")
     for (tid, opp), players in by_opp.items():
         if len(players) >= 2 and opp and opp != "—":
             fdr = max(float(p.get("fdr") or 3) for p in players)
@@ -382,204 +399,35 @@ def run_compliance_gate(squad, user_xi, user_bench, bank_millions, free_transfer
         short = p.get("team_short") or str(p.get("team_id"))
         club_counts[short] = club_counts.get(short, 0) + 1
 
-    club_violations = [
-        {"club": club, "count": count}
-        for club, count in club_counts.items()
-        if count > max_per_team
-    ]
-
-    budget_ok = float(bank_millions) >= 0.0
-    xi_ids = {p["id"] for p in user_xi}
-    xi_risks = [p["name"] for p in user_xi if p["status"] != "a" or p["chance"] < 75]
-    bench_risks = [p["name"] for p in user_bench if p["id"] not in xi_ids and (p["status"] != "a" or p["chance"] < 75)]
-
+    club_violations = [{"club": c, "count": n} for c, n in club_counts.items() if n > max_per_team]
     reasons = []
     if len(squad) != 15:
         reasons.append(f"عدد اللاعبين {len(squad)}/15.")
     if club_violations:
-        v_txt = "، ".join(f"{v['club']} ({v['count']})" for v in club_violations)
-        reasons.append(f"تجاوز حد الأندية: {v_txt}.")
-    if not budget_ok:
+        reasons.append("تجاوز حد الأندية: " + "، ".join(f"{v['club']} ({v['count']})" for v in club_violations))
+    if float(bank_millions) < 0.0:
         reasons.append(f"رصيد سالب ({bank_millions}).")
-
-    data_quality = {
-        "squad_source": source_mode,
-        "bank_status": "مؤكد" if source_mode == "entry_api" else "متغيّر/تقديري",
-        "sell_prices_status": "مؤكد" if sell_prices_cfg else "غير ظاهر (يُستخدم السعر الحالي)",
-        "free_transfers_status": "مؤكد" if source_mode == "entry_api" else "متغيّر",
-    }
 
     return {
         "status": "FAIL" if reasons else "PASS",
         "reasons": reasons,
         "club_counts": club_counts,
         "club_violations": club_violations,
-        "budget_ok": budget_ok,
+        "budget_ok": float(bank_millions) >= 0.0,
         "free_transfers": free_transfers,
-        "xi_risks": xi_risks,
-        "bench_risks": bench_risks,
-        "data_quality": data_quality,
+        "xi_risks": [p["name"] for p in user_xi if p["status"] != "a" or p["chance"] < 75],
+        "bench_risks": [p["name"] for p in user_bench if p["status"] != "a" or p["chance"] < 75],
+        "data_quality": {
+            "squad_source": source_mode,
+            "bank_status": "مؤكد" if source_mode == "entry_api" else "متغيّر/تقديري",
+            "sell_prices_status": "مؤكد" if sell_prices_cfg else "غير ظاهر",
+            "free_transfers_status": "مؤكد" if source_mode == "entry_api" else "متغيّر",
+        },
     }
 
 
-TEMP_CHAR_MAP = {
-    "é": "e",
-    "è": "e",
-    "ê": "e",
-    "ë": "e",
-    "ć": "c",
-    "č": "c",
-    "ø": "o",
-}
-
-
-def strip_diacritics(s):
-    s = (s or "").lower()
-    for src, dst in TEMP_CHAR_MAP.items():
-        s = s.replace(src, dst)
-    norm = unicodedata.normalize("NFKD", s)
-    return "".join(ch for ch in norm if not unicodedata.combining(ch))
-
-
-def normalize_name(s):
-    s = strip_diacritics(s)
-    s = re.sub(r"\b(o'|o)\s*", "", s)
-    return "".join(ch for ch in s if ch.isalnum())
-
-
-def resolve_picks_from_preview(elements, players_preview):
-    if not players_preview:
-        return [], []
-
-    exact_index = {}
-    full_entries = []
-    for el in elements:
-        web_key = normalize_name(el.get("web_name"))
-        first_key = normalize_name(el.get("first_name"))
-        second_key = normalize_name(el.get("second_name"))
-        combined_key = f"{first_key}{second_key}"
-        if web_key:
-            exact_index.setdefault(web_key, []).append(el)
-        full_entries.append((el, web_key, first_key, second_key, combined_key))
-
-    picks = []
-    unmatched = []
-    used_ids = set()
-
-    for raw_name in players_preview:
-        key = normalize_name(raw_name)
-        if not key:
-            continue
-
-        chosen = None
-        matches = [m for m in exact_index.get(key, []) if m["id"] not in used_ids]
-        if matches:
-            if key == "sangare":
-                mamadou = [m for m in matches if "mamadou" in normalize_name(m.get("first_name"))]
-                chosen = mamadou[0] if mamadou else matches[0]
-            else:
-                chosen = matches[0]
-
-        if not chosen:
-            candidates = []
-            for el, web_key, first_key, second_key, combined_key in full_entries:
-                if el["id"] in used_ids:
-                    continue
-                if key in (second_key, combined_key):
-                    candidates.append(el)
-            if candidates:
-                if key == "sangare":
-                    mamadou = [c for c in candidates if "mamadou" in normalize_name(c.get("first_name"))]
-                    chosen = mamadou[0] if mamadou else candidates[0]
-                else:
-                    chosen = candidates[0]
-
-        if not chosen and len(key) >= 4:
-            candidates = []
-            for el, web_key, first_key, second_key, combined_key in full_entries:
-                if el["id"] in used_ids:
-                    continue
-                if (
-                    key in web_key
-                    or web_key.startswith(key)
-                    or key in combined_key
-                    or (len(second_key) >= 4 and (key in second_key or second_key in key))
-                ):
-                    candidates.append(el)
-            if candidates:
-                if key == "sangare":
-                    mamadou = [c for c in candidates if "mamadou" in normalize_name(c.get("first_name"))]
-                    chosen = mamadou[0] if mamadou else candidates[0]
-                else:
-                    chosen = candidates[0]
-
-        if chosen:
-            used_ids.add(chosen["id"])
-            picks.append({"element": chosen["id"], "position": len(picks) + 1})
-            if len(picks) == 15:
-                break
-        else:
-            unmatched.append(raw_name)
-
-    return picks, unmatched
-
-
-def generate_ai_verdict(report_payload):
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        print("GEMINI_ERR: missing GEMINI_API_KEY")
-        return ""
-    prompt = (
-        "أنت محلل FPL منضبط. لا تفترض أرقاماً غير موجودة في JSON. "
-        "اكتب تحليلاً موجزاً بالعربية من 4 بنود: "
-        "1) حالة الامتثال (PASS/FAIL + السبب) "
-        "2) أهم إيجابية وأخطر ثغرة "
-        "3) قرار التبديل (mandatory/upgrade/roll: خروج <- دخول + الأثر على الرصيد والعدّاد) "
-        "4) التوزيع النهائي وC/V + بنود عدم اليقين. "
-        f"{json.dumps(report_payload, ensure_ascii=False)[:6500]}"
-    )
-    r = None
-    try:
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"gemini-3.5-flash-lite:generateContent?key={api_key}"
-        )
-        r = requests.post(
-            url,
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=25,
-        )
-        r.raise_for_status()
-        data = r.json()
-        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-        text = "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
-        if not text:
-            print("GEMINI_ERR: empty response text", str(data)[:300])
-        return text
-    except Exception as e:
-        print("GEMINI_ERR:", type(e).__name__, str(e)[:300])
-        if r is not None:
-            print("GEMINI_RESP:", r.status_code, (r.text or "")[:400])
-        return ""
-
-
-def send_telegram_if_configured(message):
-    token = (os.environ.get("TG_BOT_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
-    chat_id = (os.environ.get("TG_CHAT_ID") or os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
-    if not token or not chat_id:
-        return
-    try:
-        requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": message},
-            timeout=15,
-        )
-    except Exception:
-        pass
-
-
 def main():
-    team_cfg = load_json("team.json", {"picks": [], "bank": 0.0, "free_transfers": 1, "sell_prices": {}})
+    team_cfg = load_json("team.json", {"picks": [], "bank": 0.0, "free_transfers": 0, "sell_prices": {}})
     prev_report = load_json("latest_report.json", {})
     accuracy_log = prev_report.get("accuracy_log", [])
 
@@ -587,7 +435,6 @@ def main():
     elements = bootstrap.get("elements", [])
     teams = bootstrap.get("teams", [])
     events = bootstrap.get("events", [])
-
     teams_by_id = {t["id"]: t for t in teams}
     el_by_id = {e["id"]: e for e in elements}
 
@@ -595,246 +442,110 @@ def main():
     next_event_id = next_event["id"] if next_event else None
     fixtures_map = fetch_next_fixtures_map(next_event_id, teams_by_id)
 
-    picks = team_cfg.get("picks", [])
     bank_millions = float(team_cfg.get("bank", 0.0))
-    free_transfers = int(team_cfg.get("free_transfers", 1))
+    free_transfers = int(team_cfg.get("free_transfers", 0))
     sell_prices_cfg = team_cfg.get("sell_prices") or {}
-    source_mode = "picks_cfg" if picks else "manual"
+    source_mode = "manual_preview"
     unmatched_preview = []
 
-    entry_id = team_cfg.get("entry_id")
-    if not picks and entry_id:
-        current_event_id = next((e["id"] for e in events if e.get("is_current")), None)
-        ev_for_picks = current_event_id or (int(next_event_id) - 1 if next_event_id else None)
-        picks, fetched_bank = fetch_entry_picks(entry_id, ev_for_picks)
-        if picks:
-            source_mode = "entry_api"
-        if fetched_bank and not bank_millions:
-            bank_millions = fetched_bank
+    lineup_preview = team_cfg.get("lineup_preview") or {}
+    preview_names = team_cfg.get("players_preview") or []
+    if not preview_names and lineup_preview:
+        preview_names = list(lineup_preview.get("starters", [])) + list(lineup_preview.get("bench", []))
 
-    if not picks and team_cfg.get("players_preview"):
-        picks, unmatched_preview = resolve_picks_from_preview(elements, team_cfg["players_preview"])
-        if picks:
-            source_mode = "players_preview"
-        if unmatched_preview:
-            print("UNMATCHED_PREVIEW:", ", ".join(unmatched_preview))
-            for probe in ("sangare", "muharemovic"):
-                hits = [
-                    f"{e['id']}:{e.get('first_name','')} {e.get('second_name','')}({e.get('web_name','')},t={e.get('team')})"
-                    for e in elements
-                    if probe in normalize_name(f"{e.get('first_name','')} {e.get('second_name','')} {e.get('web_name','')}")
-                ]
-                if hits:
-                    print(f"CANDIDATES_{probe.upper()}:", " | ".join(hits[:8]))
+    resolved_map, unmatched_preview = resolve_players_map(elements, preview_names)
+    if unmatched_preview:
+        print("UNMATCHED_PREVIEW:", ", ".join(unmatched_preview))
 
     squad = []
-    for pk in picks:
-        eid = pk.get("element") if isinstance(pk, dict) else pk
-        if eid in el_by_id:
-            squad.append(serialize_player(el_by_id[eid], teams_by_id, fixtures_map))
+    for raw_name in preview_names:
+        el = resolved_map.get(raw_name)
+        if el and el["id"] in el_by_id:
+            squad.append(serialize_player(el_by_id[el["id"]], teams_by_id, fixtures_map))
 
     print("MATCHED_NAMES:", ", ".join(f"{p['name']}({p['id']})" for p in squad))
 
-    analyst_squad = build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0, max_per_team=3)
+    analyst_squad = build_analyst_squad(elements, teams_by_id, fixtures_map)
 
-    user_xi, user_bench, user_formation = split_xi_and_bench(squad)
+    if lineup_preview.get("starters"):
+        user_xi = [
+            serialize_player(el_by_id[resolved_map[n]["id"]], teams_by_id, fixtures_map)
+            for n in lineup_preview["starters"]
+            if n in resolved_map
+        ]
+        xi_ids = {p["id"] for p in user_xi}
+        user_bench = [
+            serialize_player(el_by_id[resolved_map[n]["id"]], teams_by_id, fixtures_map)
+            for n in lineup_preview.get("bench", [])
+            if n in resolved_map and resolved_map[n]["id"] not in xi_ids
+        ]
+        c_def = sum(1 for p in user_xi if p["pos"] == 2)
+        c_mid = sum(1 for p in user_xi if p["pos"] == 3)
+        c_fwd = sum(1 for p in user_xi if p["pos"] == 4)
+        user_formation = f"{c_def}-{c_mid}-{c_fwd}"
+    else:
+        user_xi, user_bench, user_formation = split_xi_and_bench(squad)
+
     analyst_xi, analyst_bench, analyst_formation = split_xi_and_bench(analyst_squad)
-    rebuild_alternatives = build_full_rebuild_alternatives(
-        elements, teams_by_id, fixtures_map, squad, per_pos=5, max_per_team=3
-    )
     risk_warnings = analyze_squad_risks(squad)
-    compliance = run_compliance_gate(
-        squad, user_xi, user_bench, bank_millions, free_transfers, sell_prices_cfg, source_mode
-    )
+    compliance = run_compliance_gate(squad, user_xi, user_bench, bank_millions, free_transfers, sell_prices_cfg, source_mode)
 
-    ranked_for_cap = sorted(user_xi if user_xi else squad, key=lambda x: (x["score"], x["ep_next"]), reverse=True)
-    captain = ranked_for_cap[0]["name"] if len(ranked_for_cap) > 0 else "—"
-    vice_captain = ranked_for_cap[1]["name"] if len(ranked_for_cap) > 1 else "—"
+    cap_cfg = (team_cfg.get("captain_name") or "").lower()
+    vc_cfg = (team_cfg.get("vice_captain_name") or "").lower()
+    captain = next((p["name"] for p in squad if cap_cfg and cap_cfg in p["name"].lower()), None)
+    vice_captain = next((p["name"] for p in squad if vc_cfg and vc_cfg in p["name"].lower()), None)
+    ranked = sorted(user_xi or squad, key=lambda x: x["score"], reverse=True)
+    captain = captain or (ranked[0]["name"] if ranked else "—")
+    vice_captain = vice_captain or (ranked[1]["name"] if len(ranked) > 1 else "—")
 
     risky_players = [p for p in squad if p["status"] != "a" or p["chance"] < 75]
-    sell_candidate = (
-        sorted(risky_players, key=lambda x: x["score"])[0]
-        if risky_players
-        else (sorted(squad, key=lambda x: x["score"])[0] if squad else None)
-    )
-
+    sell_candidate = sorted(risky_players or squad, key=lambda x: x["score"])[0] if (risky_players or squad) else None
     sell_price = float(sell_prices_cfg.get(str(sell_candidate["id"]), sell_candidate["price"])) if sell_candidate else 0.0
-    max_upgrade_budget = round(sell_price + bank_millions, 1)
-    owned_ids = {p["id"] for p in squad}
-    buy_alternatives = []
 
-    hit_cost = 0.0 if free_transfers >= 1 else 4.0
-    if sell_candidate:
-        candidates = [
-            serialize_player(e, teams_by_id, fixtures_map)
-            for e in elements
-            if e.get("element_type") == sell_candidate["pos"] and e["id"] not in owned_ids
-        ]
-        candidates = [
-            c for c in candidates
-            if can_buy_candidate(c, sell_candidate, sell_price, squad, bank_millions, max_per_team=3)
-        ]
-        candidates.sort(key=lambda x: x["score"], reverse=True)
-        for c in candidates[:3]:
-            raw_gain = round(c["score"] - sell_candidate["score"], 2)
-            buy_alternatives.append({
-                "id": c["id"],
-                "name": c["name"],
-                "team_short": c["team_short"],
-                "price": c["price"],
-                "score": c["score"],
-                "gain_vs_sell": raw_gain,
-                "net_gain_after_hit": round(raw_gain - (hit_cost * 0.25), 2),
-            })
-
-    best_gain = buy_alternatives[0]["gain_vs_sell"] if buy_alternatives else 0.0
-    best_net_gain = buy_alternatives[0]["net_gain_after_hit"] if buy_alternatives else 0.0
-
-    has_mandatory_issue = bool(compliance["xi_risks"] or compliance["club_violations"] or len(squad) != 15)
-    if has_mandatory_issue and sell_candidate and buy_alternatives:
-        transfer_reason_type = "mandatory"
-        verdict = f"تبديل إلزامي: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']}."
-    elif sell_candidate and buy_alternatives and best_net_gain > 0.35:
-        transfer_reason_type = "upgrade"
-        verdict = f"ترقية تحسينية: بيع {sell_candidate['name']} والتوجه نحو {buy_alternatives[0]['name']} (FT: {free_transfers})."
-    elif free_transfers == 0 and (not has_mandatory_issue):
-        transfer_reason_type = "roll_avoid_hit"
-        verdict = "تجنب التبديل بخصم (-4) حالياً — الانتظار للجولة القادمة أفضل."
-    else:
-        transfer_reason_type = "roll"
-        verdict = "الاحتفاظ بالتبديل (Roll Transfer) مفضل حالياً مع مراقبة الجاهزية والتكدّس الدفاعي."
-
+    verdict = "الاحتفاظ بالتبديل ومراقبة الجاهزية" if not risky_players else f"مراجعة جاهزية {risky_players[0]['name']} قبل الديدلاين."
     uncertainty_items = []
-    if source_mode != "entry_api":
-        uncertainty_items.append(f"مصدر التشكيلة {source_mode} وليس entry_api الرسمي.")
     if unmatched_preview:
-        uncertainty_items.append(f"أسماء لم تُطابق في bootstrap: {', '.join(unmatched_preview)}.")
+        uncertainty_items.append(f"أسماء لم تُطابق: {', '.join(unmatched_preview)}.")
     if not sell_prices_cfg:
-        uncertainty_items.append("أسعار البيع الفعلية غير مدخلة؛ تم الاعتماد على السعر الحالي.")
-    if compliance["club_violations"]:
-        uncertainty_items.append("يوجد تجاوز لحد 3 لاعبين من نفس النادي في القائمة الحالية.")
+        uncertainty_items.append("أسعار البيع غير مدخلة؛ تم الاعتماد على السعر الحالي.")
 
     user_ep_total = round(sum(p["ep_next"] for p in squad), 1)
     analyst_ep_total = round(sum(p["ep_next"] for p in analyst_squad), 1)
-    user_ids = {p["id"] for p in squad}
-    analyst_ids = {p["id"] for p in analyst_squad}
-    shared_names = [p["name"] for p in squad if p["id"] in analyst_ids]
-
-    alerts_detail = []
-    for p in risky_players:
-        alerts_detail.append({
-            "id": f"risk-{next_event_id}-{p['id']}",
-            "title": f"{p['name']} ({p['team_short']}) — {p['status_label']} ({p['chance']}%) | الخصم: {p['next_opp']}",
-        })
-    for idx, w in enumerate(risk_warnings):
-        alerts_detail.append({
-            "id": f"exposure-{next_event_id}-{idx}",
-            "title": w,
-        })
-    if hours_left is not None and hours_left <= 24:
-        alerts_detail.append({
-            "id": f"deadline-{next_event_id}",
-            "title": f"تنبيه الديدلاين: تبقّى {hours_left} ساعة على إغلاق الجولة {next_event_id}.",
-        })
-
-    news_feed = fetch_news_feed(
-        os.environ.get("NEWS_RSS_URL", "").strip(),
-        squad_names=[p["name"] for p in squad],
-    )
-
-    ai_payload = {
-        "event": next_event_id,
-        "compliance": compliance,
-        "transfer_reason_type": transfer_reason_type,
-        "uncertainty_items": uncertainty_items,
-        "bank": bank_millions,
-        "free_transfers": free_transfers,
-        "formation": user_formation,
-        "captain": captain,
-        "vice_captain": vice_captain,
-        "starters": [f"{p['name']} ({p['team_short']}, {p['next_opp']})" for p in user_xi],
-        "bench": [f"#{i+1} {p['name']}" for i, p in enumerate(user_bench)],
-        "risk_warnings": risk_warnings,
-        "sell": {
-            "name": sell_candidate["name"],
-            "team": sell_candidate["team_short"],
-            "price": sell_price,
-            "score": sell_candidate["score"],
-            "opp": sell_candidate["next_opp"],
-        } if sell_candidate else None,
-        "buy_alternatives": buy_alternatives,
-        "verdict": verdict,
-    }
-    ai_verdict = generate_ai_verdict(ai_payload)
+    shared_names = [p["name"] for p in squad if p["id"] in {x["id"] for x in analyst_squad}]
 
     report = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "bank_millions": bank_millions,
         "free_transfers": free_transfers,
+        "chips": team_cfg.get("chips") or {},
         "compliance": compliance,
-        "transfer_reason_type": transfer_reason_type,
         "uncertainty_items": uncertainty_items,
         "unmatched_preview": unmatched_preview,
         "deadline": {
-            "event_id": next_event_id,
-            "event_name": next_event.get("name") if next_event else "",
+            "event_id": next_event_id or 18,
+            "event_name": next_event.get("name") if next_event else "Gameweek 18",
             "hours_left": hours_left,
         },
-        "captain_tip": f"الكابتن المقترح: {captain} • نائب الكابتن: {vice_captain}",
+        "captain_tip": f"الكابتن: {captain} • النائب: {vice_captain}",
         "squad": squad,
         "analyst_squad": analyst_squad,
         "lineup_plan": {
             "formation": user_formation,
             "starters_ids": [p["id"] for p in user_xi],
-            "starters": [
-                {
-                    "id": p["id"],
-                    "name": p["name"],
-                    "pos_label": p["pos_label"],
-                    "team_short": p["team_short"],
-                    "score": p["score"],
-                    "next_opp": p["next_opp"],
-                }
-                for p in user_xi
-            ],
-            "bench": [
-                {
-                    "rank": i + 1,
-                    "id": p["id"],
-                    "name": p["name"],
-                    "pos_label": p["pos_label"],
-                    "team_short": p["team_short"],
-                    "score": p["score"],
-                    "next_opp": p["next_opp"],
-                }
-                for i, p in enumerate(user_bench)
-            ],
+            "starters": user_xi,
+            "bench": user_bench,
             "analyst_formation": analyst_formation,
-            "analyst_starters": [p["name"] for p in analyst_xi],
-            "analyst_bench": [p["name"] for p in analyst_bench],
         },
-        "rebuild_alternatives": rebuild_alternatives,
         "risk_warnings": risk_warnings,
         "decision_engine": {
             "captain": captain,
             "vice_captain": vice_captain,
-            "sell": {
-                "id": sell_candidate["id"],
-                "name": sell_candidate["name"],
-                "team_short": sell_candidate["team_short"],
-                "price": sell_price,
-                "reason": f"مؤشر منخفض ({sell_candidate['score']}) مقابل {sell_candidate['next_opp']} (FDR {sell_candidate['fdr']}).",
-            } if sell_candidate else None,
-            "buy_alternatives": buy_alternatives,
-            "free_roam_plans": [],
+            "sell": {"name": sell_candidate["name"], "price": sell_price} if sell_candidate else None,
             "analysis_summary": {
                 "verdict": verdict,
-                "ai_verdict": ai_verdict,
+                "ai_verdict": "",
                 "squad_count": len(squad),
                 "risky_players": len(risky_players),
-                "max_upgrade_budget": max_upgrade_budget,
-                "best_transfer_gain": best_gain,
-                "best_net_gain": best_net_gain,
             },
         },
         "comparison": {
@@ -843,31 +554,12 @@ def main():
             "ep_diff": round(analyst_ep_total - user_ep_total, 2),
             "shared_count": len(shared_names),
             "shared_players": shared_names,
-            "only_user": [p for p in squad if p["id"] not in analyst_ids],
-            "only_analyst": [p for p in analyst_squad if p["id"] not in user_ids],
         },
         "accuracy_log": accuracy_log,
-        "alerts_detail": alerts_detail,
-        "news_feed": news_feed,
     }
 
     save_json("latest_report.json", report)
-
-    top_risk = risk_warnings[0] if risk_warnings else (compliance["reasons"][0] if compliance["reasons"] else "لا توجد تحذيرات حادة.")
-    if alerts_detail or ai_verdict:
-        msg = (
-            f"FPL Radar v2 — GW{next_event_id} [{compliance['status']}]\n"
-            f"C: {captain} | VC: {vice_captain} | {user_formation}\n"
-            f"القرار ({transfer_reason_type}): {verdict}\n"
-            f"أهم تحذير: {top_risk}"
-        )
-        send_telegram_if_configured(msg)
-
-    print(
-        f"Saved latest_report.json | squad={len(squad)} | formation={user_formation} | "
-        f"compliance={compliance['status']} | unmatched={len(unmatched_preview)} | "
-        f"ai={bool(ai_verdict)} | event={next_event_id}"
-    )
+    print(f"Saved latest_report.json | squad={len(squad)} | formation={user_formation} | compliance={compliance['status']} | unmatched={len(unmatched_preview)}")
 
 
 if __name__ == "__main__":
