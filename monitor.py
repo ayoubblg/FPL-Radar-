@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 import requests
@@ -255,7 +256,6 @@ def split_xi_and_bench(squad):
         4: sorted([p for p in squad if p["pos"] == 4], key=lambda x: x["score"], reverse=True),
     }
 
-    # حدود قانونية صارمة للرسم التكتيكي (لا تسمح بـ 4 مهاجمين أساسيين مثل 3-3-4)
     counts = {
         1: min(1, len(by_pos[1])),
         2: min(3, len(by_pos[2])),
@@ -422,9 +422,28 @@ def run_compliance_gate(squad, user_xi, user_bench, bank_millions, free_transfer
     }
 
 
-def normalize_name(s):
+TEMP_CHAR_MAP = {
+    "é": "e",
+    "è": "e",
+    "ê": "e",
+    "ë": "e",
+    "ć": "c",
+    "č": "c",
+    "ø": "o",
+}
+
+
+def strip_diacritics(s):
     s = (s or "").lower()
-    s = re.sub(r"\b(o'|ø|o)\s*", "", s)
+    for src, dst in TEMP_CHAR_MAP.items():
+        s = s.replace(src, dst)
+    norm = unicodedata.normalize("NFKD", s)
+    return "".join(ch for ch in norm if not unicodedata.combining(ch))
+
+
+def normalize_name(s):
+    s = strip_diacritics(s)
+    s = re.sub(r"\b(o'|o)\s*", "", s)
     return "".join(ch for ch in s if ch.isalnum())
 
 
@@ -441,7 +460,7 @@ def resolve_picks_from_preview(elements, players_preview):
         combined_key = f"{first_key}{second_key}"
         if web_key:
             exact_index.setdefault(web_key, []).append(el)
-        full_entries.append((el, web_key, second_key, combined_key))
+        full_entries.append((el, web_key, first_key, second_key, combined_key))
 
     picks = []
     unmatched = []
@@ -455,23 +474,44 @@ def resolve_picks_from_preview(elements, players_preview):
         chosen = None
         matches = [m for m in exact_index.get(key, []) if m["id"] not in used_ids]
         if matches:
-            chosen = matches[0]
+            if key == "sangare":
+                mamadou = [m for m in matches if "mamadou" in normalize_name(m.get("first_name"))]
+                chosen = mamadou[0] if mamadou else matches[0]
+            else:
+                chosen = matches[0]
 
         if not chosen:
-            for el, web_key, second_key, combined_key in full_entries:
+            candidates = []
+            for el, web_key, first_key, second_key, combined_key in full_entries:
                 if el["id"] in used_ids:
                     continue
                 if key in (second_key, combined_key):
-                    chosen = el
-                    break
+                    candidates.append(el)
+            if candidates:
+                if key == "sangare":
+                    mamadou = [c for c in candidates if "mamadou" in normalize_name(c.get("first_name"))]
+                    chosen = mamadou[0] if mamadou else candidates[0]
+                else:
+                    chosen = candidates[0]
 
         if not chosen and len(key) >= 4:
-            for el, web_key, second_key, combined_key in full_entries:
+            candidates = []
+            for el, web_key, first_key, second_key, combined_key in full_entries:
                 if el["id"] in used_ids:
                     continue
-                if key in web_key or web_key.startswith(key) or key in combined_key:
-                    chosen = el
-                    break
+                if (
+                    key in web_key
+                    or web_key.startswith(key)
+                    or key in combined_key
+                    or (len(second_key) >= 4 and (key in second_key or second_key in key))
+                ):
+                    candidates.append(el)
+            if candidates:
+                if key == "sangare":
+                    mamadou = [c for c in candidates if "mamadou" in normalize_name(c.get("first_name"))]
+                    chosen = mamadou[0] if mamadou else candidates[0]
+                else:
+                    chosen = candidates[0]
 
         if chosen:
             used_ids.add(chosen["id"])
@@ -578,12 +618,22 @@ def main():
             source_mode = "players_preview"
         if unmatched_preview:
             print("UNMATCHED_PREVIEW:", ", ".join(unmatched_preview))
+            for probe in ("sangare", "muharemovic"):
+                hits = [
+                    f"{e['id']}:{e.get('first_name','')} {e.get('second_name','')}({e.get('web_name','')},t={e.get('team')})"
+                    for e in elements
+                    if probe in normalize_name(f"{e.get('first_name','')} {e.get('second_name','')} {e.get('web_name','')}")
+                ]
+                if hits:
+                    print(f"CANDIDATES_{probe.upper()}:", " | ".join(hits[:8]))
 
     squad = []
     for pk in picks:
         eid = pk.get("element") if isinstance(pk, dict) else pk
         if eid in el_by_id:
             squad.append(serialize_player(el_by_id[eid], teams_by_id, fixtures_map))
+
+    print("MATCHED_NAMES:", ", ".join(f"{p['name']}({p['id']})" for p in squad))
 
     analyst_squad = build_analyst_squad(elements, teams_by_id, fixtures_map, budget_millions=100.0, max_per_team=3)
 
