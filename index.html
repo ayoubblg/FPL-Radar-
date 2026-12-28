@@ -133,31 +133,45 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fpl_radar_v2_pro_gw18";
+    const STORAGE_KEY = "fpl_radar_v2_pro_gw18_v3";
     let report = null, baseStarters = [], starterIds = [], benchIds = [], capId = null, vcId = null, selectedId = null;
 
-    const byId = s => new Map((s || []).map(p => [p.id, p]));
+    const byId = s => {
+      const m = new Map();
+      (s || []).forEach(p => { if (p && p.id != null && !m.has(p.id)) m.set(p.id, p); });
+      return m;
+    };
     const getOpp = p => p.next_opp || "—";
     const getScore = p => p.score ?? p.ep_next ?? "-";
 
     function normalizeLineup(squad, sIds, bIds) {
-      const map = byId(squad), all = squad.map(p => p.id), cleanS = [], used = new Set();
-      for (const id of sIds) {
+      const map = byId(squad);
+      const all = Array.from(map.keys());
+      const cleanS = [];
+      const used = new Set();
+
+      const tryAddStarter = (id) => {
+        if (cleanS.length >= 11 || used.has(id)) return;
         const p = map.get(id);
-        if (!p || used.has(id)) continue;
-        if (p.pos === 1 && cleanS.some(x => x.pos === 1)) continue;
-        if (p.pos === 4 && cleanS.filter(x => x.pos === 4).length >= 3) continue;
-        if (cleanS.length < 11) { cleanS.push(p); used.add(id); }
+        if (!p) return;
+        if (p.pos === 1 && cleanS.some(x => x.pos === 1)) return;
+        if (p.pos === 4 && cleanS.filter(x => x.pos === 4).length >= 3) return;
+        cleanS.push(p);
+        used.add(id);
+      };
+
+      for (const id of (sIds || [])) tryAddStarter(id);
+      for (const id of [...(bIds || []), ...all]) tryAddStarter(id);
+
+      const cleanB = [];
+      for (const id of [...(bIds || []), ...all]) {
+        if (cleanB.length >= 4) break;
+        if (!used.has(id) && map.has(id)) {
+          cleanB.push(map.get(id));
+          used.add(id);
+        }
       }
-      for (const id of [...bIds, ...all]) {
-        if (cleanS.length >= 11) break;
-        const p = map.get(id);
-        if (!p || used.has(id)) continue;
-        if (p.pos === 1 && cleanS.some(x => x.pos === 1)) continue;
-        if (p.pos === 4 && cleanS.filter(x => x.pos === 4).length >= 3) continue;
-        cleanS.push(p); used.add(id);
-      }
-      const cleanB = [...bIds, ...all].filter(id => !used.has(id) && map.has(id)).map(id => map.get(id));
+
       const c = { 2: 0, 3: 0, 4: 0 };
       cleanS.forEach(p => { if (c[p.pos] !== undefined) c[p.pos]++; });
       return { starters: cleanS, bench: cleanB, formation: `${c[2]}-${c[3]}-${c[4]}` };
@@ -249,11 +263,19 @@
 
       const rows = { 1: "rowGK", 2: "rowDEF", 3: "rowMID", 4: "rowFWD" };
       Object.values(rows).forEach(id => { document.getElementById(id).innerHTML = ""; });
-      norm.starters.forEach(p => document.getElementById(rows[p.pos] || "rowMID").appendChild(card(p)));
+      const seenStarters = new Set();
+      norm.starters.forEach(p => {
+        if (!p || seenStarters.has(p.id)) return;
+        seenStarters.add(p.id);
+        document.getElementById(rows[p.pos] || "rowMID").appendChild(card(p));
+      });
 
       const bEl = document.getElementById("rowBench");
       bEl.innerHTML = "";
-      norm.bench.forEach((p, i) => {
+      const seenBench = new Set();
+      norm.bench.slice(0, 4).forEach((p, i) => {
+        if (!p || seenBench.has(p.id)) return;
+        seenBench.add(p.id);
         const c = card(p);
         c.insertAdjacentHTML("afterbegin", `<div class="p-meta" style="font-weight:700;">#${i + 1}</div>`);
         bEl.appendChild(c);
