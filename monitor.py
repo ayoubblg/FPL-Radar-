@@ -6,12 +6,12 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
-USER_AGENT = "Mozilla/5.0 (compatible; PitchIQ/6.0; +https://ayoublbg.github.io)"
+USER_AGENT = "Mozilla/5.0 (compatible; PitchIQ/6.1; +https://ayoublbg.github.io)"
 
 POS_LABELS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 STATUS_LABELS = {
@@ -364,7 +364,6 @@ def compute_best_transfer(squad: list[dict], market_pool: list[dict], bank_m: fl
         club_counts[p["team_id"]] = club_counts.get(p["team_id"], 0) + 1
     hit = 0 if ft >= 1 else 4
     best = None
-    # استبعاد حراس المرمى من توصية التبديل التلقائية إلا إذا كان الحارس غير متاح
     candidates_out = [p for p in squad if p["pos"] != 1 or p["status"] != "a"] or squad
     for out_p in sorted(candidates_out, key=lambda x: (x["status"] == "a", x["ep_3gw"]))[:6]:
         for in_p in market_pool:
@@ -477,6 +476,77 @@ def run_coach_engine(squad, rival_squad, stack_info, bank_m, ft, best_tx, diffs_
         except Exception:
             return fallback
     return fallback
+
+
+def collect_injury_alerts(squad: list[dict]) -> list[str]:
+    injured = []
+    for p in squad:
+        status = p.get("status") or "a"
+        flags = p.get("flags") or []
+        is_hard_out = status in ("i", "s", "u", "n") or any("إيقاف" in f for f in flags)
+        if is_hard_out:
+            label = "، ".join(flags) if flags else STATUS_LABELS.get(status, status)
+            injured.append(f"{p.get('name')} ({label})")
+    return injured
+
+
+def build_telegram_trigger(squad: list[dict], best_tx: dict, current_diff: int, prev_diff: int | None) -> tuple[bool, list[str]]:
+    reasons = []
+    injured = collect_injury_alerts(squad)
+    if injured:
+        reasons.append("إصابة/إيقاف: " + "، ".join(injured[:3]))
+    if best_tx.get("recommend"):
+        reasons.append(f"تبديل موصى به: {best_tx.get('action') or ''}")
+    if prev_diff is not None and current_diff != prev_diff:
+        sign = "+" if current_diff >= 0 else ""
+        prev_sign = "+" if prev_diff >= 0 else ""
+        reasons.append(f"تغير الفارق: {prev_sign}{prev_diff} ⬅ {sign}{current_diff}")
+    return bool(reasons), reasons
+
+
+def notify_telegram_if_needed(report: dict, prev_report: dict) -> str:
+    token = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
+    chat_id = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
+    if not token or not chat_id:
+        return "skipped:missing_env"
+
+    prev_cmp = prev_report.get("comparison") if isinstance(prev_report, dict) else {}
+    prev_diff = prev_cmp.get("diff") if isinstance(prev_cmp, dict) else None
+    if prev_diff is None and isinstance(prev_cmp, dict):
+        u_prev, r_prev = prev_cmp.get("user_live"), prev_cmp.get("analyst_live")
+        if isinstance(u_prev, (int, float)) and isinstance(r_prev, (int, float)):
+            prev_diff = int(u_prev) - int(r_prev)
+
+    cmp = report.get("comparison") or {}
+    current_diff = int(cmp.get("diff") or 0)
+    best_tx = ((report.get("coach") or {}).get("best_transfer")) or {}
+    squad = report.get("squad") or []
+
+    should_send, reasons = build_telegram_trigger(squad, best_tx, current_diff, prev_diff)
+    if not should_send:
+        return "skipped:no_trigger"
+
+    coach = report.get("coach") or {}
+    gw = report.get("gw") or {}
+    sign = "+" if current_diff >= 0 else ""
+    lines = [
+        f"⚡ تنبيه الجولة {gw.get('live', '-')}",
+        *[f"• {r}" for r in reasons],
+        f"النقاط: أنت {cmp.get('user_live', 0)} مقابل المنافس {cmp.get('analyst_live', 0)} ({sign}{current_diff})",
+        f"الشارة: {coach.get('safe_captain') or '—'} | فارق: {coach.get('differential_captain') or '—'}",
+        "https://ayoublbg.github.io/",
+    ]
+    text = "\n".join(lines)[:4000]
+
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = urlencode({"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"}).encode("utf-8")
+    try:
+        req = Request(url, data=payload, method="POST")
+        with urlopen(req, timeout=12) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        return "sent:ok" if body.get("ok") else "failed:api"
+    except Exception:
+        return "failed:network"
 
 
 def main():
@@ -628,8 +698,9 @@ def main():
         "price_watch": price_watch,
     }
 
+    tg_status = notify_telegram_if_needed(report, prev_report)
     (root_dir / "latest_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"OK GW{event_id} | U:{user_live_pts} vs R:{analyst_live_pts} (AVG:{avg_pts})")
+    print(f"OK GW{event_id} | U:{user_live_pts} vs R:{analyst_live_pts} (AVG:{avg_pts}) | TG:{tg_status}")
 
 
 if __name__ == "__main__":
