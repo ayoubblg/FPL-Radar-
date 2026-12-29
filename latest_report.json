@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-29T01:02:48.584287+00:00",
+  "updated_at": "2026-12-29T01:25:05.379628+00:00",
   "deadline": {
     "event_id": 18,
     "deadline_time": "2026-12-29T18:00:00Z",
-    "hours_left": 17.0
+    "hours_left": 16.6
   },
   "bank_millions": 0.0,
   "free_transfers": 1,
@@ -171,7 +171,7 @@
       "form": 6.6,
       "total_points": 83,
       "points_per_game": 5.9,
-      "selected_by_percent": 11.1,
+      "selected_by_percent": 11.2,
       "minutes": 961,
       "xg": 2.98,
       "xa": 2.46,
@@ -677,7 +677,7 @@
       "form": 5.7,
       "total_points": 74,
       "points_per_game": 4.4,
-      "selected_by_percent": 8.1,
+      "selected_by_percent": 8.2,
       "minutes": 1232,
       "xg": 5.35,
       "xa": 0.91,
@@ -1030,7 +1030,7 @@
         "form": 6.6,
         "total_points": 83,
         "points_per_game": 5.9,
-        "selected_by_percent": 11.1,
+        "selected_by_percent": 11.2,
         "minutes": 961,
         "xg": 2.98,
         "xa": 2.46,
