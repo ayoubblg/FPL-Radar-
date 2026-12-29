@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
-USER_AGENT = "Mozilla/5.0 (compatible; FPLRadarV2/2.6; +https://ayoublbg.github.io)"
+USER_AGENT = "Mozilla/5.0 (compatible; FPLRadarV2/2.7; +https://ayoublbg.github.io)"
 
 POS_LABELS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 STATUS_LABELS = {
@@ -176,9 +176,7 @@ def extract_raw_players(team_cfg: dict) -> list[str]:
                     out.append(str(item))
             return [x for x in out if x]
     lp = team_cfg.get("lineup_preview") or team_cfg.get("lineup_plan") or {}
-    starters = lp.get("starters") or []
-    bench = lp.get("bench") or []
-    combined = list(starters) + list(bench)
+    combined = list(lp.get("starters") or []) + list(lp.get("bench") or [])
     return [x.get("name") if isinstance(x, dict) else str(x) for x in combined if x]
 
 
@@ -190,9 +188,7 @@ def try_fetch_fpl_picks(entry_id: int | None, event_id: int, elements_by_id: dic
         picks = data.get("picks") or []
         if not picks:
             return [], None, None
-        squad = []
-        cap_name = ""
-        vc_name = ""
+        squad, cap_name, vc_name = [], "", ""
         for pk in sorted(picks, key=lambda x: x.get("position", 99)):
             el = elements_by_id.get(pk.get("element"))
             if not el:
@@ -203,8 +199,6 @@ def try_fetch_fpl_picks(entry_id: int | None, event_id: int, elements_by_id: dic
                 cap_name = p["name"]
             if pk.get("is_vice_captain"):
                 vc_name = p["name"]
-        eh = data.get("entry_history") or {}
-        bank_m = round(float(eh.get("bank", 0)) / 10.0, 1)
         return squad, cap_name, vc_name
     except Exception:
         return [], None, None
@@ -228,19 +222,32 @@ def build_analyst_squad(serialized_all: list[dict]) -> list[dict]:
         team_counts[tid] = team_counts.get(tid, 0) + 1
 
     starters = []
-    starter_pos = {1: 0, 2: 0, 3: 0, 4: 0}
-    starter_caps = {1: 1, 2: 5, 3: 5, 4: 3}
-    for p in sorted(picked, key=lambda x: (x["score"], x["ep_next"]), reverse=True):
+    used_ids = set()
+    s_pos = {1: 0, 2: 0, 3: 0, 4: 0}
+    s_caps = {1: 1, 2: 5, 3: 5, 4: 3}
+    min_req = {1: 1, 2: 3, 3: 3, 4: 1}
+
+    for pos, req in min_req.items():
+        candidates = [p for p in picked if p["pos"] == pos and p["id"] not in used_ids]
+        for p in candidates[:req]:
+            starters.append(p)
+            used_ids.add(p["id"])
+            s_pos[pos] += 1
+
+    for p in picked:
         if len(starters) >= 11:
             break
+        if p["id"] in used_ids:
+            continue
         pos = p["pos"]
-        if starter_pos[pos] < starter_caps[pos]:
+        if s_pos[pos] < s_caps[pos]:
             starters.append(p)
-            starter_pos[pos] += 1
+            used_ids.add(p["id"])
+            s_pos[pos] += 1
 
-    starter_ids = {p["id"] for p in starters}
-    bench = [p for p in picked if p["id"] not in starter_ids]
-    return starters + bench
+    bench_outfield = [p for p in picked if p["id"] not in used_ids and p["pos"] != 1]
+    bench_gk = [p for p in picked if p["id"] not in used_ids and p["pos"] == 1]
+    return starters + bench_outfield + bench_gk
 
 
 def fetch_rss_news(queries: list[str], limit: int = 6) -> list[dict]:
@@ -348,8 +355,7 @@ def main():
     serialized_all = [serialize_player(e, teams_map, fixtures_map) for e in elements]
 
     raw_players = extract_raw_players(team_cfg)
-    squad = []
-    missing = []
+    squad, missing = [], []
     for name in raw_players:
         el = match_element(name, elements_by_id, alias_index)
         if el:
@@ -393,8 +399,12 @@ def main():
     comp_status = "PASS" if not reasons else "FAIL"
 
     ranked_starters = sorted(starters, key=lambda p: (p["score"], p["ep_next"]), reverse=True)
-    captain_name = team_cfg.get("captain") or api_cap or (ranked_starters[0]["name"] if ranked_starters else "")
-    vc_name = team_cfg.get("vice_captain") or api_vc or (ranked_starters[1]["name"] if len(ranked_starters) > 1 else "")
+    squad_names_norm = {norm_text(p["name"]): p["name"] for p in squad}
+    cfg_cap = norm_text(str(team_cfg.get("captain") or ""))
+    cfg_vc = norm_text(str(team_cfg.get("vice_captain") or ""))
+
+    captain_name = squad_names_norm.get(cfg_cap) or api_cap or (ranked_starters[0]["name"] if ranked_starters else "")
+    vc_name = squad_names_norm.get(cfg_vc) or api_vc or (ranked_starters[1]["name"] if len(ranked_starters) > 1 else "")
 
     analyst_squad = build_analyst_squad(serialized_all)
     user_ep_total = round(sum(p["ep_next"] for p in starters), 1)
