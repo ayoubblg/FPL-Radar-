@@ -1,8 +1,9 @@
 {
-  "updated_at": "2026-12-29T23:35:38.142929+00:00",
+  "updated_at": "2026-12-29T23:47:40.839595+00:00",
   "gw": {
     "next": 19,
-    "live": 18
+    "live": 18,
+    "avg": 15
   },
   "bank_millions": 0.1,
   "free_transfers": 1,
@@ -1646,7 +1647,7 @@
     "vice_captain": "B.Fernandes",
     "safe_captain": "Haaland",
     "differential_captain": "B.Fernandes",
-    "gameplan": "تقدمك المتوقع 60.4 مقابل 63.2. ركّز على فروقك (Muharemović, Silva) واستغل ثقل المنافس في ['BHA'].",
+    "gameplan": "تأخرك المتوقع -2.8 (60.4 مقابل 63.2) (متوسط الجولة 15). فروقك: Muharemović, Silva. تأكد من جاهزية الأساسيين وراقب ثقل المنافس في BHA.",
     "transfer_action": "ادخل Elvedi مكان Hall (+2.37 خلال 3 جولات)",
     "best_transfer": {
       "out": "Hall",
@@ -1656,7 +1657,9 @@
       "recommend": true,
       "action": "ادخل Elvedi مكان Hall (+2.37 خلال 3 جولات)"
     },
-    "alerts": []
+    "alerts": [
+      "أنت تحت متوسط الجولة (14 مقابل 15)"
+    ]
   },
   "comparison": {
     "user_ep": 60.4,
@@ -3106,22 +3109,6 @@
       "status": "a"
     },
     {
-      "id": 582,
-      "name": "Madjo",
-      "pos": 4,
-      "pos_label": "FWD",
-      "team_id": 2,
-      "team_short": "AVL",
-      "price": 5.3,
-      "ep_next": 2.2,
-      "ep_3gw": 2.24,
-      "fdr_3gw": 2.7,
-      "live_points": 0,
-      "bps": 0,
-      "chance": 100,
-      "status": "a"
-    },
-    {
       "id": 13,
       "name": "Rice",
       "pos": 3,
@@ -3266,22 +3253,6 @@
       "status": "a"
     },
     {
-      "id": 100,
-      "name": "Carvalho",
-      "pos": 3,
-      "pos_label": "MID",
-      "team_id": 4,
-      "team_short": "BRE",
-      "price": 5.0,
-      "ep_next": 0.8,
-      "ep_3gw": 0.77,
-      "fdr_3gw": 3.7,
-      "live_points": 0,
-      "bps": 0,
-      "chance": 100,
-      "status": "a"
-    },
-    {
       "id": 536,
       "name": "Reinildo",
       "pos": 2,
@@ -3294,6 +3265,38 @@
       "fdr_3gw": 3.7,
       "live_points": 0,
       "bps": 0,
+      "chance": 100,
+      "status": "a"
+    },
+    {
+      "id": 529,
+      "name": "Roefs",
+      "pos": 1,
+      "pos_label": "GK",
+      "team_id": 20,
+      "team_short": "SUN",
+      "price": 4.8,
+      "ep_next": 3.2,
+      "ep_3gw": 3.07,
+      "fdr_3gw": 3.7,
+      "live_points": 0,
+      "bps": 0,
+      "chance": 100,
+      "status": "a"
+    },
+    {
+      "id": 389,
+      "name": "Matheus N.",
+      "pos": 2,
+      "pos_label": "DEF",
+      "team_id": 15,
+      "team_short": "MCI",
+      "price": 5.9,
+      "ep_next": 3.0,
+      "ep_3gw": 3.0,
+      "fdr_3gw": 3.0,
+      "live_points": 6,
+      "bps": 22,
       "chance": 100,
       "status": "a"
     }
