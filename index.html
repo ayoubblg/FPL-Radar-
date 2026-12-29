@@ -3,341 +3,274 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>FPL Radar Pro</title>
+  <title>Pitch IQ — مساعد الفانتازي</title>
   <style>
     :root{
-      --bg:#0b1020;--card:#131b31;--card2:#1a2542;--text:#eef2ff;--muted:#9aa6c7;
-      --accent:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--line:#263358;
+      --bg:#070b14;--surface:#10182b;--surface2:#17223b;--line:rgba(255,255,255,.09);
+      --text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--pitch1:#0f4c33;--pitch2:#072619;
+      --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--gold:#facc15;
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-    .wrap{max-width:1020px;margin:0 auto;padding:14px}
-    .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
-    .hdr h1{margin:0;font-size:1.2rem}
-    .meta{color:var(--muted);font-size:.82rem}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#11203d,var(--bg) 55%);color:var(--text)}
+    .app{max-width:980px;margin:0 auto;padding:12px 12px 76px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:rgba(16,24,43,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+    .brand{font-weight:800;font-size:1.05rem;letter-spacing:.2px}
+    .sub{font-size:.76rem;color:var(--muted)}
     .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
-    .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-    .kpi .lbl{color:var(--muted);font-size:.76rem}
-    .kpi .val{font-size:1.15rem;font-weight:700;margin-top:4px}
-    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-    .tab{background:var(--card);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:.88rem}
-    .tab.active{background:var(--accent);color:#061224;border-color:var(--accent);font-weight:700}
+    .scorebar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+    .sc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+    .sc .k{font-size:.72rem;color:var(--muted)}
+    .sc .v{font-size:1.18rem;font-weight:800;margin-top:2px}
+    .banner{background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(34,197,94,.10));border:1px solid rgba(34,211,238,.28);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+    .banner .t{font-weight:800;font-size:.92rem;margin-bottom:4px}
+    .banner .d{font-size:.84rem;color:#e2e8f0;line-height:1.5}
+    .pitch{position:relative;border-radius:22px;padding:14px 10px;background:repeating-linear-gradient(180deg,var(--pitch1) 0 48px,var(--pitch2) 48px 96px);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 0 60px rgba(0,0,0,.45);margin-bottom:12px}
+    .line{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-bottom:10px;align-items:end}
+    .line:last-child{margin-bottom:0}
+    .card{background:rgba(7,11,20,.82);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 6px;text-align:center;position:relative;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+    .card:active{transform:scale(.97)}
+    .card.pos1{border-top:3px solid #f472b6}.card.pos2{border-top:3px solid #38bdf8}.card.pos3{border-top:3px solid #34d399}.card.pos4{border-top:3px solid #fbbf24}
+    .jersey-wrap{height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+    .jersey-wrap img{max-height:42px;max-width:46px;object-fit:contain}
+    .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;font-size:.82rem;color:var(--accent);border:1px solid var(--line)}
+    .name{font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .opp{font-size:.66rem;color:var(--muted)}
+    .pts{margin-top:3px;font-size:.82rem;font-weight:800;color:var(--accent)}
+    .badge{position:absolute;top:5px;left:5px;width:19px;height:19px;border-radius:50%;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center}
+    .c-badge{background:var(--gold);color:#090d16}.v-badge{background:#cbd5e1;color:#090d16}
+    .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+    .dot.bad{background:var(--bad)}
     .panel{display:none}.panel.active{display:block}
-    .pitch{background:linear-gradient(180deg,#114229,#0c2d1c);border:1px solid #1f6b43;border-radius:16px;padding:14px;margin-bottom:12px}
-    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:10px}
-    .pcard{background:rgba(11,16,32,.88);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;text-align:center;position:relative}
-    .pcard img.j{width:40px;height:40px;object-fit:contain;margin:0 auto 4px;display:block}
-    .pname{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .psub{font-size:.7rem;color:var(--muted)}
-    .pts{margin-top:4px;font-weight:700;color:var(--accent);font-size:.84rem}
-    .badge{position:absolute;top:6px;left:6px;font-size:.66rem;padding:1px 5px;border-radius:6px;font-weight:700}
-    .cap{background:#facc15;color:#111}.vc{background:#cbd5e1;color:#111}
-    .flags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px}
-    .flag{font-size:.64rem;padding:1px 5px;border-radius:5px;background:rgba(245,158,11,.2);color:#fde68a}
-    .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-    .box h3{margin:0 0 10px;font-size:1rem}
-    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-    select,button.btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.86rem}
-    button.btn{background:var(--accent);color:#061224;font-weight:700;cursor:pointer;border:none}
-    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-    table{width:100%;border-collapse:collapse;font-size:.84rem}
-    th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
-    th{color:var(--muted);font-weight:600}
+    .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+    .box h3{margin:0 0 10px;font-size:.96rem}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+    select,button.go{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.84rem}
+    button.go{background:var(--accent);color:#05101a;font-weight:800;border:none;cursor:pointer}
+    .row-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--surface2);font-size:.76rem;margin:2px}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+    th{color:var(--muted)}
     .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-    .pill{display:inline-block;padding:3px 8px;border-radius:8px;background:var(--card2);font-size:.78rem;margin:2px}
-    a{color:var(--accent);text-decoration:none}
+    .nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(16,24,43,.94);backdrop-filter:blur(12px);border:1px solid var(--line);padding:6px;border-radius:18px;z-index:20}
+    .nav button{background:none;border:none;color:var(--muted);padding:8px 16px;border-radius:13px;font-weight:700;font-size:.84rem;cursor:pointer}
+    .nav button.active{background:var(--accent);color:#05101a}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:flex-end;justify-content:center;z-index:40}
+    .modal.open{display:flex}
+    .sheet{width:100%;max-width:560px;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px}
+    .sheet-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .close-x{background:var(--surface2);color:var(--text);border:none;border-radius:10px;padding:6px 12px;cursor:pointer}
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hdr">
+<div class="app">
+  <div class="topbar">
     <div>
-      <h1>FPL Radar Pro</h1>
-      <div class="meta" id="metaLine">جاري تحميل التقرير...</div>
+      <div class="brand">Pitch IQ</div>
+      <div class="sub" id="gwLine">جاري التحميل...</div>
     </div>
-    <div class="meta" id="compBadge"></div>
+    <div class="sub"><span class="ltr" id="epLine">EP —</span></div>
   </div>
 
-  <div class="kpis" id="kpis"></div>
+  <div class="scorebar" id="scorebar"></div>
 
-  <div class="tabs">
-    <button class="tab active" data-t="pitch">التشكيلة الحية</button>
-    <button class="tab" data-t="tools">أدوات القرار</button>
-    <button class="tab" data-t="rival">المنافس / المحلل</button>
-    <button class="tab" data-t="ai">قرارات Gemini</button>
-    <button class="tab" data-t="hist">السجل والأخبار</button>
+  <div class="banner">
+    <div class="t" id="actionTitle">توصية الجولة</div>
+    <div class="d" id="actionDesc">—</div>
   </div>
 
-  <div class="panel active" id="p-pitch">
-    <div class="pitch" id="pitchGrid"></div>
+  <div class="panel active" id="tab-pitch">
+    <div class="pitch" id="pitch"></div>
     <div class="box">
       <h3>الدكة</h3>
-      <div class="row" id="benchGrid"></div>
+      <div class="line" id="bench"></div>
     </div>
   </div>
 
-  <div class="panel" id="p-tools">
+  <div class="panel" id="tab-coach">
     <div class="grid2">
       <div class="box">
-        <h3>حاسبة التبديلات والـ Hit (-4)</h3>
-        <div class="controls">
-          <select id="outSelect"></select>
-          <select id="inSelect"></select>
-          <label class="meta"><input type="checkbox" id="isHit"> خصم -4</label>
-          <button class="btn" id="calcTransferBtn">احسب</button>
-        </div>
-        <div id="transferResult" class="meta">اختر لاعباً للخروج وآخر للدخول.</div>
+        <h3>خطة الشارة والفارق</h3>
+        <div id="capPlan"></div>
       </div>
-
       <div class="box">
-        <h3>محاكي تبديلات الدكة (Auto-Sub)</h3>
-        <div id="autoSubBox" class="meta">جاري الحساب...</div>
+        <h3>مختبر التبديلات</h3>
+        <div class="row-ctrl" style="margin-bottom:8px">
+          <select id="txOut"></select>
+          <select id="txIn"></select>
+          <label class="sub"><input type="checkbox" id="txHit"> -4</label>
+          <button class="go" id="txRun">احسب</button>
+        </div>
+        <div class="sub" id="txOutBox">اختر لاعبين لمقارنة الأثر خلال 3 جولات.</div>
       </div>
     </div>
-
     <div class="box">
-      <h3>مقارن الكابتن الحي (C / VC / Safe / Diff)</h3>
-      <div id="capCompareBox"></div>
+      <h3>المنافس والفروق المباشرة</h3>
+      <div id="rivalDiffs" style="margin-bottom:10px"></div>
+      <div class="line" id="rivalGrid"></div>
     </div>
+    <div class="box">
+      <h3>تنبيهات وبدلاء الدكة</h3>
+      <div id="alertsBox"></div>
+    </div>
+  </div>
 
+  <div class="panel" id="tab-radar">
     <div class="grid2">
       <div class="box">
-        <h3>فلتر التنبيهات الحرجة</h3>
-        <div class="controls">
-          <button class="tab active" data-f="all">الكل</button>
-          <button class="tab" data-f="zero">0 دقيقة</button>
-          <button class="tab" data-f="risk">إصابة/بطاقة</button>
-        </div>
-        <div id="filterBox"></div>
+        <h3>حركة الأسعار</h3>
+        <table><thead><tr><th>اللاعب</th><th>النادي</th><th>السعر</th><th>التغير</th></tr></thead><tbody id="priceRows"></tbody></table>
       </div>
-
       <div class="box">
-        <h3>مراقبة الأسعار (Price Watch)</h3>
-        <table><thead><tr><th>اللاعب</th><th>النادي</th><th>السعر</th><th>تغير الجولة</th></tr></thead><tbody id="priceBody"></tbody></table>
+        <h3>سجل الجولات</h3>
+        <table><thead><tr><th>الجولة</th><th>النقاط</th><th>الدكة</th><th>الترتيب</th></tr></thead><tbody id="histRows"></tbody></table>
       </div>
     </div>
   </div>
+</div>
 
-  <div class="panel" id="p-rival">
-    <div class="box" id="diffBox"></div>
-    <div class="box" id="stackBox"></div>
-    <div class="box">
-      <h3>قائمة المنافس</h3>
-      <div class="row" id="rivalGrid"></div>
-    </div>
-  </div>
+<nav class="nav">
+  <button class="active" data-tab="pitch">الملعب</button>
+  <button data-tab="coach">المحلل</button>
+  <button data-tab="radar">الرادار</button>
+</nav>
 
-  <div class="panel" id="p-ai">
-    <div class="box" id="aiBox"></div>
-    <div class="box">
-      <h3>تنبيهات المخاطر والبطاقات</h3>
-      <ul id="riskList" style="margin:0;padding-right:18px"></ul>
+<div class="modal" id="sheetModal">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <strong id="mName">اللاعب</strong>
+      <button class="close-x" id="mClose">إغلاق</button>
     </div>
-  </div>
-
-  <div class="panel" id="p-hist">
-    <div class="box">
-      <h3>سجل الجولات (الحساب الأساسي)</h3>
-      <table><thead><tr><th>الجولة</th><th>النقاط</th><th>الدكة</th><th>الترتيب العام</th></tr></thead><tbody id="histBody"></tbody></table>
-    </div>
-    <div class="box">
-      <h3>الأخبار والإصابات</h3>
-      <ul id="newsList" style="margin:0;padding-right:18px"></ul>
-    </div>
+    <div id="mBody" class="sub" style="line-height:1.7"></div>
   </div>
 </div>
 
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let REPORT = null;
+let DATA = null;
 
-function playerCard(p){
-  const cap = p.is_captain ? '<span class="badge cap">C</span>' : (p.is_vice_captain ? '<span class="badge vc">V</span>' : '');
-  const flags = (p.flags || []).slice(0,2).map(f => `<span class="flag">${esc(f)}</span>`).join('');
-  const pts = p.multiplier > 0 ? `${p.effective_live_points ?? p.live_points} pts` : `Bench ${p.live_points}`;
+function cardHtml(p, idx){
+  const cap = p.is_captain ? '<span class="badge c-badge">C</span>' : (p.is_vice_captain ? '<span class="badge v-badge">V</span>' : '');
+  const hasBad = (p.flags || []).some(f => f.includes('إيقاف') || f.includes('بطاقة')) || p.status !== 'a';
+  const dot = (p.flags && p.flags.length) || p.status !== 'a' ? `<span class="dot ${hasBad?'bad':''}"></span>` : '';
+  const pts = p.multiplier > 0 ? `${p.effective_live_points ?? p.live_points} pts` : `B ${p.live_points}`;
+  const initials = esc((p.name || '?').slice(0,2).toUpperCase());
   return `
-    <div class="pcard">
-      ${cap}
-      ${p.jersey_url ? `<img class="j" src="${esc(p.jersey_url)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
-      <div class="pname">${esc(p.name)}</div>
-      <div class="psub">${esc(p.team_short)} · ${esc(p.next_opp)} · EP ${p.ep_next}</div>
+    <div class="card pos${p.pos||3}" data-idx="${idx}" data-src="${p._src||'squad'}">
+      ${cap}${dot}
+      <div class="jersey-wrap">
+        ${p.jersey_url ? `<img src="${esc(p.jersey_url)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'avatar',textContent:'${initials}'}))">` : `<div class="avatar">${initials}</div>`}
+      </div>
+      <div class="name">${esc(p.name)}</div>
+      <div class="opp">${esc(p.team_short)} · ${esc(p.next_opp)}</div>
       <div class="pts"><span class="ltr">${esc(pts)}</span></div>
-      ${flags ? `<div class="flags">${flags}</div>` : ''}
     </div>`;
 }
 
-function renderPitch(rep){
-  const starters = (rep.lineup_plan && rep.lineup_plan.starters) || (rep.squad || []).slice(0,11);
-  const bench = (rep.lineup_plan && rep.lineup_plan.bench) || (rep.squad || []).slice(11,15);
-  const rows = [1,2,3,4].map(pos => {
-    const list = starters.filter(p => p.pos === pos);
-    return list.length ? `<div class="row">${list.map(playerCard).join('')}</div>` : '';
-  }).join('');
-  document.getElementById('pitchGrid').innerHTML = rows || '<div class="meta">لا توجد بيانات تشكيلة.</div>';
-  document.getElementById('benchGrid').innerHTML = bench.map(playerCard).join('');
+function openSheet(p){
+  document.getElementById('mName').textContent = `${p.name} (${p.pos_label} · ${p.team_short})`;
+  const up = (p.upcoming || []).join(' → ') || p.next_opp;
+  const fl = (p.flags || []).join(' · ') || p.status_label;
+  document.getElementById('mBody').innerHTML = `
+    <div>النقاط الحية: <strong class="ltr">${p.effective_live_points ?? p.live_points}</strong> · BPS: <strong class="ltr">${p.bps ?? 0}</strong> · الدقائق: <strong class="ltr">${p.live_minutes ?? 0}'</strong></div>
+    <div>التوقع القادم: <strong class="ltr">${p.ep_next}</strong> · خلال 3 جولات: <strong class="ltr">${p.ep_3gw}</strong> · السعر: <strong class="ltr">£${p.price}m</strong></div>
+    <div>الجدول: <span class="ltr">${esc(up)}</span></div>
+    <div>الحالة: <span class="warn">${esc(fl)}</span>${p.news ? `<br>${esc(p.news)}` : ''}</div>`;
+  document.getElementById('sheetModal').classList.add('open');
 }
 
-function setupTransferCalc(rep){
-  const squad = rep.squad || [];
-  const pool = rep.market_pool || [];
-  const outSel = document.getElementById('outSelect');
-  const inSel = document.getElementById('inSelect');
-  outSel.innerHTML = squad.map(p => `<option value="${p.id}">${esc(p.name)} (${p.pos_label}, £${p.price}m, 3GW:${p.ep_3gw})</option>`).join('');
+function render(d){
+  DATA = d;
+  const gw = d.gw || {};
+  const cmp = d.comparison || {};
+  const coach = d.coach || {};
+  const diff = cmp.diff ?? ((cmp.user_live||0) - (cmp.analyst_live||0));
+
+  document.getElementById('gwLine').textContent = `الجولة ${gw.live ?? '-'} · القادمة ${gw.next ?? '-'}`;
+  document.getElementById('epLine').textContent = `EP ${cmp.user_ep ?? 0} vs ${cmp.analyst_ep ?? 0}`;
+
+  document.getElementById('scorebar').innerHTML = [
+    ['نقاطك', cmp.user_live ?? 0, ''],
+    ['المنافس', cmp.analyst_live ?? 0, ''],
+    ['الفارق', (diff>=0?'+':'')+diff, diff>=0?'ok':'bad'],
+    ['المتبقي', `${cmp.user_rem_fx??0}/${cmp.rival_rem_fx??0}`, ''],
+  ].map(([k,v,c]) => `<div class="sc"><div class="k">${k}</div><div class="v ${c}"><span class="ltr">${esc(v)}</span></div></div>`).join('');
+
+  document.getElementById('actionTitle').textContent = coach.transfer_action || 'قرار الجولة';
+  document.getElementById('actionDesc').textContent = coach.gameplan || '';
+
+  const starters = ((d.lineup_plan||{}).starters || (d.squad||[]).slice(0,11)).map((p,i)=>({...p,_i:i,_src:'starters'}));
+  const bench = ((d.lineup_plan||{}).bench || (d.squad||[]).slice(11,15)).map((p,i)=>({...p,_i:i,_src:'bench'}));
+  document.getElementById('pitch').innerHTML = [1,2,3,4].map(pos => {
+    const arr = starters.filter(p => p.pos === pos);
+    return arr.length ? `<div class="line">${arr.map(p => cardHtml(p, p._i)).join('')}</div>` : '';
+  }).join('');
+  document.getElementById('bench').innerHTML = bench.map(p => cardHtml(p, p._i)).join('');
+
+  document.getElementById('capPlan').innerHTML = `
+    <div>الشارة الآمنة: <strong>${esc(coach.safe_captain||'—')}</strong></div>
+    <div>شارة الفارق: <strong>${esc(coach.differential_captain||'—')}</strong></div>
+    <div class="sub" style="margin-top:6px">الرصيد: £${d.bank_millions??0}m · التبديلات: ${d.free_transfers??0}</div>`;
+
+  const squad = d.squad || [], pool = d.market_pool || [];
+  const outSel = document.getElementById('txOut'), inSel = document.getElementById('txIn');
+  outSel.innerHTML = squad.map(p => `<option value="${p.id}">${esc(p.name)} (£${p.price}m)</option>`).join('');
   const syncIn = () => {
-    const outP = squad.find(p => String(p.id) === outSel.value);
-    const cands = pool.filter(m => (!outP || m.pos === outP.pos) && !squad.some(s => s.id === m.id));
-    inSel.innerHTML = cands.slice(0,40).map(m => `<option value="${m.id}">${esc(m.name)} (${m.team_short}, £${m.price}m, 3GW:${m.ep_3gw})</option>`).join('');
+    const o = squad.find(x => String(x.id) === outSel.value);
+    const list = pool.filter(m => (!o || m.pos === o.pos) && !squad.some(s => s.id === m.id));
+    inSel.innerHTML = list.slice(0,35).map(m => `<option value="${m.id}">${esc(m.name)} (${m.team_short} £${m.price}m)</option>`).join('');
   };
-  outSel.onchange = syncIn;
-  syncIn();
-  document.getElementById('calcTransferBtn').onclick = () => {
-    const outP = squad.find(p => String(p.id) === outSel.value);
-    const inP = pool.find(m => String(m.id) === inSel.value);
-    if (!outP || !inP) return;
-    const bank = Number(rep.bank_millions || 0);
-    const costDiff = Number((inP.price - outP.price).toFixed(1));
-    const affordable = costDiff <= bank + 0.001;
-    const clubCount = squad.filter(s => s.team_short === inP.team_short && s.id !== outP.id).length + 1;
-    const hit = document.getElementById('isHit').checked ? 4 : 0;
-    const delta3gw = Number((inP.ep_3gw - outP.ep_3gw - hit).toFixed(2));
-    const cls = (!affordable || clubCount > 3) ? 'bad' : (delta3gw >= 0 ? 'ok' : 'warn');
-    document.getElementById('transferResult').innerHTML =
-      `<div class="${cls}">فرق السعر: <span class="ltr">${costDiff >= 0 ? '+' : ''}${costDiff}m</span> (المتاح: £${bank}m) · نادي ${esc(inP.team_short)}: ${clubCount}/3 · صافي 3GW: <strong class="ltr">${delta3gw >= 0 ? '+' : ''}${delta3gw}</strong></div>`;
+  outSel.onchange = syncIn; syncIn();
+  document.getElementById('txRun').onclick = () => {
+    const o = squad.find(x => String(x.id) === outSel.value);
+    const m = pool.find(x => String(x.id) === inSel.value);
+    if(!o||!m) return;
+    const hit = document.getElementById('txHit').checked ? 4 : 0;
+    const net = (m.ep_3gw - o.ep_3gw - hit).toFixed(2);
+    const ok = (m.price - o.price) <= (d.bank_millions||0) + 0.001;
+    document.getElementById('txOutBox').innerHTML = `<span class="${ok?(net>=0?'ok':'warn'):'bad'}">${ok?'ممكن':'فوق الميزانية'} · صافي 3 جولات: <strong class="ltr">${net>=0?'+':''}${net}</strong></span>`;
   };
-}
 
-function renderAutoSubSim(rep){
-  const starters = (rep.lineup_plan && rep.lineup_plan.starters) || (rep.squad || []).slice(0,11);
-  const bench = (rep.lineup_plan && rep.lineup_plan.bench) || (rep.squad || []).slice(11,15);
-  const missing = starters.filter(p => (p.live_minutes ?? 0) === 0 && (p.status !== 'a' || (p.chance ?? 100) < 50));
-  const avail = bench.filter(p => p.pos !== 1 && (p.status === 'a' || (p.chance ?? 0) >= 50));
-  if (!missing.length) {
-    document.getElementById('autoSubBox').innerHTML = '<span class="ok">لا توجد غيابات مؤكدة تستدعي تبديل دكة حالياً.</span>';
-    return;
-  }
-  document.getElementById('autoSubBox').innerHTML = missing.slice(0, avail.length)
-    .map((m, i) => `<span class="pill">${esc(m.name)} ⬅ ${esc(avail[i].name)} (+${avail[i].live_points ?? 0})</span>`).join(' ');
-}
+  document.getElementById('rivalDiffs').innerHTML = `
+    <div>فروقك: ${(cmp.diffs_user||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('')||'—'}</div>
+    <div style="margin-top:4px">فروق المنافس: ${(cmp.diffs_rival||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('')||'—'}</div>`;
+  const rival = (d.analyst_squad||[]).map((p,i)=>({...p,_i:i,_src:'rival'}));
+  document.getElementById('rivalGrid').innerHTML = rival.map(p => cardHtml(p, p._i)).join('');
 
-function renderCapCompare(rep){
-  const squad = rep.squad || [];
-  const dec = rep.decision_engine || {};
-  const picks = [
-    ['كابتنك الحالي (C)', squad.find(p => p.is_captain)?.name || dec.captain],
-    ['نائب الكابتن (VC)', squad.find(p => p.is_vice_captain)?.name || dec.vice_captain],
-    ['كابتن الأمان (Safe)', dec.safe_captain],
-    ['كابتن الفارق (Diff)', dec.differential_captain],
-  ];
-  const rows = picks.map(([lbl, name]) => {
-    const p = squad.find(x => x.name === name);
-    return `<tr><td>${esc(lbl)}</td><td><strong>${esc(name || '—')}</strong></td><td><span class="ltr">${p ? (p.effective_live_points ?? p.live_points) : '—'}</span></td><td>${p ? p.bps : '—'}</td></tr>`;
-  }).join('');
-  document.getElementById('capCompareBox').innerHTML = `<table><thead><tr><th>الدور</th><th>اللاعب</th><th>نقاط حية</th><th>BPS</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
+  const al = coach.alerts || [];
+  document.getElementById('alertsBox').innerHTML = al.length
+    ? al.map(a => `<div class="chip">⚡ ${esc(a)}</div>`).join('')
+    : '<span class="ok">التشكيلة مستقرة ولا توجد نواقص مقلقة.</span>';
 
-function renderFilter(mode){
-  const squad = (REPORT && REPORT.squad) || [];
-  let list = squad;
-  if (mode === 'zero') list = squad.filter(p => (p.live_minutes ?? 0) === 0);
-  if (mode === 'risk') list = squad.filter(p => (p.flags && p.flags.length) || p.status !== 'a');
-  document.getElementById('filterBox').innerHTML = list.length
-    ? list.map(p => `<span class="pill">${esc(p.name)} (${p.live_minutes ?? 0}m · ${esc((p.flags||[])[0] || p.status_label)})</span>`).join(' ')
-    : '<span class="ok">لا يوجد لاعبون مطابقون لهذا الفلتر.</span>';
-}
+  document.getElementById('priceRows').innerHTML = (d.price_watch||[]).map(x =>
+    `<tr><td>${esc(x.name)}${x.in_squad?' ★':''}</td><td>${esc(x.team)}</td><td>£${x.price}m</td><td class="${x.delta_gw>=0?'ok':'bad'}"><span class="ltr">${x.delta_gw>=0?'+':''}${x.delta_gw}</span></td></tr>`
+  ).join('') || '<tr><td colspan="4" class="sub">لا توجد تغيرات اليوم</td></tr>';
 
-function renderAll(rep){
-  REPORT = rep;
-  const dl = rep.deadline || {};
-  const comp = rep.compliance || {};
-  const cmp = rep.comparison || {};
-  const dec = rep.decision_engine || {};
-  const sum = dec.analysis_summary || {};
-  const st = rep.stacking || {};
+  document.getElementById('histRows').innerHTML = (d.history||[]).map(h =>
+    `<tr><td>GW${esc(h.event)}</td><td>${esc(h.points)}</td><td>${esc(h.bench)}</td><td>${esc(h.rank??'—')}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="sub">لا يوجد سجل</td></tr>';
 
-  document.getElementById('metaLine').innerHTML =
-    `GW${dl.event_id ?? '-'} (Live GW${dl.live_event_id ?? '-'}) · AI: <span class="ltr">${esc(dec.ai_status || '—')}</span> · تحديث: ${new Date(rep.updated_at || Date.now()).toLocaleString('ar')}`;
-  document.getElementById('compBadge').innerHTML =
-    `<span class="${comp.status === 'PASS' ? 'ok' : 'bad'}">الامتثال: ${esc(comp.status || '—')}</span>`;
-
-  const diff = cmp.live_diff ?? ((cmp.user_live_points || 0) - (cmp.analyst_live_points || 0));
-  const uEp = cmp.user_ep_total ?? 0;
-  const rEp = cmp.analyst_ep_total ?? 0;
-  document.getElementById('kpis').innerHTML = [
-    ['نقاطك الحية', cmp.user_live_points ?? 0, ''],
-    ['نقاط المنافس', cmp.analyst_live_points ?? 0, ''],
-    ['الفارق', (diff >= 0 ? '+' : '') + diff, diff >= 0 ? 'ok' : 'bad'],
-    ['EP الأساسي', `${uEp} vs ${rEp}`, ''],
-    ['المباريات المتبقية', `${cmp.user_remaining_fixtures ?? 0} vs ${cmp.rival_remaining_fixtures ?? 0}`, ''],
-  ].map(([l,v,c]) => `<div class="kpi"><div class="lbl">${esc(l)}</div><div class="val ${c}"><span class="ltr">${esc(v)}</span></div></div>`).join('');
-
-  renderPitch(rep);
-  setupTransferCalc(rep);
-  renderAutoSubSim(rep);
-  renderCapCompare(rep);
-  renderFilter('all');
-
-  const pw = rep.price_watch || [];
-  document.getElementById('priceBody').innerHTML = pw.length
-    ? pw.map(x => `<tr><td>${esc(x.name)} ${x.in_squad ? '★' : ''}</td><td>${esc(x.team)}</td><td>£${x.price}m</td><td class="${x.delta_gw >= 0 ? 'ok' : 'bad'}"><span class="ltr">${x.delta_gw >= 0 ? '+' : ''}${x.delta_gw}</span></td></tr>`).join('')
-    : '<tr><td colspan="4" class="meta">لا توجد تغيرات سعرية مسجلة حالياً.</td></tr>';
-
-  document.getElementById('diffBox').innerHTML = `
-    <h3>الفروق المباشرة والدكة</h3>
-    <p><strong>فروقك:</strong> ${(cmp.diffs_user || []).map(n => `<span class="pill">${esc(n)}</span>`).join(' ') || 'لا يوجد'}</p>
-    <p><strong>فروق المنافس:</strong> ${(cmp.diffs_rival || []).map(n => `<span class="pill">${esc(n)}</span>`).join(' ') || 'لا يوجد'}</p>
-    <div class="meta">نقاط الدكة: أنت ${cmp.user_bench_points ?? 0} مقابل المنافس ${cmp.rival_bench_points ?? 0}</div>`;
-
-  document.getElementById('rivalGrid').innerHTML = (rep.analyst_squad || []).map(playerCard).join('');
-  document.getElementById('stackBox').innerHTML = `
-    <h3>فحص التكدس والارتباط (${esc(rep.entries?.analyst_source || '—')})</h3>
-    <p>${esc(dec.stacking_verdict || '')}</p>
-    <div class="meta">الأندية: <span class="ltr">${esc(JSON.stringify(st.club_counts || {}))}</span></div>`;
-
-  document.getElementById('aiBox').innerHTML = `
-    <h3>القرار التحليلي</h3>
-    <p><strong>كابتن الأمان:</strong> ${esc(dec.safe_captain || '—')} | <strong>كابتن الفارق:</strong> ${esc(dec.differential_captain || '—')}</p>
-    <p><strong>توصية التبديل:</strong> ${esc(dec.transfer_call || '—')}</p>
-    <p>${esc(sum.ai_verdict || '')}</p>
-    ${dec.ai_error ? `<div class="warn">تفصيل الخطأ: <span class="ltr">${esc(dec.ai_error)}</span></div>` : ''}`;
-
-  const risks = rep.risk_warnings || [];
-  document.getElementById('riskList').innerHTML = risks.length
-    ? risks.map(r => `<li>${esc(r)}</li>`).join('')
-    : '<li class="ok">لا توجد تنبيهات حرجة حالياً.</li>';
-
-  const hist = (rep.history && rep.history.user && rep.history.user.current) || [];
-  document.getElementById('histBody').innerHTML = hist.length
-    ? hist.map(h => `<tr><td>GW${esc(h.event)}</td><td>${esc(h.points)}</td><td>${esc(h.bench)}</td><td>${esc(h.rank ?? '—')}</td></tr>`).join('')
-    : '<tr><td colspan="4" class="meta">لا يوجد سجل متاح بعد.</td></tr>';
-
-  const news = rep.news_feed || [];
-  document.getElementById('newsList').innerHTML = news.length
-    ? news.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a></li>`).join('')
-    : '<li class="meta">لا توجد أخبار إضافية.</li>';
-}
-
-document.querySelectorAll('.tabs .tab[data-t]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tabs .tab[data-t]').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('p-' + btn.dataset.t).classList.add('active');
+  document.querySelectorAll('.card').forEach(el => {
+    el.onclick = () => {
+      const src = el.dataset.src, i = Number(el.dataset.idx);
+      const list = src === 'rival' ? rival : (src === 'bench' ? bench : starters);
+      if(list[i]) openSheet(list[i]);
+    };
   });
-});
+}
 
-document.querySelectorAll('[data-f]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-f]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderFilter(btn.dataset.f);
-  });
+document.querySelectorAll('.nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+  };
 });
+document.getElementById('mClose').onclick = () => document.getElementById('sheetModal').classList.remove('open');
+document.getElementById('sheetModal').onclick = e => { if(e.target.id==='sheetModal') e.currentTarget.classList.remove('open'); };
 
-fetch('./latest_report.json?t=' + Date.now())
-  .then(r => r.json())
-  .then(renderAll)
-  .catch(() => { document.getElementById('metaLine').textContent = 'تعذر تحميل latest_report.json'; });
+fetch('./latest_report.json?t='+Date.now()).then(r=>r.json()).then(render).catch(()=>{ document.getElementById('gwLine').textContent='تعذر تحميل التقرير'; });
 </script>
 </body>
 </html>
