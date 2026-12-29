@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
-USER_AGENT = "Mozilla/5.0 (compatible; PitchIQ/5.0; +https://ayoublbg.github.io)"
+USER_AGENT = "Mozilla/5.0 (compatible; PitchIQ/6.0; +https://ayoublbg.github.io)"
 
 POS_LABELS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 STATUS_LABELS = {
@@ -106,7 +106,6 @@ def fetch_live_elements(event_id: int | None) -> dict[int, dict]:
                 "bps": int(st.get("bps") or 0),
                 "goals": int(st.get("goals_scored") or 0),
                 "assists": int(st.get("assists") or 0),
-                "clean_sheets": int(st.get("clean_sheets") or 0),
                 "yellow_cards": int(st.get("yellow_cards") or 0),
                 "red_cards": int(st.get("red_cards") or 0),
             }
@@ -150,12 +149,12 @@ def compute_horizon_score(el: dict, fx_list: list, live_info: dict | None = None
     if chance is None:
         chance = 100 if el.get("status") == "a" else 0
     chance_factor = max(0.0, min(1.0, float(chance) / 100.0))
-    mins_factor = 0.65 if mins < 270 else (0.88 if mins < 630 else 1.0)
+    mins_factor = 0.60 if mins < 270 else (0.88 if mins < 630 else 1.0)
 
     fdrs = [x[3] for x in fx_list[:3]] if fx_list else [3]
     avg_fdr = sum(fdrs) / len(fdrs)
     fdr_factor = max(0.72, min(1.25, 1.0 + (3.0 - avg_fdr) * 0.11))
-    status_penalty = 0.20 if el.get("status") not in ("a", None) else 1.0
+    status_penalty = 0.15 if el.get("status") not in ("a", None) else 1.0
 
     ep_3gw = round(ep_next * (0.45 + 0.55 * fdr_factor), 2)
     base = ep_next * 0.45 + ep_3gw * 0.25 + form * 0.15 + ppg * 0.10 + xgi_rate * 2.2
@@ -365,7 +364,9 @@ def compute_best_transfer(squad: list[dict], market_pool: list[dict], bank_m: fl
         club_counts[p["team_id"]] = club_counts.get(p["team_id"], 0) + 1
     hit = 0 if ft >= 1 else 4
     best = None
-    for out_p in sorted(squad, key=lambda x: x["ep_3gw"])[:6]:
+    # استبعاد حراس المرمى من توصية التبديل التلقائية إلا إذا كان الحارس غير متاح
+    candidates_out = [p for p in squad if p["pos"] != 1 or p["status"] != "a"] or squad
+    for out_p in sorted(candidates_out, key=lambda x: (x["status"] == "a", x["ep_3gw"]))[:6]:
         for in_p in market_pool:
             if in_p["id"] in squad_ids or in_p["pos"] != out_p["pos"]:
                 continue
@@ -379,16 +380,16 @@ def compute_best_transfer(squad: list[dict], market_pool: list[dict], bank_m: fl
                 best = {"out": out_p["name"], "in": in_p["name"], "net_3gw": net_3gw, "hit": hit}
     if not best:
         return {"out": None, "in": None, "net_3gw": 0.0, "hit": hit, "recommend": False, "action": "الاحتفاظ بالتبديل"}
-    best["recommend"] = best["net_3gw"] >= (0.8 if hit == 0 else 2.2)
+    best["recommend"] = best["net_3gw"] >= (1.0 if hit == 0 else 2.5)
     best["action"] = (
         f"ادخل {best['in']} مكان {best['out']} ({'+' if best['net_3gw']>=0 else ''}{best['net_3gw']} خلال 3 جولات)"
         if best["recommend"]
-        else f"أجّل التبديل؛ الأفضل حالياً {best['in']} مكان {best['out']} لا يكفي"
+        else f"أجّل التبديل؛ أفضل خيار {best['in']} مكان {best['out']} لا يبرر الصرف الآن"
     )
     return best
 
 
-def fetch_rss_news(queries: list[str], limit: int = 4) -> list[dict]:
+def fetch_rss_news(queries: list[str], limit: int = 3) -> list[dict]:
     items = []
     for q in queries[:2]:
         url = f"https://news.google.com/rss/search?q={quote(q + ' FPL injury')}&hl=en-GB&gl=GB&ceid=GB:en"
@@ -406,17 +407,23 @@ def fetch_rss_news(queries: list[str], limit: int = 4) -> list[dict]:
     return items
 
 
-def run_coach_engine(squad, rival_squad, stack_info, bank_m, ft, best_tx, diffs_user, diffs_rival, alerts, news_feed):
+def run_coach_engine(squad, rival_squad, stack_info, bank_m, ft, best_tx, diffs_user, diffs_rival, alerts, news_feed, avg_pts, user_live, rival_live):
     ranked = sorted(squad, key=lambda p: (p["score"], p["ep_3gw"]), reverse=True)
     u_ep = round(sum(p["ep_next"] for p in squad[:11]), 1)
     r_ep = round(sum(p["ep_next"] for p in rival_squad[:11]), 1)
+
+    ep_gap = round(u_ep - r_ep, 1)
+    ep_msg = f"تقدمك المتوقع +{ep_gap}" if ep_gap >= 0 else f"تأخرك المتوقع {ep_gap}"
+    avg_msg = f" (متوسط الجولة {avg_pts})" if avg_pts else ""
+    heavy_names = ", ".join(list(stack_info.get("heavy_clubs", {}).keys())[:2]) or "التوازن"
+    diff_msg = f"فروقك: {', '.join(diffs_user[:2])}" if diffs_user else "لا توجد فروق كافية"
 
     fallback = {
         "safe_captain": ranked[0]["name"] if ranked else "",
         "differential_captain": ranked[1]["name"] if len(ranked) > 1 else (ranked[0]["name"] if ranked else ""),
         "gameplan": (
-            f"تقدمك المتوقع {u_ep} مقابل {r_ep}. ركّز على فروقك ({', '.join(diffs_user[:2]) or 'الشارة'}) "
-            f"واستغل ثقل المنافس في {list(stack_info.get('heavy_clubs', {}).keys())[:2] or ['التوازن']}."
+            f"{ep_msg} ({u_ep} مقابل {r_ep}){avg_msg}. {diff_msg}. "
+            f"تأكد من جاهزية الأساسيين وراقب ثقل المنافس في {heavy_names}."
         ),
         "transfer_action": best_tx["action"],
         "priority_alerts": alerts[:4],
@@ -428,22 +435,17 @@ def run_coach_engine(squad, rival_squad, stack_info, bank_m, ft, best_tx, diffs_
 
     models = [m for m in [(os.getenv("GEMINI_MODEL") or "gemini-2.5-flash").strip(), "gemini-2.0-flash"] if m]
     ctx = {
-        "bank_m": bank_m,
-        "ft": ft,
-        "user_ep": u_ep,
-        "rival_ep": r_ep,
-        "diffs_user": diffs_user[:4],
-        "diffs_rival": diffs_rival[:4],
-        "stack_heavy": stack_info.get("heavy_clubs", {}),
-        "best_transfer": best_tx,
-        "alerts": alerts[:4],
+        "bank_m": bank_m, "ft": ft, "user_live": user_live, "rival_live": rival_live,
+        "avg_pts": avg_pts, "user_ep": u_ep, "rival_ep": r_ep,
+        "diffs_user": diffs_user[:4], "diffs_rival": diffs_rival[:4],
+        "heavy_clubs": stack_info.get("heavy_clubs", {}),
+        "best_transfer": best_tx, "alerts": alerts[:4],
         "news": [f"{n['player']}: {n['title']}" for n in news_feed[:3]],
     }
     prompt = (
-        "أنت مدرب ومحلل فانتازي خبير. أعد JSON فقط بالمفاتيح: "
-        "safe_captain, differential_captain, gameplan, transfer_action, priority_alerts (مصفوفة قصيرة). "
-        "لا تذكر أسماء نماذج أو مصادر تقنية. عربية مباشرة وحاسمة.\n"
-        + json.dumps(ctx, ensure_ascii=False)
+        "أنت مدرب فانتازي صريح وواقعي. لا تجامل تشكيلة متأخرة عن المتوسط أو المنافس. "
+        "أعد JSON فقط: safe_captain, differential_captain, gameplan, transfer_action, priority_alerts. "
+        "عربية مباشرة دون أي ذكر للتقنية.\n" + json.dumps(ctx, ensure_ascii=False)
     )
 
     for model in models:
@@ -451,7 +453,7 @@ def run_coach_engine(squad, rival_squad, stack_info, bank_m, ft, best_tx, diffs_
         try:
             body = json.dumps({
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.25, "maxOutputTokens": 380, "responseMimeType": "application/json"},
+                "generationConfig": {"temperature": 0.25, "maxOutputTokens": 400, "responseMimeType": "application/json"},
             }).encode("utf-8")
             req = Request(endpoint, data=body, headers={"Content-Type": "application/json"}, method="POST")
             with urlopen(req, timeout=14) as resp:
@@ -490,6 +492,7 @@ def main():
     next_ev = next((e for e in events if e.get("is_next")), None) or cur_ev or {}
     event_id = int(next_ev.get("id", 19))
     live_ev_id = int((cur_ev or next_ev).get("id", event_id))
+    avg_pts = int((cur_ev or {}).get("average_entry_score") or 0)
 
     teams_map = build_team_maps(bootstrap.get("teams", []))
     horizon_map = build_horizon_fixtures(fixtures, event_id, horizon=3)
@@ -547,16 +550,20 @@ def main():
         for p in sorted(serialized_all, key=lambda x: (x["score"], x["ep_3gw"]), reverse=True)[:100]
     ]
 
-    price_watch = [
-        {
-            "id": el["id"], "name": el.get("web_name", ""),
-            "team": teams_map.get(el["team"], {}).get("short", ""),
-            "price": round(float(el.get("now_cost", 0)) / 10.0, 1),
-            "in_squad": el["id"] in u_ids,
-            "delta_gw": int(el.get("cost_change_event") or 0) / 10.0,
-        }
-        for el in elements if int(el.get("cost_change_event") or 0) != 0
-    ][:12]
+    price_watch = sorted(
+        [
+            {
+                "id": el["id"], "name": el.get("web_name", ""),
+                "team": teams_map.get(el["team"], {}).get("short", ""),
+                "price": round(float(el.get("now_cost", 0)) / 10.0, 1),
+                "in_squad": el["id"] in u_ids,
+                "delta_gw": int(el.get("cost_change_event") or 0) / 10.0,
+            }
+            for el in elements if int(el.get("cost_change_event") or 0) != 0
+        ],
+        key=lambda x: abs(x["delta_gw"]),
+        reverse=True,
+    )[:12]
 
     bank_m = float(user_meta.get("bank_millions", prev_report.get("bank_millions", 0.0)) or 0.0)
     ft = int(team_cfg.get("free_transfers", 1) or 0)
@@ -569,19 +576,25 @@ def main():
             alerts.append(f"{p['name']}: {tag} ({p['chance']}%)")
     for p in analyst_squad:
         if "إيقاف" in p["flags"] or p["status"] in ("i", "s"):
-            alerts.append(f"منافسك يملك {p['name']} ({p['status_label']})")
-
-    news_feed = fetch_rss_news([p["name"] for p in squad if p["status"] != "a"] or ([captain_name] if captain_name else ["Premier League"]))
-    coach = run_coach_engine(squad, analyst_squad, stack_info, bank_m, ft, best_tx, diffs_user, diffs_rival, alerts, news_feed)
+            alerts.append(f"المنافس لديه {p['name']} ({p['status_label']})")
 
     user_ep_total = round(sum(p["ep_next"] for p in starters), 1)
     analyst_ep_total = round(sum(p["ep_next"] for p in analyst_squad[:11]), 1)
     user_live_pts = sum(p.get("effective_live_points", p.get("live_points", 0)) for p in starters)
     analyst_live_pts = sum(p.get("effective_live_points", p.get("live_points", 0)) for p in analyst_squad[:11])
 
+    if avg_pts and user_live_pts < avg_pts:
+        alerts.insert(0, f"أنت تحت متوسط الجولة ({user_live_pts} مقابل {avg_pts})")
+
+    news_feed = fetch_rss_news([p["name"] for p in squad if p["status"] != "a"] or ([captain_name] if captain_name else ["Premier League"]))
+    coach = run_coach_engine(
+        squad, analyst_squad, stack_info, bank_m, ft, best_tx,
+        diffs_user, diffs_rival, alerts, news_feed, avg_pts, user_live_pts, analyst_live_pts
+    )
+
     report = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
-        "gw": {"next": event_id, "live": live_ev_id},
+        "gw": {"next": event_id, "live": live_ev_id, "avg": avg_pts},
         "bank_millions": bank_m,
         "free_transfers": ft,
         "squad": squad,
@@ -616,7 +629,7 @@ def main():
     }
 
     (root_dir / "latest_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"OK GW{event_id} | U:{user_live_pts} vs R:{analyst_live_pts}")
+    print(f"OK GW{event_id} | U:{user_live_pts} vs R:{analyst_live_pts} (AVG:{avg_pts})")
 
 
 if __name__ == "__main__":
