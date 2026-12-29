@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
-USER_AGENT = "Mozilla/5.0 (compatible; FPLRadarV2/2.5; +https://ayoublbg.github.io)"
+USER_AGENT = "Mozilla/5.0 (compatible; FPLRadarV2/2.6; +https://ayoublbg.github.io)"
 
 POS_LABELS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 STATUS_LABELS = {
@@ -46,14 +46,14 @@ def load_json_file(path: Path, default):
 
 
 def build_team_maps(teams: list[dict]):
-    by_id = {}
-    for t in teams:
-        by_id[t["id"]] = {
+    return {
+        t["id"]: {
             "short": t.get("short_name", ""),
             "name": t.get("name", ""),
             "code": t.get("code", 0),
         }
-    return by_id
+        for t in teams
+    }
 
 
 def build_fixtures_map(fixtures: list[dict], next_event_id: int | None):
@@ -73,7 +73,8 @@ def build_fixtures_map(fixtures: list[dict], next_event_id: int | None):
 def match_element(name_or_alias: str, elements_by_id: dict, alias_index: dict):
     if not name_or_alias:
         return None
-    key = norm_text(name_or_alias)
+    cleaned = re.sub(r"\s*\(.*?\)\s*", "", str(name_or_alias)).strip()
+    key = norm_text(cleaned)
     if key in alias_index:
         return elements_by_id.get(alias_index[key])
     for el in elements_by_id.values():
@@ -83,6 +84,10 @@ def match_element(name_or_alias: str, elements_by_id: dict, alias_index: dict):
             el.get("second_name", ""),
         ]
         if any(norm_text(c) == key for c in candidates):
+            return el
+    for el in elements_by_id.values():
+        wn = norm_text(el.get("web_name", ""))
+        if key and (wn.startswith(key) or key.startswith(wn)):
             return el
     return None
 
@@ -96,8 +101,7 @@ def compute_radar_score(el: dict, fdr: int) -> float:
     chance_factor = max(0.0, min(1.0, float(chance) / 100.0))
     fdr_factor = {1: 1.22, 2: 1.12, 3: 1.0, 4: 0.88, 5: 0.76}.get(int(fdr or 3), 1.0)
     status_penalty = 0.25 if el.get("status") not in ("a", None) else 1.0
-    score = (ep * 0.65 + form * 0.35) * chance_factor * fdr_factor * status_penalty
-    return round(score, 2)
+    return round((ep * 0.65 + form * 0.35) * chance_factor * fdr_factor * status_penalty, 2)
 
 
 def serialize_player(el: dict, teams_map: dict, fixtures_map: dict, custom_name: str | None = None):
@@ -122,12 +126,11 @@ def serialize_player(el: dict, teams_map: dict, fixtures_map: dict, custom_name:
         chance = 100 if status == "a" else 0
 
     photo_url = f"https://resources.premierleague.com/premierleague/photos/players/110x140/p{code}.png" if code else ""
+    shirt_suffix = "1-110" if (pos == 1 and t_code) else "110"
     jersey_url = (
-        f"https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{t_code}_110.png"
+        f"https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{t_code}_{shirt_suffix}.png"
         if t_code else ""
     )
-    if pos == 1 and t_code:
-        jersey_url = f"https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{t_code}_1-110.png"
 
     return {
         "id": pid,
@@ -159,6 +162,54 @@ def serialize_player(el: dict, teams_map: dict, fixtures_map: dict, custom_name:
     }
 
 
+def extract_raw_players(team_cfg: dict) -> list[str]:
+    if not isinstance(team_cfg, dict):
+        return []
+    for key in ("players", "squad", "picks", "players_preview"):
+        val = team_cfg.get(key)
+        if isinstance(val, list) and val:
+            out = []
+            for item in val:
+                if isinstance(item, dict):
+                    out.append(item.get("name") or item.get("web_name") or str(item.get("id", "")))
+                else:
+                    out.append(str(item))
+            return [x for x in out if x]
+    lp = team_cfg.get("lineup_preview") or team_cfg.get("lineup_plan") or {}
+    starters = lp.get("starters") or []
+    bench = lp.get("bench") or []
+    combined = list(starters) + list(bench)
+    return [x.get("name") if isinstance(x, dict) else str(x) for x in combined if x]
+
+
+def try_fetch_fpl_picks(entry_id: int | None, event_id: int, elements_by_id: dict, teams_map: dict, fixtures_map: dict):
+    if not entry_id:
+        return [], None, None
+    try:
+        data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{int(entry_id)}/event/{int(event_id)}/picks/", timeout=12)
+        picks = data.get("picks") or []
+        if not picks:
+            return [], None, None
+        squad = []
+        cap_name = ""
+        vc_name = ""
+        for pk in sorted(picks, key=lambda x: x.get("position", 99)):
+            el = elements_by_id.get(pk.get("element"))
+            if not el:
+                continue
+            p = serialize_player(el, teams_map, fixtures_map)
+            squad.append(p)
+            if pk.get("is_captain"):
+                cap_name = p["name"]
+            if pk.get("is_vice_captain"):
+                vc_name = p["name"]
+        eh = data.get("entry_history") or {}
+        bank_m = round(float(eh.get("bank", 0)) / 10.0, 1)
+        return squad, cap_name, vc_name
+    except Exception:
+        return [], None, None
+
+
 def build_analyst_squad(serialized_all: list[dict]) -> list[dict]:
     ranked = sorted(serialized_all, key=lambda p: (p["score"], p["ep_next"]), reverse=True)
     picked = []
@@ -169,11 +220,8 @@ def build_analyst_squad(serialized_all: list[dict]) -> list[dict]:
     for p in ranked:
         if len(picked) >= 15:
             break
-        pos = p["pos"]
-        tid = p["team_id"]
-        if pos_counts[pos] >= pos_caps[pos]:
-            continue
-        if team_counts.get(tid, 0) >= 3:
+        pos, tid = p["pos"], p["team_id"]
+        if pos_counts[pos] >= pos_caps[pos] or team_counts.get(tid, 0) >= 3:
             continue
         picked.append(p)
         pos_counts[pos] += 1
@@ -242,19 +290,12 @@ def generate_ai_verdict(
         + (f"تنبيهات: {', '.join(p['name'] for p in weak[:3])}." if weak else "لا توجد تنبيهات حادة.")
     )
 
-    api_key = (
-        os.getenv("GEMINI_API_KEY")
-        or os.getenv("GOOGLE_API_KEY")
-        or ""
-    ).strip()
+    api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
     if not api_key:
         return local_summary
 
     model = (os.getenv("GEMINI_MODEL") or "gemini-2.5-flash").strip()
-    endpoint = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        f"?key={quote(api_key)}"
-    )
+    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={quote(api_key)}"
     prompt = (
         "أنت محلل فانتازي الدوري الإنجليزي حاد ومنافس. اكتب 3 جمل عربية مركزة جداً حول: "
         "الكابتن، أضعف نقطة في القائمة، ومقارنة خطتك بخطة المحلل.\n"
@@ -269,20 +310,10 @@ def generate_ai_verdict(
                 "generationConfig": {"temperature": 0.4, "maxOutputTokens": 220},
             }
         ).encode("utf-8")
-        req = Request(
-            endpoint,
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
+        req = Request(endpoint, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         with urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-
-        parts = (
-            data.get("candidates", [{}])[0]
-            .get("content", {})
-            .get("parts", [])
-        )
+        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
         text = " ".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
         return text or local_summary
     except Exception:
@@ -292,6 +323,7 @@ def generate_ai_verdict(
 def main():
     root_dir = Path(__file__).resolve().parent
     team_cfg = load_json_file(root_dir / "team.json", {})
+    prev_report = load_json_file(root_dir / "latest_report.json", {})
     aliases_cfg = load_json_file(root_dir / "aliases.json", {})
 
     bootstrap = fetch_json(BOOTSTRAP_URL)
@@ -309,26 +341,29 @@ def main():
 
     teams_map = build_team_maps(bootstrap.get("teams", []))
     fixtures_map = build_fixtures_map(fixtures, event_id)
-
     elements = bootstrap.get("elements", [])
     elements_by_id = {e["id"]: e for e in elements}
 
-    alias_index = {}
-    for k, v in (aliases_cfg.items() if isinstance(aliases_cfg, dict) else []):
-        alias_index[norm_text(k)] = int(v)
-
+    alias_index = {norm_text(k): int(v) for k, v in (aliases_cfg.items() if isinstance(aliases_cfg, dict) else [])}
     serialized_all = [serialize_player(e, teams_map, fixtures_map) for e in elements]
 
-    raw_players = team_cfg.get("players", [])
+    raw_players = extract_raw_players(team_cfg)
     squad = []
     missing = []
-    for item in raw_players:
-        name = item.get("name") if isinstance(item, dict) else str(item)
+    for name in raw_players:
         el = match_element(name, elements_by_id, alias_index)
         if el:
             squad.append(serialize_player(el, teams_map, fixtures_map, custom_name=name))
         else:
             missing.append(name)
+
+    api_cap, api_vc = "", ""
+    if not squad:
+        entry_id = team_cfg.get("entry_id") or team_cfg.get("team_id") or os.getenv("FPL_ENTRY_ID")
+        squad, api_cap, api_vc = try_fetch_fpl_picks(entry_id, event_id, elements_by_id, teams_map, fixtures_map)
+
+    if not squad and isinstance(prev_report.get("squad"), list) and prev_report["squad"]:
+        squad = prev_report["squad"]
 
     starters = squad[:11]
     bench = squad[11:15]
@@ -358,8 +393,8 @@ def main():
     comp_status = "PASS" if not reasons else "FAIL"
 
     ranked_starters = sorted(starters, key=lambda p: (p["score"], p["ep_next"]), reverse=True)
-    captain_name = ranked_starters[0]["name"] if ranked_starters else ""
-    vc_name = ranked_starters[1]["name"] if len(ranked_starters) > 1 else ""
+    captain_name = team_cfg.get("captain") or api_cap or (ranked_starters[0]["name"] if ranked_starters else "")
+    vc_name = team_cfg.get("vice_captain") or api_vc or (ranked_starters[1]["name"] if len(ranked_starters) > 1 else "")
 
     analyst_squad = build_analyst_squad(serialized_all)
     user_ep_total = round(sum(p["ep_next"] for p in starters), 1)
@@ -368,13 +403,17 @@ def main():
     analyst_names = {norm_text(p["web_name"]) for p in analyst_squad}
     shared_players = sorted(user_names.intersection(analyst_names))
 
-    bank_m = float(team_cfg.get("bank_millions", 0.0))
-    ft = int(team_cfg.get("free_transfers", 1))
-    chips = team_cfg.get("chips", {"bench_boost": True, "triple_captain": True, "wildcard": False, "free_hit": False})
+    bank_m = float(team_cfg.get("bank_millions", prev_report.get("bank_millions", 0.0)) or 0.0)
+    ft = int(team_cfg.get("free_transfers", prev_report.get("free_transfers", 1)) or 0)
+    chips = team_cfg.get("chips") or prev_report.get("chips") or {
+        "bench_boost": True,
+        "triple_captain": True,
+        "wildcard": False,
+        "free_hit": False,
+    }
 
     flagged_names = [p["name"] for p in squad if p["status"] != "a" or p["chance"] < 75]
-    news_feed = fetch_rss_news(flagged_names or [captain_name])
-
+    news_feed = fetch_rss_news(flagged_names or ([captain_name] if captain_name else ["Premier League"]))
     ai_verdict = generate_ai_verdict(squad, analyst_squad, comp_status, bank_m, ft, news_feed=news_feed)
 
     report = {
@@ -412,7 +451,7 @@ def main():
     }
 
     (root_dir / "latest_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Updated latest_report.json for GW{event_id} ({comp_status})")
+    print(f"Updated latest_report.json for GW{event_id} ({comp_status}, squad={len(squad)})")
 
 
 if __name__ == "__main__":
