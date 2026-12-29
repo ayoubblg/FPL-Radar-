@@ -231,9 +231,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "fpl_radar_v2_pro_ai_v1";
+    const STORAGE_PREFIX = "fpl_radar_v2_pro_ai_v2";
     let report = null, baseStarters = [], starterIds = [], benchIds = [], capId = null, vcId = null, selectedId = null;
 
+    const storageKey = () => `${STORAGE_PREFIX}_${report?.deadline?.event_id ?? "gw"}`;
     const byId = s => {
       const m = new Map();
       (s || []).forEach(p => { if (p && p.id != null && !m.has(p.id)) m.set(p.id, p); });
@@ -268,7 +269,7 @@
     }
 
     function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ starterIds, benchIds, capId, vcId }));
+      localStorage.setItem(storageKey(), JSON.stringify({ starterIds, benchIds, capId, vcId }));
     }
 
     function handleClick(id) {
@@ -302,8 +303,8 @@
       else if (fdr >= 4) parts.push(`مواجهة صعبة (${getOpp(p)} • FDR ${fdr}).`);
       else parts.push(`مواجهة متوازنة (${getOpp(p)} • FDR ${fdr}).`);
 
-      if (sc >= 6.5) parts.push(`مؤشر الرادار قوي (${sc}) ويستحق الأولوية في التشكيل.`);
-      else if (sc < 3.5 && inStarter) parts.push(`مؤشره منخفض (${sc}) داخل الأساسي؛ فكّر في الدكة إذا توفر بديل أقوى.`);
+      if (sc >= 6.5) parts.push(`مؤشر الرادار قوي (${sc.toFixed(2)}) ويستحق الأولوية في التشكيل.`);
+      else if (sc < 3.5 && inStarter) parts.push(`مؤشره منخفض (${sc.toFixed(2)}) داخل الأساسي؛ فكّر في الدكة إذا توفر بديل أقوى.`);
       else parts.push(`فورم ${form} وEP ${ep.toFixed(1)}.`);
       if (p.news) parts.push(`ملاحظة: ${p.news}`);
       return parts.join(" ");
@@ -363,6 +364,10 @@
 
     function renderRival() {
       const rivalSquad = report.analyst_squad || [];
+      if (!rivalSquad.length) {
+        document.getElementById("rivalMeta").textContent = "تشكيلة المحلل غير متوفرة في التقرير الحالي.";
+        return;
+      }
       const norm = normalizeLineup(rivalSquad, rivalSquad.map(p => p.id), []);
       const ranked = [...norm.starters].sort((a, b) => getScore(b) - getScore(a));
       const rCap = ranked[0]?.id, rVc = ranked[1]?.id;
@@ -469,7 +474,7 @@
       const feed = report.news_feed || [];
       if (feed.length) {
         document.getElementById("newsFeedBox").innerHTML = feed.map(n =>
-          `<div class="news-item"><strong>${n.player || "EPL"}:</strong> <a href="${n.link}" target="_blank" style="color:#7dd3fc;">${n.title}</a></div>`
+          `<div class="news-item"><strong>${n.player || "EPL"}:</strong> <a href="${n.link}" target="_blank" rel="noopener" style="color:#7dd3fc;">${n.title}</a></div>`
         ).join("");
       }
     }
@@ -486,7 +491,7 @@
 
     document.getElementById("setCapBtn").onclick = () => { if (selectedId) { if (selectedId === vcId) vcId = capId; capId = selectedId; saveLocal(); render(); } };
     document.getElementById("setVcBtn").onclick = () => { if (selectedId && selectedId !== capId) { vcId = selectedId; saveLocal(); render(); } };
-    document.getElementById("resetBtn").onclick = () => { localStorage.removeItem(STORAGE_KEY); init(); };
+    document.getElementById("resetBtn").onclick = () => { localStorage.removeItem(storageKey()); init(); };
 
     document.getElementById("webSearchBtn").onclick = () => {
       const p = byId(report.squad).get(selectedId);
@@ -503,7 +508,7 @@
         const data = await res.json();
         const related = (data.RelatedTopics || []).filter(x => x.Text && x.FirstURL).slice(0, 5);
         if (!related.length) { box.textContent = "لم تُرجع نتائج مباشرة من المتصفح؛ استخدم زر بحث أخبار اللاعب."; return; }
-        box.innerHTML = related.map(r => `<div class="news-item"><a href="${r.FirstURL}" target="_blank" style="color:#7dd3fc;">${r.Text}</a></div>`).join("");
+        box.innerHTML = related.map(r => `<div class="news-item"><a href="${r.FirstURL}" target="_blank" rel="noopener" style="color:#7dd3fc;">${r.Text}</a></div>`).join("");
       } catch {
         box.textContent = "تعذر الوصول المباشر من المتصفح (بسبب سياسة CORS)؛ استخدم زر بحث أخبار اللاعب.";
       }
@@ -557,7 +562,7 @@
       const defCap = squad.find(p => p.name === de.captain)?.id || baseStarters[0];
       const defVc = squad.find(p => p.name === de.vice_captain)?.id || baseStarters[1];
 
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const saved = JSON.parse(localStorage.getItem(storageKey()) || "null");
       starterIds = saved?.starterIds || baseStarters;
       benchIds = saved?.benchIds || defBench;
       capId = saved?.capId || defCap;
