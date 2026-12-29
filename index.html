@@ -11,35 +11,41 @@
     }
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-    .wrap{max-width:980px;margin:0 auto;padding:14px}
+    .wrap{max-width:1020px;margin:0 auto;padding:14px}
     .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
     .hdr h1{margin:0;font-size:1.2rem}
     .meta{color:var(--muted);font-size:.82rem}
+    .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
     .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
     .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
     .kpi .lbl{color:var(--muted);font-size:.76rem}
-    .kpi .val{font-size:1.25rem;font-weight:700;margin-top:4px}
+    .kpi .val{font-size:1.15rem;font-weight:700;margin-top:4px}
     .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
     .tab{background:var(--card);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:.88rem}
     .tab.active{background:var(--accent);color:#061224;border-color:var(--accent);font-weight:700}
     .panel{display:none}.panel.active{display:block}
     .pitch{background:linear-gradient(180deg,#114229,#0c2d1c);border:1px solid #1f6b43;border-radius:16px;padding:14px;margin-bottom:12px}
-    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:10px}
-    .pcard{background:rgba(11,16,32,.86);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;text-align:center;position:relative}
-    .pcard img.j{width:42px;height:42px;object-fit:contain;margin:0 auto 4px;display:block}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:10px}
+    .pcard{background:rgba(11,16,32,.88);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;text-align:center;position:relative}
+    .pcard img.j{width:40px;height:40px;object-fit:contain;margin:0 auto 4px;display:block}
     .pname{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .psub{font-size:.72rem;color:var(--muted)}
-    .pts{margin-top:4px;font-weight:700;color:var(--accent);font-size:.86rem}
+    .psub{font-size:.7rem;color:var(--muted)}
+    .pts{margin-top:4px;font-weight:700;color:var(--accent);font-size:.84rem}
     .badge{position:absolute;top:6px;left:6px;font-size:.66rem;padding:1px 5px;border-radius:6px;font-weight:700}
     .cap{background:#facc15;color:#111}.vc{background:#cbd5e1;color:#111}
     .flags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px}
     .flag{font-size:.64rem;padding:1px 5px;border-radius:5px;background:rgba(245,158,11,.2);color:#fde68a}
     .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-    .box h3{margin:0 0 8px;font-size:1rem}
+    .box h3{margin:0 0 10px;font-size:1rem}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+    select,button.btn{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.86rem}
+    button.btn{background:var(--accent);color:#061224;font-weight:700;cursor:pointer;border:none}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
     table{width:100%;border-collapse:collapse;font-size:.84rem}
     th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
     th{color:var(--muted);font-weight:600}
     .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+    .pill{display:inline-block;padding:3px 8px;border-radius:8px;background:var(--card2);font-size:.78rem;margin:2px}
     a{color:var(--accent);text-decoration:none}
   </style>
 </head>
@@ -57,6 +63,7 @@
 
   <div class="tabs">
     <button class="tab active" data-t="pitch">التشكيلة الحية</button>
+    <button class="tab" data-t="tools">أدوات القرار</button>
     <button class="tab" data-t="rival">المنافس / المحلل</button>
     <button class="tab" data-t="ai">قرارات Gemini</button>
     <button class="tab" data-t="hist">السجل والأخبار</button>
@@ -70,7 +77,50 @@
     </div>
   </div>
 
+  <div class="panel" id="p-tools">
+    <div class="grid2">
+      <div class="box">
+        <h3>حاسبة التبديلات والـ Hit (-4)</h3>
+        <div class="controls">
+          <select id="outSelect"></select>
+          <select id="inSelect"></select>
+          <label class="meta"><input type="checkbox" id="isHit"> خصم -4</label>
+          <button class="btn" id="calcTransferBtn">احسب</button>
+        </div>
+        <div id="transferResult" class="meta">اختر لاعباً للخروج وآخر للدخول.</div>
+      </div>
+
+      <div class="box">
+        <h3>محاكي تبديلات الدكة (Auto-Sub)</h3>
+        <div id="autoSubBox" class="meta">جاري الحساب...</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>مقارن الكابتن الحي (C / VC / Safe / Diff)</h3>
+      <div id="capCompareBox"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <h3>فلتر التنبيهات الحرجة</h3>
+        <div class="controls">
+          <button class="tab active" data-f="all">الكل</button>
+          <button class="tab" data-f="zero">0 دقيقة</button>
+          <button class="tab" data-f="risk">إصابة/بطاقة</button>
+        </div>
+        <div id="filterBox"></div>
+      </div>
+
+      <div class="box">
+        <h3>مراقبة الأسعار (Price Watch)</h3>
+        <table><thead><tr><th>اللاعب</th><th>النادي</th><th>السعر</th><th>تغير الجولة</th></tr></thead><tbody id="priceBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
   <div class="panel" id="p-rival">
+    <div class="box" id="diffBox"></div>
     <div class="box" id="stackBox"></div>
     <div class="box">
       <h3>قائمة المنافس</h3>
@@ -100,6 +150,7 @@
 
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let REPORT = null;
 
 function playerCard(p){
   const cap = p.is_captain ? '<span class="badge cap">C</span>' : (p.is_vice_captain ? '<span class="badge vc">V</span>' : '');
@@ -108,10 +159,10 @@ function playerCard(p){
   return `
     <div class="pcard">
       ${cap}
-      ${p.jersey_url ? `<img class="j" src="${esc(p.jersey_url)}" alt="" loading="lazy">` : ''}
+      ${p.jersey_url ? `<img class="j" src="${esc(p.jersey_url)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
       <div class="pname">${esc(p.name)}</div>
       <div class="psub">${esc(p.team_short)} · ${esc(p.next_opp)} · EP ${p.ep_next}</div>
-      <div class="pts">${esc(pts)}</div>
+      <div class="pts"><span class="ltr">${esc(pts)}</span></div>
       ${flags ? `<div class="flags">${flags}</div>` : ''}
     </div>`;
 }
@@ -127,7 +178,76 @@ function renderPitch(rep){
   document.getElementById('benchGrid').innerHTML = bench.map(playerCard).join('');
 }
 
+function setupTransferCalc(rep){
+  const squad = rep.squad || [];
+  const pool = rep.market_pool || [];
+  const outSel = document.getElementById('outSelect');
+  const inSel = document.getElementById('inSelect');
+  outSel.innerHTML = squad.map(p => `<option value="${p.id}">${esc(p.name)} (${p.pos_label}, £${p.price}m, 3GW:${p.ep_3gw})</option>`).join('');
+  const syncIn = () => {
+    const outP = squad.find(p => String(p.id) === outSel.value);
+    const cands = pool.filter(m => (!outP || m.pos === outP.pos) && !squad.some(s => s.id === m.id));
+    inSel.innerHTML = cands.slice(0,40).map(m => `<option value="${m.id}">${esc(m.name)} (${m.team_short}, £${m.price}m, 3GW:${m.ep_3gw})</option>`).join('');
+  };
+  outSel.onchange = syncIn;
+  syncIn();
+  document.getElementById('calcTransferBtn').onclick = () => {
+    const outP = squad.find(p => String(p.id) === outSel.value);
+    const inP = pool.find(m => String(m.id) === inSel.value);
+    if (!outP || !inP) return;
+    const bank = Number(rep.bank_millions || 0);
+    const costDiff = Number((inP.price - outP.price).toFixed(1));
+    const affordable = costDiff <= bank + 0.001;
+    const clubCount = squad.filter(s => s.team_short === inP.team_short && s.id !== outP.id).length + 1;
+    const hit = document.getElementById('isHit').checked ? 4 : 0;
+    const delta3gw = Number((inP.ep_3gw - outP.ep_3gw - hit).toFixed(2));
+    const cls = (!affordable || clubCount > 3) ? 'bad' : (delta3gw >= 0 ? 'ok' : 'warn');
+    document.getElementById('transferResult').innerHTML =
+      `<div class="${cls}">فرق السعر: <span class="ltr">${costDiff >= 0 ? '+' : ''}${costDiff}m</span> (المتاح: £${bank}m) · نادي ${esc(inP.team_short)}: ${clubCount}/3 · صافي 3GW: <strong class="ltr">${delta3gw >= 0 ? '+' : ''}${delta3gw}</strong></div>`;
+  };
+}
+
+function renderAutoSubSim(rep){
+  const starters = (rep.lineup_plan && rep.lineup_plan.starters) || (rep.squad || []).slice(0,11);
+  const bench = (rep.lineup_plan && rep.lineup_plan.bench) || (rep.squad || []).slice(11,15);
+  const missing = starters.filter(p => (p.live_minutes ?? 0) === 0 && (p.status !== 'a' || (p.chance ?? 100) < 50));
+  const avail = bench.filter(p => p.pos !== 1 && (p.status === 'a' || (p.chance ?? 0) >= 50));
+  if (!missing.length) {
+    document.getElementById('autoSubBox').innerHTML = '<span class="ok">لا توجد غيابات مؤكدة تستدعي تبديل دكة حالياً.</span>';
+    return;
+  }
+  document.getElementById('autoSubBox').innerHTML = missing.slice(0, avail.length)
+    .map((m, i) => `<span class="pill">${esc(m.name)} ⬅ ${esc(avail[i].name)} (+${avail[i].live_points ?? 0})</span>`).join(' ');
+}
+
+function renderCapCompare(rep){
+  const squad = rep.squad || [];
+  const dec = rep.decision_engine || {};
+  const picks = [
+    ['كابتنك الحالي (C)', squad.find(p => p.is_captain)?.name || dec.captain],
+    ['نائب الكابتن (VC)', squad.find(p => p.is_vice_captain)?.name || dec.vice_captain],
+    ['كابتن الأمان (Safe)', dec.safe_captain],
+    ['كابتن الفارق (Diff)', dec.differential_captain],
+  ];
+  const rows = picks.map(([lbl, name]) => {
+    const p = squad.find(x => x.name === name);
+    return `<tr><td>${esc(lbl)}</td><td><strong>${esc(name || '—')}</strong></td><td><span class="ltr">${p ? (p.effective_live_points ?? p.live_points) : '—'}</span></td><td>${p ? p.bps : '—'}</td></tr>`;
+  }).join('');
+  document.getElementById('capCompareBox').innerHTML = `<table><thead><tr><th>الدور</th><th>اللاعب</th><th>نقاط حية</th><th>BPS</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderFilter(mode){
+  const squad = (REPORT && REPORT.squad) || [];
+  let list = squad;
+  if (mode === 'zero') list = squad.filter(p => (p.live_minutes ?? 0) === 0);
+  if (mode === 'risk') list = squad.filter(p => (p.flags && p.flags.length) || p.status !== 'a');
+  document.getElementById('filterBox').innerHTML = list.length
+    ? list.map(p => `<span class="pill">${esc(p.name)} (${p.live_minutes ?? 0}m · ${esc((p.flags||[])[0] || p.status_label)})</span>`).join(' ')
+    : '<span class="ok">لا يوجد لاعبون مطابقون لهذا الفلتر.</span>';
+}
+
 function renderAll(rep){
+  REPORT = rep;
   const dl = rep.deadline || {};
   const comp = rep.compliance || {};
   const cmp = rep.comparison || {};
@@ -135,32 +255,51 @@ function renderAll(rep){
   const sum = dec.analysis_summary || {};
   const st = rep.stacking || {};
 
-  document.getElementById('metaLine').textContent =
-    `GW${dl.event_id ?? '-'} (Live GW${dl.live_event_id ?? '-'}) · تحديث: ${new Date(rep.updated_at || Date.now()).toLocaleString('ar')}`;
+  document.getElementById('metaLine').innerHTML =
+    `GW${dl.event_id ?? '-'} (Live GW${dl.live_event_id ?? '-'}) · AI: <span class="ltr">${esc(dec.ai_status || '—')}</span> · تحديث: ${new Date(rep.updated_at || Date.now()).toLocaleString('ar')}`;
   document.getElementById('compBadge').innerHTML =
     `<span class="${comp.status === 'PASS' ? 'ok' : 'bad'}">الامتثال: ${esc(comp.status || '—')}</span>`;
 
   const diff = cmp.live_diff ?? ((cmp.user_live_points || 0) - (cmp.analyst_live_points || 0));
+  const uEp = cmp.user_ep_total ?? 0;
+  const rEp = cmp.analyst_ep_total ?? 0;
   document.getElementById('kpis').innerHTML = [
     ['نقاطك الحية', cmp.user_live_points ?? 0, ''],
     ['نقاط المنافس', cmp.analyst_live_points ?? 0, ''],
     ['الفارق', (diff >= 0 ? '+' : '') + diff, diff >= 0 ? 'ok' : 'bad'],
-    ['EP الأساسي', `${cmp.user_ep_total ?? 0} vs ${cmp.analyst_ep_total ?? 0}`, ''],
-    ['الرصيد / FT', `£${rep.bank_millions ?? 0}m · ${rep.free_transfers ?? 0} FT`, ''],
-  ].map(([l,v,c]) => `<div class="kpi"><div class="lbl">${esc(l)}</div><div class="val ${c}">${esc(v)}</div></div>`).join('');
+    ['EP الأساسي', `${uEp} vs ${rEp}`, ''],
+    ['المباريات المتبقية', `${cmp.user_remaining_fixtures ?? 0} vs ${cmp.rival_remaining_fixtures ?? 0}`, ''],
+  ].map(([l,v,c]) => `<div class="kpi"><div class="lbl">${esc(l)}</div><div class="val ${c}"><span class="ltr">${esc(v)}</span></div></div>`).join('');
 
   renderPitch(rep);
+  setupTransferCalc(rep);
+  renderAutoSubSim(rep);
+  renderCapCompare(rep);
+  renderFilter('all');
+
+  const pw = rep.price_watch || [];
+  document.getElementById('priceBody').innerHTML = pw.length
+    ? pw.map(x => `<tr><td>${esc(x.name)} ${x.in_squad ? '★' : ''}</td><td>${esc(x.team)}</td><td>£${x.price}m</td><td class="${x.delta_gw >= 0 ? 'ok' : 'bad'}"><span class="ltr">${x.delta_gw >= 0 ? '+' : ''}${x.delta_gw}</span></td></tr>`).join('')
+    : '<tr><td colspan="4" class="meta">لا توجد تغيرات سعرية مسجلة حالياً.</td></tr>';
+
+  document.getElementById('diffBox').innerHTML = `
+    <h3>الفروق المباشرة والدكة</h3>
+    <p><strong>فروقك:</strong> ${(cmp.diffs_user || []).map(n => `<span class="pill">${esc(n)}</span>`).join(' ') || 'لا يوجد'}</p>
+    <p><strong>فروق المنافس:</strong> ${(cmp.diffs_rival || []).map(n => `<span class="pill">${esc(n)}</span>`).join(' ') || 'لا يوجد'}</p>
+    <div class="meta">نقاط الدكة: أنت ${cmp.user_bench_points ?? 0} مقابل المنافس ${cmp.rival_bench_points ?? 0}</div>`;
 
   document.getElementById('rivalGrid').innerHTML = (rep.analyst_squad || []).map(playerCard).join('');
   document.getElementById('stackBox').innerHTML = `
     <h3>فحص التكدس والارتباط (${esc(rep.entries?.analyst_source || '—')})</h3>
     <p>${esc(dec.stacking_verdict || '')}</p>
-    <div class="meta">الأندية: ${esc(JSON.stringify(st.club_counts || {}))}</div>`;
+    <div class="meta">الأندية: <span class="ltr">${esc(JSON.stringify(st.club_counts || {}))}</span></div>`;
 
   document.getElementById('aiBox').innerHTML = `
     <h3>القرار التحليلي</h3>
     <p><strong>كابتن الأمان:</strong> ${esc(dec.safe_captain || '—')} | <strong>كابتن الفارق:</strong> ${esc(dec.differential_captain || '—')}</p>
-    <p>${esc(sum.ai_verdict || '')}</p>`;
+    <p><strong>توصية التبديل:</strong> ${esc(dec.transfer_call || '—')}</p>
+    <p>${esc(sum.ai_verdict || '')}</p>
+    ${dec.ai_error ? `<div class="warn">تفصيل الخطأ: <span class="ltr">${esc(dec.ai_error)}</span></div>` : ''}`;
 
   const risks = rep.risk_warnings || [];
   document.getElementById('riskList').innerHTML = risks.length
@@ -178,12 +317,20 @@ function renderAll(rep){
     : '<li class="meta">لا توجد أخبار إضافية.</li>';
 }
 
-document.querySelectorAll('.tab').forEach(btn => {
+document.querySelectorAll('.tabs .tab[data-t]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tabs .tab[data-t]').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('p-' + btn.dataset.t).classList.add('active');
+  });
+});
+
+document.querySelectorAll('[data-f]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-f]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFilter(btn.dataset.f);
   });
 });
 
