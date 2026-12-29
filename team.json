@@ -1,30 +1,7 @@
 {
-  "entry_id": null,
-  "bank_millions": 0.0,
-  "free_transfers": 1,
-  "captain": "Haaland",
-  "vice_captain": "B. Fernandes",
-  "chips": {
-    "bench_boost": true,
-    "triple_captain": true,
-    "wildcard": false,
-    "free_hit": false
-  },
-  "players": [
-    "Verbruggen",
-    "De Cuyper",
-    "Hall",
-    "Muharemović",
-    "Silva",
-    "Manza",
-    "Barnes",
-    "O. Dango",
-    "Ødegaard",
-    "B. Fernandes",
-    "Haaland",
-    "O'Nien",
-    "Delap",
-    "Barry",
-    "Kinsky"
-  ]
+  "entry_id": 11484432,
+  "rival_entry_id": 11497611,
+  "prefer_api_picks": true,
+  "captain": "",
+  "vice_captain": ""
 }
