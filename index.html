@@ -3,580 +3,592 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FPL Radar v2 Pro — AI Rival Edition</title>
+  <title>FPL Radar v2 — Rival Rank Edition</title>
   <style>
     :root {
-      --bg: #160924; --panel: #231038; --panel-2: #2f1749; --purple: #37003c;
-      --text: #f8f5ff; --muted: #c6b8d8; --accent: #00ff87; --accent-ink: #07281a;
-      --warn: #f59e0b; --danger: #ef4444; --sky: #38bdf8;
-      --line: rgba(255,255,255,0.14);
+      --bg: #12071d; --panel: #1f0e32; --panel-2: #2b1444;
+      --text: #f7f3fc; --muted: #c2b2d6; --accent: #00ff87; --accent-ink: #072618;
+      --warn: #f59e0b; --danger: #ef4444; --sky: #38bdf8; --line: rgba(255,255,255,0.14);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at top, #2b0f47 0%, var(--bg) 65%);
-      color: var(--text);
+      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #2a0e46 0%, var(--bg) 68%); color: var(--text);
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 10px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 10px; }
 
-    .fpl-header {
-      background: linear-gradient(135deg, #37003c 0%, #520059 100%);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
-      padding: 12px 14px; margin-bottom: 10px;
+    .top {
+      background: linear-gradient(135deg, #37003c, #210935);
+      border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center;
     }
-    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
-    .header-top h1 { margin: 0; font-size: 1.12rem; }
-    .header-top p { margin: 2px 0 0; font-size: 0.8rem; color: #e8d8f8; }
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill { background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; }
-    .pill.ok { color: var(--accent); border-color: rgba(0,255,135,0.45); }
-    .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,0.5); }
+    .top h1 { margin: 0; font-size: 1.15rem; }
+    .top .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(0,0,0,0.35); border: 1px solid var(--line); }
+    .badge.ok { color: var(--accent); border-color: rgba(0,255,135,0.45); }
+    .badge.bad { color: #fca5a5; border-color: rgba(239,68,68,0.5); }
 
-    .chips-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
-    .chip-card {
-      background: rgba(15,4,26,0.55); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px; padding: 8px 6px; text-align: center;
-    }
-    .chip-card .n { font-size: 0.74rem; font-weight: 700; }
-    .chip-card .s { margin-top: 4px; display: inline-block; font-size: 0.66rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.1); color: var(--muted); }
-    .chip-card.on { border-color: rgba(0,255,135,0.55); }
-    .chip-card.on .s { background: var(--accent); color: var(--accent-ink); font-weight: 800; }
-
-    .view-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; justify-content: space-between; }
-    .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; flex-wrap: wrap; }
-    .seg button, .btn {
+    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .tabs { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+    .tabs button, .btn {
       background: transparent; color: var(--text); border: 0; border-radius: 9px;
-      padding: 7px 11px; font-size: 0.8rem; cursor: pointer;
+      padding: 8px 13px; font-size: 0.86rem; cursor: pointer; font-weight: 600;
     }
-    .seg button.active { background: #fff; color: #230629; font-weight: 800; }
+    .tabs button.active { background: #fff; color: #24062b; font-weight: 800; }
     .btn { background: var(--panel); border: 1px solid var(--line); }
     .btn.primary { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 800; }
+    .btn.swap-on { background: var(--warn); color: #191002; border: 0; font-weight: 800; }
 
-    .meta-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+    .kpi {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
     }
-    .m-box .k { font-size: 0.7rem; color: var(--muted); }
-    .m-box .v { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
+    @media (max-width: 640px) { .kpi { grid-template-columns: repeat(2, 1fr); } }
+    .kpi .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; }
+    .kpi .k { font-size: 0.74rem; color: var(--muted); }
+    .kpi .v { font-size: 1rem; font-weight: 800; margin-top: 2px; }
+
+    .banner {
+      display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.55);
+      font-size: 0.88rem; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .banner.show { display: flex; }
 
     .pitch {
-      position: relative; border-radius: 18px; padding: 16px 8px 14px; overflow: hidden;
+      position: relative; border-radius: 18px; padding: 18px 8px 16px;
       background:
-        repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.05) 48px, rgba(0,0,0,0.09) 48px, rgba(0,0,0,0.09) 96px),
-        linear-gradient(180deg, #1b8a4b 0%, #126937 100%);
+        repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.05) 56px, rgba(0,0,0,0.09) 56px, rgba(0,0,0,0.09) 112px),
+        linear-gradient(180deg, #1b8a4b 0%, #116434 100%);
       border: 2px solid rgba(255,255,255,0.28);
     }
-    .pitch::before { content: ""; position: absolute; inset: 10px; border: 2px solid rgba(255,255,255,0.24); border-radius: 12px; pointer-events: none; }
-    .pitch-brand { text-align: center; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.4px; color: rgba(255,255,255,0.85); margin-bottom: 8px; position: relative; z-index: 1; }
-    .row { position: relative; z-index: 1; display: flex; justify-content: center; flex-wrap: nowrap; gap: 6px; margin-bottom: 10px; }
+    .row { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
     .row:last-child { margin-bottom: 0; }
 
-    .kit-card {
-      flex: 0 1 116px; min-width: 0; text-align: center; cursor: pointer; position: relative;
-      border-radius: 12px; padding: 4px 2px; transition: transform 0.12s ease;
+    /* بطاقات مكبّرة وواضحة للموبايل */
+    .p-card {
+      flex: 0 1 142px; min-width: 0; text-align: center; cursor: pointer; position: relative;
+      border-radius: 14px; padding: 6px 4px; background: rgba(10,24,16,0.22); transition: transform 0.12s;
     }
-    .kit-card:hover { transform: translateY(-2px); }
-    .kit-card.selected { outline: 2px solid var(--accent); background: rgba(0,255,135,0.12); }
-    .role-badge {
-      position: absolute; top: 2px; left: 4px; z-index: 2;
-      width: 20px; height: 20px; border-radius: 50%; font-size: 0.7rem; font-weight: 900;
-      display: grid; place-items: center; background: #180624; color: var(--accent); border: 1.5px solid var(--accent);
-    }
-    .role-badge.vc { color: #7dd3fc; border-color: #7dd3fc; }
-    .ep-tag {
-      position: absolute; top: 2px; right: 2px; z-index: 2;
-      background: rgba(18,6,36,0.88); color: var(--accent); border-radius: 6px;
-      padding: 1px 5px; font-size: 0.62rem; font-weight: 800;
-    }
-    .flag-dot { position: absolute; bottom: 44px; left: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 1.5px solid #160924; }
-    .flag-dot.bad { background: var(--danger); }
-    .kit-img { width: 52px; height: 56px; object-fit: contain; display: block; margin: 0 auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
-    .name-plate {
-      background: #fff; color: #24062b; font-weight: 800; font-size: 0.72rem;
-      border-radius: 6px 6px 0 0; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .sub-plate {
-      background: #37003c; color: var(--accent); font-weight: 700; font-size: 0.64rem;
-      border-radius: 0 0 6px 6px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .sub-plate span { color: #e9dcf7; font-weight: 600; }
+    .p-card:hover { transform: translateY(-2px); }
+    .p-card.selected { outline: 2px solid var(--accent); background: rgba(0,255,135,0.16); }
+    .p-card.swap-target { outline: 2px dashed var(--warn); background: rgba(245,158,11,0.2); }
 
-    @media (max-width: 600px) {
-      .kit-card { flex: 0 1 68px; }
-      .kit-img { width: 38px; height: 42px; }
-      .name-plate { font-size: 0.62rem; }
-      .sub-plate { font-size: 0.56rem; }
-      .row { gap: 4px; }
+    .top-tags { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 3px; min-height: 20px; }
+    .ep-pill { background: #140622; color: var(--accent); font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+    .role-pill { width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: 900; display: grid; place-items: center; background: #140622; color: var(--accent); border: 1.5px solid var(--accent); }
+    .role-pill.vc { color: var(--sky); border-color: var(--sky); }
+
+    .kit { width: 62px; height: 64px; object-fit: contain; display: block; margin: 0 auto 4px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
+    .p-name { background: #fff; color: #220629; font-weight: 900; font-size: 0.84rem; border-radius: 7px 7px 0 0; padding: 3px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub { background: #37003c; color: var(--accent); font-weight: 700; font-size: 0.74rem; border-radius: 0 0 7px 7px; padding: 3px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub span { color: #efe4fa; font-weight: 600; }
+
+    .flag { position: absolute; top: 30px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--warn); border: 2px solid #140622; }
+    .flag.bad { background: var(--danger); }
+
+    @media (max-width: 640px) {
+      .p-card { flex: 0 1 82px; padding: 5px 2px; }
+      .kit { width: 46px; height: 48px; }
+      .p-name { font-size: 0.74rem; }
+      .p-sub { font-size: 0.66rem; }
+      .row { gap: 5px; }
     }
 
-    .bench-panel {
-      margin-top: 10px; background: linear-gradient(180deg, #4b1263 0%, #2c0a3d 100%);
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 10px;
+    .bench {
+      margin-top: 10px; background: linear-gradient(180deg, #421058, #270936);
+      border: 1px solid var(--line); border-radius: 16px; padding: 12px;
     }
-    .bench-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
-    .bench-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .bench-pos { text-align: center; font-size: 0.68rem; color: #e7d6f7; font-weight: 800; margin-bottom: 3px; }
-    .bench-grid .kit-card { flex: none; width: 100%; }
+    .bench-top { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.92rem; margin-bottom: 10px; }
+    .bench-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .bench-slot { text-align: center; }
+    .bench-lbl { font-size: 0.76rem; font-weight: 800; color: #e9d7fb; margin-bottom: 4px; }
+    .bench-grid .p-card { flex: none; width: 100%; }
 
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .hidden { display: none; }
-    pre { background: var(--panel-2); padding: 10px; border-radius: 10px; overflow: auto; font-size: 0.8rem; }
+    pre { background: var(--panel-2); padding: 12px; border-radius: 10px; overflow: auto; font-size: 0.84rem; }
 
     /* قائمة منبثقة لبطاقة اللاعب */
-    .sheet-backdrop {
-      position: fixed; inset: 0; background: rgba(6,2,12,0.72); backdrop-filter: blur(4px);
-      display: none; align-items: flex-end; justify-content: center; z-index: 50;
-    }
-    .sheet-backdrop.open { display: flex; }
+    .backdrop { position: fixed; inset: 0; background: rgba(6,2,12,0.74); display: none; align-items: flex-end; justify-content: center; z-index: 60; }
+    .backdrop.open { display: flex; }
     .sheet {
-      width: 100%; max-width: 680px; max-height: 88vh; overflow: auto;
-      background: #230d3a; border-top: 2px solid var(--accent); border-radius: 20px 20px 0 0;
-      padding: 16px; box-shadow: 0 -12px 40px rgba(0,0,0,0.6);
+      width: 100%; max-width: 640px; max-height: 88vh; overflow: auto;
+      background: #220c38; border-top: 2px solid var(--accent); border-radius: 20px 20px 0 0; padding: 16px;
     }
-    .sheet-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-    .sheet-identity { display: flex; gap: 12px; align-items: center; }
-    .sheet-identity img { width: 64px; height: 74px; object-fit: cover; border-radius: 12px; background: rgba(255,255,255,0.08); }
-    .kv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-    @media (max-width: 520px) { .kv-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kv { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
-    .kv .k { font-size: 0.68rem; color: var(--muted); }
-    .kv .v { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
-    .sheet-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
-    .ai-note { background: rgba(0,255,135,0.08); border: 1px solid rgba(0,255,135,0.3); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; line-height: 1.6; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sheet-person { display: flex; gap: 12px; align-items: center; }
+    .sheet-person img { width: 68px; height: 76px; border-radius: 12px; object-fit: cover; background: rgba(255,255,255,0.08); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px; }
+    .stat .k { font-size: 0.72rem; color: var(--muted); }
+    .stat .v { font-size: 0.98rem; font-weight: 800; margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .note { background: rgba(0,255,135,0.08); border: 1px solid rgba(0,255,135,0.3); border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.6; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="fpl-header">
-      <div class="header-top">
-        <div>
-          <h1>Pick Team — FPL Radar v2 Pro</h1>
-          <p id="subInfo">جارٍ تحميل التقرير...</p>
-        </div>
-        <div class="pills">
-          <span class="pill" id="squadPill">0/15</span>
-          <span class="pill" id="compPill">-</span>
-          <span class="pill" id="formPill">4-5-1</span>
-          <span class="pill" id="dlPill">-</span>
-        </div>
+    <header class="top">
+      <div>
+        <h1>FPL Radar v2 — Rival Rank Edition</h1>
+        <div class="sub" id="sub">جارٍ التحميل...</div>
       </div>
-      <div class="chips-grid" id="chipsBox"></div>
+      <div class="badges">
+        <span class="badge" id="sqBadge">0/15</span>
+        <span class="badge" id="compBadge">-</span>
+        <span class="badge" id="formBadge">4-5-1</span>
+        <span class="badge" id="dlBadge">-</span>
+      </div>
     </header>
 
-    <div class="view-bar">
-      <div class="seg" id="mainNav">
-        <button class="active" data-tab="pitchTab">Pitch</button>
-        <button data-tab="listTab">List</button>
-        <button data-tab="rivalTab">Rival XI</button>
-        <button data-tab="syncTab">Sync</button>
-        <button data-tab="aiTab">AI & News</button>
+    <div class="bar">
+      <div class="tabs" id="tabs">
+        <button class="active" data-tab="pitchTab">التشكيلة</button>
+        <button data-tab="rivalTab">المنافس (15)</button>
+        <button data-tab="syncTab">المزامنة</button>
+        <button data-tab="aiTab">التحليل والأخبار</button>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn" id="toggleOppBtn">Opp: Next</button>
-        <button class="btn" id="openSheetBtn">بطاقة اللاعب</button>
+        <button class="btn" id="metricBtn">عرض: EP / الخصم</button>
         <button class="btn" id="resetBtn">إعادة للأصل</button>
       </div>
     </div>
 
-    <section class="meta-strip">
-      <div class="m-box"><div class="k">الخزينة / FT</div><div class="v" id="bankVal">-</div></div>
-      <div class="m-box"><div class="k">EP الأساسي (مع C)</div><div class="v" id="epXiVal">-</div></div>
-      <div class="m-box"><div class="k">الكابتن / النائب</div><div class="v" id="capVal">-</div></div>
-      <div class="m-box"><div class="k">الخلاصة</div><div class="v" id="verdictVal">-</div></div>
+    <section class="kpi">
+      <div class="box"><div class="k">EP الأساسي (مع C)</div><div class="v" id="epXi">-</div></div>
+      <div class="box"><div class="k">الفارق مع المنافس</div><div class="v" id="gapVal">-</div></div>
+      <div class="box"><div class="k">الكابتن / النائب</div><div class="v" id="capVal">-</div></div>
+      <div class="box"><div class="k">الخزينة / FT</div><div class="v" id="bankVal">-</div></div>
     </section>
+
+    <div class="banner" id="swapBanner">
+      <span id="swapText">اختر لاعباً لتبديله...</span>
+      <button class="btn" id="cancelSwapBtn">إلغاء</button>
+    </div>
 
     <section id="pitchTab">
       <div class="pitch">
-        <div class="pitch-brand">Fantasy Premier League Radar</div>
         <div class="row" id="rowGK"></div>
         <div class="row" id="rowDEF"></div>
         <div class="row" id="rowMID"></div>
         <div class="row" id="rowFWD"></div>
       </div>
-
-      <div class="bench-panel">
-        <div class="bench-head">
-          <span>Substitutes (الدكة)</span>
-          <span id="epBenchVal">EP: 0.0</span>
+      <div class="bench">
+        <div class="bench-top">
+          <span>الدكة (أولوية التبديل 1 → 4)</span>
+          <span id="epBench">EP: 0.0</span>
         </div>
         <div class="bench-grid" id="rowBench"></div>
       </div>
     </section>
 
-    <section id="listTab" class="hidden">
-      <div class="card">
-        <h3>قائمة اللاعبين (15)</h3>
-        <div id="listContainer"></div>
-      </div>
-    </section>
-
     <section id="rivalTab" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
           <div>
-            <h3 style="margin:0;">خطة المحلل المنافس (مستقلة)</h3>
-            <div id="rivalMeta" style="color:var(--muted); font-size:0.82rem;">-</div>
+            <h3 style="margin:0;">خطة المحلل المنافس (11 أساسياً + 4 دكة)</h3>
+            <div id="rivalMeta" style="color:var(--muted); font-size:0.86rem; margin-top:2px;">-</div>
           </div>
           <button class="btn primary" id="adoptRivalBtn">اعتماد تشكيلة المحلل</button>
         </div>
         <div class="pitch">
-          <div class="row" id="rivalGK"></div>
-          <div class="row" id="rivalDEF"></div>
-          <div class="row" id="rivalMID"></div>
-          <div class="row" id="rivalFWD"></div>
+          <div class="row" id="rGK"></div>
+          <div class="row" id="rDEF"></div>
+          <div class="row" id="rMID"></div>
+          <div class="row" id="rFWD"></div>
         </div>
+        <div class="bench">
+          <div class="bench-top"><span>دكة المحلل المنافس</span><span id="rBenchEp">EP: 0.0</span></div>
+          <div class="bench-grid" id="rBench"></div>
+        </div>
+        <div id="diffBox" style="margin-top:12px; font-size:0.88rem; color:var(--muted);"></div>
       </div>
     </section>
 
     <section id="syncTab" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <h3 style="margin:0;">مطابقة اللعبة والتصدير</h3>
+          <h3 style="margin:0;">التغييرات الواجب نقلها إلى FPL</h3>
           <div style="display:flex; gap:6px;">
-            <button class="btn primary" id="copyPlanBtn">نسخ الخطة</button>
-            <button class="btn" id="downloadJsonBtn">تنزيل team.json</button>
+            <button class="btn primary" id="copyBtn">نسخ الخطة</button>
+            <button class="btn" id="dlJsonBtn">تنزيل team.json</button>
           </div>
         </div>
-        <ul id="diffList"></ul>
-        <pre id="planPreview"></pre>
+        <ul id="changesList"></ul>
+        <pre id="syncJson"></pre>
       </div>
     </section>
 
     <section id="aiTab" class="hidden">
       <div class="card">
-        <h3>تحليل الذكاء الاصطناعي</h3>
-        <p id="aiVerdictFull" style="white-space:pre-line; margin:0;"></p>
+        <h3>خلاصة الصدارة</h3>
+        <p id="aiText" style="margin:0; line-height:1.7; white-space:pre-line;"></p>
       </div>
       <div class="card">
         <h3>المخاطر والامتثال</h3>
-        <ul id="risksList"></ul>
+        <ul id="risks"></ul>
       </div>
       <div class="card">
         <h3>أخبار ومصادر</h3>
-        <div id="newsFeedBox">لا توجد أخبار محملة.</div>
+        <div id="newsBox">-</div>
       </div>
     </section>
   </div>
 
   <!-- قائمة منبثقة لبطاقة اللاعب -->
-  <div class="sheet-backdrop" id="sheetBackdrop">
-    <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-top">
-        <div class="sheet-identity">
+  <div class="backdrop" id="backdrop">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-person">
           <img id="shImg" src="" alt="" />
           <div>
-            <div id="shName" style="font-size:1.05rem; font-weight:800;">-</div>
-            <div id="shSub" style="font-size:0.8rem; color:var(--muted);">-</div>
+            <div id="shName" style="font-size:1.1rem; font-weight:900;">-</div>
+            <div id="shSub" style="font-size:0.84rem; color:var(--muted);">-</div>
           </div>
         </div>
-        <button class="btn" id="closeSheetBtn">إغلاق</button>
+        <button class="btn" id="closeSheet">إغلاق</button>
       </div>
-
-      <div class="kv-grid" id="shGrid"></div>
-
-      <div class="sheet-actions">
-        <button class="btn primary" id="shSwapModeBtn">تبديل مع لاعب آخر</button>
-        <button class="btn" id="shCapBtn">تعيين كابتن (C)</button>
-        <button class="btn" id="shVcBtn">تعيين نائب (V)</button>
-        <button class="btn" id="shSearchBtn">بحث أخبار اللاعب</button>
+      <div class="stats" id="shStats"></div>
+      <div class="actions">
+        <button class="btn swap-on" id="startSwapBtn">تبديل مع لاعب آخر</button>
+        <button class="btn primary" id="setCapBtn">كابتن (C)</button>
+        <button class="btn" id="setVcBtn">نائب (V)</button>
+        <button class="btn" id="newsSearchBtn">أخبار اللاعب</button>
       </div>
-
-      <div class="ai-note" id="shAnalysis">-</div>
+      <div class="note" id="shNote">-</div>
     </div>
   </div>
 
   <script>
-    const STORAGE_PREFIX = "fpl_radar_v2_fpl_ui_v1";
-    let report = null, baseStarters = [], starterIds = [], benchIds = [], capId = null, vcId = null, selectedId = null, showScoreSub = false;
+    const KEY_PREFIX = "fpl_radar_v2_rival_v3";
+    let report = null, baseStarters = [], starterIds = [], benchIds = [], capId = null, vcId = null;
+    let activeId = null, swapSourceId = null, showScore = false;
 
-    const storageKey = () => `${STORAGE_PREFIX}_${report?.deadline?.event_id ?? "gw"}`;
-    const byId = s => {
+    const key = () => `${KEY_PREFIX}_${report?.deadline?.event_id ?? "gw"}`;
+    const mapOf = arr => {
       const m = new Map();
-      (s || []).forEach(p => { if (p && p.id != null && !m.has(p.id)) m.set(p.id, p); });
+      (arr || []).forEach(p => { if (p && p.id != null && !m.has(p.id)) m.set(p.id, p); });
       return m;
     };
-    const getEp = p => Number(p.ep_next ?? 0);
-    const getScore = p => Number(p.score ?? p.ep_next ?? 0);
+    const ep = p => Number(p?.ep_next ?? 0);
+    const sc = p => Number(p?.score ?? p?.ep_next ?? 0);
 
-    function normalizeLineup(squad, sIds, bIds) {
-      const map = byId(squad);
-      const all = Array.from(map.keys());
-      const cleanS = [], used = new Set();
-      const tryAdd = id => {
-        if (cleanS.length >= 11 || used.has(id)) return;
-        const p = map.get(id);
-        if (!p) return;
-        if (p.pos === 1 && cleanS.some(x => x.pos === 1)) return;
-        if (p.pos === 4 && cleanS.filter(x => x.pos === 4).length >= 3) return;
-        cleanS.push(p); used.add(id);
+    function validFormation(starters) {
+      const c = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      starters.forEach(p => { c[p.pos] = (c[p.pos] || 0) + 1; });
+      return c[1] === 1 && c[2] >= 3 && c[2] <= 5 && c[3] >= 3 && c[3] <= 5 && c[4] >= 1 && c[4] <= 3;
+    }
+
+    function normalize(squad, sIds, bIds) {
+      const m = mapOf(squad);
+      const all = Array.from(m.keys());
+      const starters = [], used = new Set();
+      const add = id => {
+        if (starters.length >= 11 || used.has(id) || !m.has(id)) return;
+        const p = m.get(id);
+        if (p.pos === 1 && starters.some(x => x.pos === 1)) return;
+        if (p.pos === 4 && starters.filter(x => x.pos === 4).length >= 3) return;
+        starters.push(p); used.add(id);
       };
-      for (const id of (sIds || [])) tryAdd(id);
-      for (const id of [...(bIds || []), ...all]) tryAdd(id);
-      const cleanB = [];
+      for (const id of (sIds || [])) add(id);
+      for (const id of [...(bIds || []), ...all]) add(id);
+      const bench = [];
       for (const id of [...(bIds || []), ...all]) {
-        if (cleanB.length >= 4) break;
-        if (!used.has(id) && map.has(id)) { cleanB.push(map.get(id)); used.add(id); }
+        if (bench.length >= 4) break;
+        if (!used.has(id) && m.has(id)) { bench.push(m.get(id)); used.add(id); }
       }
       const c = { 2: 0, 3: 0, 4: 0 };
-      cleanS.forEach(p => { if (c[p.pos] !== undefined) c[p.pos]++; });
-      return { starters: cleanS, bench: cleanB, formation: `${c[2]}-${c[3]}-${c[4]}` };
+      starters.forEach(p => { if (c[p.pos] !== undefined) c[p.pos]++; });
+      return { starters, bench, formation: `${c[2]}-${c[3]}-${c[4]}` };
     }
 
-    function saveLocal() {
-      localStorage.setItem(storageKey(), JSON.stringify({ starterIds, benchIds, capId, vcId }));
+    function save() {
+      localStorage.setItem(key(), JSON.stringify({ starterIds, benchIds, capId, vcId }));
     }
 
-    function openSheet(id) {
-      selectedId = id;
-      const p = byId(report.squad).get(id);
+    function executeSwap(targetId) {
+      if (!swapSourceId || swapSourceId === targetId) { swapSourceId = null; render(); return; }
+      const m = mapOf(report.squad);
+      const a = m.get(swapSourceId), b = m.get(targetId);
+      if (!a || !b) { swapSourceId = null; render(); return; }
+
+      const aInS = starterIds.includes(swapSourceId);
+      const bInS = starterIds.includes(targetId);
+
+      let nextS = [...starterIds], nextB = [...benchIds];
+      if (aInS !== bInS) {
+        nextS = nextS.map(id => id === swapSourceId ? targetId : (id === targetId ? swapSourceId : id));
+        nextB = nextB.map(id => id === targetId ? swapSourceId : (id === swapSourceId ? targetId : id));
+      } else if (!aInS && !bInS) {
+        const i = nextB.indexOf(swapSourceId), j = nextB.indexOf(targetId);
+        if (i !== -1 && j !== -1) [nextB[i], nextB[j]] = [nextB[j], nextB[i]];
+      }
+
+      const nextStarterObjs = nextS.map(id => m.get(id)).filter(Boolean);
+      if (aInS !== bInS && !validFormation(nextStarterObjs)) {
+        alert("هذا التبديل يخالف قوانين FPL (يلزم 1 حارس، 3–5 دفاع، 3–5 وسط، 1–3 هجوم).");
+        swapSourceId = null;
+        render();
+        return;
+      }
+
+      starterIds = nextS;
+      benchIds = nextB;
+      if (capId === swapSourceId && !starterIds.includes(capId)) capId = targetId;
+      if (vcId === swapSourceId && !starterIds.includes(vcId)) vcId = targetId;
+      swapSourceId = null;
+      activeId = targetId;
+      save();
+      render();
+    }
+
+    function openCard(id) {
+      activeId = id;
+      const p = mapOf(report.squad).get(id);
       if (!p) return;
-      const inStarter = starterIds.includes(id);
       document.getElementById("shImg").src = p.photo_url || p.jersey_url || "";
       document.getElementById("shName").textContent = p.name;
-      document.getElementById("shSub").textContent = `${p.pos_label || ""} • ${p.team_short || ""} • ${inStarter ? "أساسي" : "دكة"}`;
-      document.getElementById("shGrid").innerHTML = [
-        ["EP", getEp(p).toFixed(1)],
-        ["Score (S)", getScore(p).toFixed(2)],
-        ["Total Pts", p.total_points ?? "—"],
-        ["Form", p.form ?? "—"],
-        ["Chance", `${p.chance ?? 100}%`],
-        ["Price", `£${p.price}`],
-        ["Next Opp", `${p.next_opp || "—"} (${p.fdr ?? "-"})`],
+      document.getElementById("shSub").textContent = `${p.pos_label} • ${p.team_short} • ${starterIds.includes(id) ? "أساسي" : "دكة"}`;
+      document.getElementById("shStats").innerHTML = [
+        ["EP", ep(p).toFixed(1)],
+        ["Score (S)", sc(p).toFixed(2)],
+        ["النقاط", p.total_points ?? "—"],
+        ["الفورم", p.form ?? "—"],
+        ["الجاهزية", `${p.chance ?? 100}%`],
+        ["السعر", `£${p.price}`],
+        ["الخصم", `${p.next_opp || "—"} (${p.fdr ?? "-"})`],
         ["xG / xA", `${p.xg ?? 0} / ${p.xa ?? 0}`],
-      ].map(([k, v]) => `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
-
-      const statusNote = p.status && p.status !== "a" ? `تنبيه: ${p.status_label || p.status}. ` : "";
-      document.getElementById("shAnalysis").textContent =
-        `${statusNote}تحليل ذاتي: مؤشر الرادار ${getScore(p).toFixed(2)} مقابل EP ${getEp(p).toFixed(1)} في مواجهة ${p.next_opp || "—"} (FDR ${p.fdr ?? 3}). ${p.news || ""}`;
-      document.getElementById("sheetBackdrop").classList.add("open");
+      ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+      document.getElementById("shNote").textContent =
+        `${p.status_label || ""} ${p.news ? "— " + p.news : ""} | تقييم الصدارة: ${sc(p).toFixed(2)}`.trim();
+      document.getElementById("backdrop").classList.add("open");
       render();
     }
 
-    function closeSheet() {
-      document.getElementById("sheetBackdrop").classList.remove("open");
-    }
-
-    function swapWith(targetId) {
-      if (!selectedId || selectedId === targetId) return;
-      const aS = starterIds.includes(selectedId), bS = starterIds.includes(targetId);
-      if (aS !== bS) {
-        starterIds = starterIds.map(x => x === selectedId ? targetId : (x === targetId ? selectedId : x));
-        benchIds = benchIds.map(x => x === targetId ? selectedId : (x === selectedId ? targetId : x));
-      } else if (!aS && !bS) {
-        const i = benchIds.indexOf(selectedId), j = benchIds.indexOf(targetId);
-        if (i !== -1 && j !== -1) [benchIds[i], benchIds[j]] = [benchIds[j], benchIds[i]];
-      }
-      const norm = normalizeLineup(report.squad, starterIds, benchIds);
-      starterIds = norm.starters.map(p => p.id);
-      benchIds = norm.bench.map(p => p.id);
-      selectedId = targetId;
-      saveLocal();
-      render();
-    }
-
-    function kitCard(p, { role = null, interactive = true } = {}) {
+    function cardEl(p, { role = null, interactive = true } = {}) {
       const el = document.createElement("div");
-      el.className = "kit-card" + (interactive && selectedId === p.id ? " selected" : "");
+      const isSwapSrc = interactive && swapSourceId === p.id;
+      const isSwapTgt = interactive && swapSourceId && swapSourceId !== p.id;
+      el.className = "p-card" + (isSwapSrc ? " selected" : "") + (isSwapTgt ? " swap-target" : "");
       el.onclick = () => {
         if (!interactive) return;
-        if (document.getElementById("sheetBackdrop").classList.contains("open") && selectedId !== p.id) {
-          swapWith(p.id);
-          closeSheet();
-        } else {
-          openSheet(p.id);
-        }
+        if (swapSourceId) executeSwap(p.id);
+        else openCard(p.id);
       };
-      el.insertAdjacentHTML("beforeend", `<span class="ep-tag">EP ${getEp(p).toFixed(1)}</span>`);
-      if (role === "C") el.insertAdjacentHTML("beforeend", `<span class="role-badge">C</span>`);
-      else if (role === "V") el.insertAdjacentHTML("beforeend", `<span class="role-badge vc">V</span>`);
-      const chance = Number(p.chance ?? 100);
-      if (p.status && p.status !== "a") el.insertAdjacentHTML("beforeend", `<span class="flag-dot bad"></span>`);
-      else if (chance < 75) el.insertAdjacentHTML("beforeend", `<span class="flag-dot"></span>`);
+
+      const tags = document.createElement("div");
+      tags.className = "top-tags";
+      tags.innerHTML = `<span class="ep-pill">EP ${ep(p).toFixed(1)}</span>` +
+        (role ? `<span class="role-pill ${role === "V" ? "vc" : ""}">${role}</span>` : `<span></span>`);
+      el.appendChild(tags);
+
+      if (p.status && p.status !== "a") el.insertAdjacentHTML("beforeend", `<span class="flag bad"></span>`);
+      else if (Number(p.chance ?? 100) < 75) el.insertAdjacentHTML("beforeend", `<span class="flag"></span>`);
 
       const img = document.createElement("img");
-      img.className = "kit-img";
+      img.className = "kit";
       img.src = p.jersey_url || p.photo_url || "";
-      img.alt = p.name || "";
+      img.alt = p.name;
       img.onerror = () => { if (p.photo_url && img.src !== p.photo_url) img.src = p.photo_url; else img.style.visibility = "hidden"; };
       el.appendChild(img);
 
-      const subText = showScoreSub
-        ? `S ${getScore(p).toFixed(2)} <span>• £${p.price}</span>`
-        : `${p.next_opp || "—"} <span>• FDR ${p.fdr ?? 3}</span>`;
-      el.insertAdjacentHTML("beforeend", `<div class="name-plate">${p.name}</div><div class="sub-plate">${subText}</div>`);
+      const sub = showScore ? `S ${sc(p).toFixed(2)} <span>• £${p.price}</span>` : `${p.next_opp || "—"} <span>• FDR ${p.fdr ?? 3}</span>`;
+      el.insertAdjacentHTML("beforeend", `<div class="p-name">${p.name}</div><div class="p-sub">${sub}</div>`);
       return el;
     }
 
+    function fmtLocalDeadline(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString("ar-DZ", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
     function render() {
-      const squad = report.squad || [], map = byId(squad);
-      const norm = normalizeLineup(squad, starterIds, benchIds);
+      const squad = report.squad || [], m = mapOf(squad);
+      const norm = normalize(squad, starterIds, benchIds);
       const comp = report.compliance || {}, dl = report.deadline || {};
 
-      document.getElementById("subInfo").textContent = `GW${dl.event_id || 18} • Deadline ${(dl.deadline_time || "").slice(0, 16).replace("T", " ")}`;
-      const sp = document.getElementById("squadPill");
-      sp.textContent = `${squad.length}/15`;
-      sp.className = "pill " + (squad.length === 15 ? "ok" : "bad");
-      const cp = document.getElementById("compPill");
-      cp.textContent = comp.status || "-";
-      cp.className = "pill " + (comp.status === "PASS" ? "ok" : "bad");
-      document.getElementById("formPill").textContent = norm.formation;
-      document.getElementById("dlPill").textContent = `${dl.hours_left ?? "-"}h`;
+      document.getElementById("sub").textContent = `الجولة ${dl.event_id || 18} • الإغلاق: ${fmtLocalDeadline(dl.deadline_time)}`;
+      const sqB = document.getElementById("sqBadge");
+      sqB.textContent = `${squad.length}/15`; sqB.className = "badge " + (squad.length === 15 ? "ok" : "bad");
+      const cB = document.getElementById("compBadge");
+      cB.textContent = comp.status || "-"; cB.className = "badge " + (comp.status === "PASS" ? "ok" : "bad");
+      document.getElementById("formBadge").textContent = norm.formation;
+      document.getElementById("dlBadge").textContent = `${dl.hours_left ?? "-"}س`;
 
-      const chips = report.chips || {};
-      document.getElementById("chipsBox").innerHTML = [
-        ["bench_boost", "Bench Boost"], ["triple_captain", "Triple Captain"], ["wildcard", "Wildcard"], ["free_hit", "Free Hit"]
-      ].map(([k, lbl]) => `<div class="chip-card ${chips[k] ? "on" : ""}"><div class="n">${lbl}</div><div class="s">${chips[k] ? "Available" : "Unavailable"}</div></div>`).join("");
+      const capEp = ep(m.get(capId));
+      const epXi = norm.starters.reduce((s, p) => s + ep(p), 0) + capEp;
+      const epBench = norm.bench.reduce((s, p) => s + ep(p), 0);
 
-      const capEp = getEp(map.get(capId) || {});
-      const epXi = norm.starters.reduce((s, p) => s + getEp(p), 0) + capEp;
-      const epBench = norm.bench.reduce((s, p) => s + getEp(p), 0);
+      const rival = report.analyst_squad || [];
+      const rNorm = normalize(rival, rival.map(p => p.id), []);
+      const rRanked = [...rNorm.starters].sort((a, b) => sc(b) - sc(a));
+      const rCapEp = ep(rRanked[0]);
+      const rEpXi = rNorm.starters.reduce((s, p) => s + ep(p), 0) + rCapEp;
+      const gap = (epXi - rEpXi).toFixed(1);
+
+      document.getElementById("epXi").textContent = epXi.toFixed(1);
+      document.getElementById("gapVal").textContent = `${gap > 0 ? "+" : ""}${gap} EP`;
+      document.getElementById("capVal").textContent = `${m.get(capId)?.name || "-"} / ${m.get(vcId)?.name || "-"}`;
       document.getElementById("bankVal").textContent = `£${Number(report.bank_millions ?? 0).toFixed(1)}m • ${report.free_transfers ?? 0} FT`;
-      document.getElementById("epXiVal").textContent = `${epXi.toFixed(1)} (مع C)`;
-      document.getElementById("epBenchVal").textContent = `EP: ${epBench.toFixed(1)}`;
-      document.getElementById("capVal").textContent = `${map.get(capId)?.name || "-"} / ${map.get(vcId)?.name || "-"}`;
-      document.getElementById("verdictVal").textContent = report.decision_engine?.analysis_summary?.verdict || "-";
+      document.getElementById("epBench").textContent = `EP: ${epBench.toFixed(1)}`;
+
+      const sb = document.getElementById("swapBanner");
+      sb.classList.toggle("show", Boolean(swapSourceId));
+      if (swapSourceId) document.getElementById("swapText").textContent = `وضع التبديل نشط لـ ${m.get(swapSourceId)?.name} — اضغط على لاعب آخر.`;
 
       const rows = { 1: "rowGK", 2: "rowDEF", 3: "rowMID", 4: "rowFWD" };
       Object.values(rows).forEach(id => { document.getElementById(id).innerHTML = ""; });
       norm.starters.forEach(p => {
         const role = p.id === capId ? "C" : (p.id === vcId ? "V" : null);
-        document.getElementById(rows[p.pos] || "rowMID").appendChild(kitCard(p, { role }));
+        document.getElementById(rows[p.pos] || "rowMID").appendChild(cardEl(p, { role }));
       });
 
       const bBox = document.getElementById("rowBench");
       bBox.innerHTML = "";
-      norm.bench.slice(0, 4).forEach(p => {
+      norm.bench.slice(0, 4).forEach((p, idx) => {
         const col = document.createElement("div");
-        col.innerHTML = `<div class="bench-pos">${p.pos_label || ""}</div>`;
+        col.className = "bench-slot";
+        col.innerHTML = `<div class="bench-lbl">#${idx + 1} ${p.pos_label}</div>`;
         const role = p.id === capId ? "C" : (p.id === vcId ? "V" : null);
-        col.appendChild(kitCard(p, { role }));
+        col.appendChild(cardEl(p, { role }));
         bBox.appendChild(col);
       });
 
-      document.getElementById("listContainer").innerHTML = [...norm.starters, ...norm.bench].map((p, i) =>
-        `<div style="display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;" onclick="openSheet(${p.id})">
-          <span><b>${i + 1}. ${p.name}</b> (${p.pos_label} • ${p.next_opp})</span>
-          <span>EP ${getEp(p).toFixed(1)} • S ${getScore(p).toFixed(2)}</span>
-        </div>`
-      ).join("");
-
-      const rival = report.analyst_squad || [];
       if (rival.length) {
-        const rNorm = normalizeLineup(rival, rival.map(p => p.id), []);
-        const rRanked = [...rNorm.starters].sort((a, b) => getScore(b) - getScore(a));
-        const cmp = report.comparison || {};
-        document.getElementById("rivalMeta").textContent = `الخطة ${rNorm.formation} • EP: ${cmp.analyst_ep_total ?? "-"} مقابل قائمتك ${cmp.user_ep_total ?? "-"}`;
-        const rRows = { 1: "rivalGK", 2: "rivalDEF", 3: "rivalMID", 4: "rivalFWD" };
+        document.getElementById("rivalMeta").textContent = `الخطة ${rNorm.formation} • EP الأساسي (مع C): ${rEpXi.toFixed(1)}`;
+        const rRows = { 1: "rGK", 2: "rDEF", 3: "rMID", 4: "rFWD" };
         Object.values(rRows).forEach(id => { document.getElementById(id).innerHTML = ""; });
         rNorm.starters.forEach(p => {
           const role = p.id === rRanked[0]?.id ? "C" : (p.id === rRanked[1]?.id ? "V" : null);
-          document.getElementById(rRows[p.pos] || "rivalMID").appendChild(kitCard(p, { role, interactive: false }));
+          document.getElementById(rRows[p.pos] || "rMID").appendChild(cardEl(p, { role, interactive: false }));
         });
+        const rb = document.getElementById("rBench");
+        rb.innerHTML = "";
+        rNorm.bench.slice(0, 4).forEach((p, idx) => {
+          const col = document.createElement("div");
+          col.className = "bench-slot";
+          col.innerHTML = `<div class="bench-lbl">#${idx + 1} ${p.pos_label}</div>`;
+          col.appendChild(cardEl(p, { interactive: false }));
+          rb.appendChild(col);
+        });
+        document.getElementById("rBenchEp").textContent = `EP: ${rNorm.bench.reduce((s, p) => s + ep(p), 0).toFixed(1)}`;
+
+        const mySet = new Set(squad.map(p => p.id));
+        const diffs = rival.filter(p => !mySet.has(p.id)).slice(0, 5).map(p => p.name);
+        document.getElementById("diffBox").innerHTML = diffs.length
+          ? `<b>أبرز الفوارق الهجومية/التنافسية لدى المحلل:</b> ${diffs.join("، ")}`
+          : "قائمتك متطابقة مع المحلل.";
       }
 
       const outIds = baseStarters.filter(id => !starterIds.includes(id));
       const inIds = starterIds.filter(id => !baseStarters.includes(id));
-      const diffs = [];
+      const ch = [];
       for (let i = 0; i < Math.max(outIds.length, inIds.length); i++) {
-        diffs.push(`تبديل: ${map.get(inIds[i])?.name || "—"} مكان ${map.get(outIds[i])?.name || "—"}`);
+        ch.push(`تبديل: ${m.get(inIds[i])?.name || "—"} مكان ${m.get(outIds[i])?.name || "—"}`);
       }
-      diffs.push(`الكابتن: ${map.get(capId)?.name || "-"} | النائب: ${map.get(vcId)?.name || "-"}`);
-      document.getElementById("diffList").innerHTML = diffs.map(d => `<li>${d}</li>`).join("");
-      document.getElementById("planPreview").textContent = JSON.stringify({
+      ch.push(`الكابتن: ${m.get(capId)?.name || "-"} | النائب: ${m.get(vcId)?.name || "-"}`);
+      document.getElementById("changesList").innerHTML = ch.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("syncJson").textContent = JSON.stringify({
         formation: norm.formation,
-        captain: map.get(capId)?.name,
-        vice_captain: map.get(vcId)?.name,
+        captain: m.get(capId)?.name,
+        vice_captain: m.get(vcId)?.name,
         starters: norm.starters.map(p => p.name),
         bench: norm.bench.map(p => p.name)
       }, null, 2);
 
-      document.getElementById("aiVerdictFull").textContent = report.decision_engine?.analysis_summary?.ai_verdict || "-";
+      document.getElementById("aiText").textContent = report.decision_engine?.analysis_summary?.ai_verdict || "-";
       const risks = [...(comp.reasons || []), ...(report.risk_warnings || [])];
-      document.getElementById("risksList").innerHTML = (risks.length ? risks : ["لا توجد تحذيرات."]).map(r => `<li>${r}</li>`).join("");
+      document.getElementById("risks").innerHTML = (risks.length ? risks : ["لا توجد تحذيرات."]).map(r => `<li>${r}</li>`).join("");
       const feed = report.news_feed || [];
-      document.getElementById("newsFeedBox").innerHTML = feed.length
-        ? feed.map(n => `<div style="padding:6px 0;border-bottom:1px solid var(--line);"><b>${n.player}:</b> <a href="${n.link}" target="_blank" rel="noopener" style="color:var(--sky);">${n.title}</a></div>`).join("")
+      document.getElementById("newsBox").innerHTML = feed.length
+        ? feed.map(n => `<div style="padding:7px 0;border-bottom:1px solid var(--line);"><b>${n.player}:</b> <a href="${n.link}" target="_blank" rel="noopener" style="color:var(--sky);">${n.title}</a></div>`).join("")
         : "لا توجد أخبار محملة.";
     }
 
-    document.querySelectorAll("#mainNav button").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["pitchTab", "listTab", "rivalTab", "syncTab", "aiTab"].forEach(id => {
-          document.getElementById(id).classList.toggle("hidden", id !== btn.dataset.tab);
+    document.querySelectorAll("#tabs button").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("#tabs button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        ["pitchTab", "rivalTab", "syncTab", "aiTab"].forEach(id => {
+          document.getElementById(id).classList.toggle("hidden", id !== b.dataset.tab);
         });
       };
     });
-
-    document.getElementById("toggleOppBtn").onclick = () => {
-      showScoreSub = !showScoreSub;
-      document.getElementById("toggleOppBtn").textContent = showScoreSub ? "Opp: Score" : "Opp: Next";
+    document.getElementById("metricBtn").onclick = () => {
+      showScore = !showScore;
+      document.getElementById("metricBtn").textContent = showScore ? "عرض: Score / السعر" : "عرض: EP / الخصم";
       render();
     };
-    document.getElementById("openSheetBtn").onclick = () => { if (selectedId) openSheet(selectedId); };
-    document.getElementById("closeSheetBtn").onclick = closeSheet;
-    document.getElementById("sheetBackdrop").onclick = e => { if (e.target.id === "sheetBackdrop") closeSheet(); };
-    document.getElementById("shSwapModeBtn").onclick = () => { alert("اختر الآن لاعباً آخر من الملعب أو الدكة لتبديله معه."); };
-    document.getElementById("shCapBtn").onclick = () => { if (selectedId) { if (selectedId === vcId) vcId = capId; capId = selectedId; saveLocal(); openSheet(selectedId); } };
-    document.getElementById("shVcBtn").onclick = () => { if (selectedId && selectedId !== capId) { vcId = selectedId; saveLocal(); openSheet(selectedId); } };
-    document.getElementById("shSearchBtn").onclick = () => {
-      const p = byId(report.squad).get(selectedId);
+    document.getElementById("resetBtn").onclick = () => { localStorage.removeItem(key()); swapSourceId = null; init(); };
+    document.getElementById("cancelSwapBtn").onclick = () => { swapSourceId = null; render(); };
+    document.getElementById("closeSheet").onclick = () => document.getElementById("backdrop").classList.remove("open");
+    document.getElementById("backdrop").onclick = e => { if (e.target.id === "backdrop") e.currentTarget.classList.remove("open"); };
+    document.getElementById("startSwapBtn").onclick = () => {
+      swapSourceId = activeId;
+      document.getElementById("backdrop").classList.remove("open");
+      render();
+    };
+    document.getElementById("setCapBtn").onclick = () => {
+      if (!activeId) return;
+      if (activeId === vcId) vcId = capId;
+      capId = activeId; save(); openCard(activeId);
+    };
+    document.getElementById("setVcBtn").onclick = () => {
+      if (!activeId || activeId === capId) return;
+      vcId = activeId; save(); openCard(activeId);
+    };
+    document.getElementById("newsSearchBtn").onclick = () => {
+      const p = mapOf(report.squad).get(activeId);
       if (p) window.open(`https://www.google.com/search?q=${encodeURIComponent(p.name + " FPL injury news")}`, "_blank", "noopener");
     };
-    document.getElementById("resetBtn").onclick = () => { localStorage.removeItem(storageKey()); init(); };
     document.getElementById("adoptRivalBtn").onclick = () => {
       const rival = report.analyst_squad || [];
       if (rival.length < 11) return;
       const merged = [...rival];
       (report.squad || []).forEach(p => { if (!merged.some(x => x.id === p.id)) merged.push(p); });
       report.squad = merged.slice(0, 15);
-      const norm = normalizeLineup(report.squad, rival.map(p => p.id), []);
+      const norm = normalize(report.squad, rival.map(p => p.id), []);
       starterIds = norm.starters.map(p => p.id); benchIds = norm.bench.map(p => p.id);
-      capId = starterIds[0]; vcId = starterIds[1]; saveLocal(); render();
+      capId = starterIds[0]; vcId = starterIds[1]; save(); render();
     };
-    document.getElementById("copyPlanBtn").onclick = async () => {
-      const norm = normalizeLineup(report.squad, starterIds, benchIds);
-      const map = byId(report.squad);
-      await navigator.clipboard.writeText(`الخطة (${norm.formation})\nC: ${map.get(capId)?.name}\nVC: ${map.get(vcId)?.name}`);
+    document.getElementById("copyBtn").onclick = async () => {
+      const norm = normalize(report.squad, starterIds, benchIds);
+      const m = mapOf(report.squad);
+      await navigator.clipboard.writeText(`الخطة ${norm.formation}\nC: ${m.get(capId)?.name}\nVC: ${m.get(vcId)?.name}`);
       alert("تم نسخ الخطة.");
     };
-    document.getElementById("downloadJsonBtn").onclick = () => {
-      const norm = normalizeLineup(report.squad, starterIds, benchIds);
-      const map = byId(report.squad);
-      const payload = {
-        ...report,
-        captain_name: map.get(capId)?.name,
-        vice_captain_name: map.get(vcId)?.name,
-        players_preview: [...norm.starters.map(p => p.name), ...norm.bench.map(p => p.name)]
-      };
+    document.getElementById("dlJsonBtn").onclick = () => {
+      const norm = normalize(report.squad, starterIds, benchIds);
+      const m = mapOf(report.squad);
+      const out = { ...report, captain: m.get(capId)?.name, vice_captain: m.get(vcId)?.name, players: [...norm.starters, ...norm.bench].map(p => p.name) };
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-      a.download = "team.json";
-      a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+      a.download = "team.json"; a.click();
     };
 
     async function init() {
       const res = await fetch(`./latest_report.json?t=${Date.now()}`);
       report = await res.json();
       const lp = report.lineup_plan || {};
+      const squad = report.squad || [];
       baseStarters = lp.starters_ids || (lp.starters || []).map(p => p.id);
       const defBench = (lp.bench || []).map(p => p.id);
-      const squad = report.squad || [];
       const de = report.decision_engine || {};
       const defCap = squad.find(p => p.name === de.captain)?.id || baseStarters[0];
       const defVc = squad.find(p => p.name === de.vice_captain)?.id || baseStarters[1];
-      const saved = JSON.parse(localStorage.getItem(storageKey()) || "null");
+      const saved = JSON.parse(localStorage.getItem(key()) || "null");
       starterIds = saved?.starterIds || baseStarters;
       benchIds = saved?.benchIds || defBench;
       capId = saved?.capId || defCap;
       vcId = saved?.vcId || defVc;
-      selectedId = starterIds[0] || squad[0]?.id || null;
       render();
     }
 
-    init().catch(err => { document.getElementById("subInfo").textContent = "تعذر تحميل التقرير"; console.error(err); });
+    init().catch(err => { document.getElementById("sub").textContent = "تعذر تحميل التقرير"; console.error(err); });
   </script>
 </body>
 </html>
