@@ -1,706 +1,529 @@
 import json
 import os
-import re
-import unicodedata
-import xml.etree.ElementTree as ET
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
-FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/"
-USER_AGENT = "Mozilla/5.0 (compatible; PitchIQ/6.1; +https://ayoublbg.github.io)"
+BASE_URL = "https://fantasy.premierleague.com/api"
+USER_AGENT = "PitchIQ/2.0 (+https://ayoublbg.github.io)"
 
-POS_LABELS = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
-STATUS_LABELS = {
-    "a": "جاهز",
-    "d": "مشكوك في مشاركته",
-    "i": "مصاب",
-    "s": "موقوف",
-    "u": "غير متاح",
-    "n": "خارج القائمة",
-}
+USER_ENTRY_ID = int(os.getenv("FPL_ENTRY_ID", "11484432"))
+RIVAL_ENTRY_ID = int(os.getenv("FPL_RIVAL_ID", "11497611"))
+
+REPORT_PATH = Path(os.getenv("REPORT_PATH", "latest_report.json"))
+MEMORY_PATH = Path(os.getenv("MEMORY_PATH", "learning_memory.json"))
+
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
 
-def norm_text(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s or "")
-    s = "".join(ch for ch in s if not unicodedata.combining(ch))
-    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+def fetch_json(url: str, retries: int = 3, timeout: int = 20) -> Optional[Any]:
+    for attempt in range(retries):
+        try:
+            req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+            with urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError):
+            if attempt < retries - 1:
+                time.sleep(1.2 * (attempt + 1))
+    return None
 
 
-def fetch_json(url: str, timeout: int = 20):
-    req = Request(url, headers={"User-Agent": USER_AGENT})
-    with urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def load_json_file(path: Path, default):
+def load_json_file(path: Path, default: Dict[str, Any]) -> Dict[str, Any]:
     if not path.exists():
-        return default
+        return json.loads(json.dumps(default))
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        with path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else json.loads(json.dumps(default))
     except Exception:
-        return default
+        return json.loads(json.dumps(default))
 
 
-def build_team_maps(teams: list[dict]):
+def save_json_file(path: Path, payload: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
+def default_memory() -> Dict[str, Any]:
     return {
-        t["id"]: {
-            "short": t.get("short_name", ""),
-            "name": t.get("name", ""),
-            "code": t.get("code", 0),
-        }
-        for t in teams
+        "version": 1,
+        "weights": {
+            "availability": 1.0,
+            "stability": 1.0,
+            "fixtures": 1.0,
+            "differential": 1.0,
+        },
+        "stats": {
+            "evaluated_gws": 0,
+            "captain_hits": 0,
+            "captain_total": 0,
+            "transfer_regret_sum": 0.0,
+            "bench_waste_sum": 0.0,
+            "risk_alert_hits": 0,
+            "risk_alert_total": 0,
+        },
+        "last_error_type": "none",
+        "gw_records": {},
+        "pending_decisions": {},
     }
 
 
-def build_horizon_fixtures(fixtures: list[dict], start_event_id: int | None, horizon: int = 3):
-    opp_map = {}
-    if not start_event_id:
-        return opp_map
-    target_events = {start_event_id + i for i in range(horizon)}
+def detect_current_event(events: List[Dict[str, Any]]) -> Tuple[int, int]:
+    current_gw = None
+    next_gw = None
+    for ev in events:
+        if ev.get("is_current"):
+            current_gw = ev.get("id")
+        if ev.get("is_next"):
+            next_gw = ev.get("id")
+    if current_gw is None:
+        finished = [ev.get("id") for ev in events if ev.get("finished")]
+        current_gw = max(finished) if finished else 1
+    if next_gw is None:
+        next_gw = min(current_gw + 1, 38)
+    return int(current_gw), int(next_gw)
+
+
+def build_team_fixtures(
+    team_id: int,
+    fixtures: List[Dict[str, Any]],
+    teams_by_id: Dict[int, Dict[str, Any]],
+    start_gw: int,
+    horizon: int = 3,
+) -> List[Dict[str, Any]]:
+    upcoming = []
     for fx in fixtures:
         ev = fx.get("event")
-        if ev not in target_events:
+        if ev is None or ev < start_gw or ev >= start_gw + horizon:
             continue
-        h_id, a_id = fx.get("team_h"), fx.get("team_a")
-        h_diff, a_diff = fx.get("team_h_difficulty", 3), fx.get("team_a_difficulty", 3)
-        opp_map.setdefault(h_id, []).append((ev, a_id, True, int(h_diff or 3)))
-        opp_map.setdefault(a_id, []).append((ev, h_id, False, int(a_diff or 3)))
-    for tid in opp_map:
-        opp_map[tid].sort(key=lambda x: x[0])
-    return opp_map
+        if fx.get("team_h") == team_id:
+            opp = teams_by_id.get(fx.get("team_a"), {})
+            upcoming.append({
+                "gw": ev,
+                "opp": opp.get("short_name", "UNK"),
+                "is_home": True,
+                "fdr": fx.get("team_h_difficulty", 3),
+            })
+        elif fx.get("team_a") == team_id:
+            opp = teams_by_id.get(fx.get("team_h"), {})
+            upcoming.append({
+                "gw": ev,
+                "opp": opp.get("short_name", "UNK"),
+                "is_home": False,
+                "fdr": fx.get("team_a_difficulty", 3),
+            })
+    upcoming.sort(key=lambda x: x["gw"])
+    return upcoming
 
 
-def count_remaining_fixtures_in_gw(fixtures: list[dict], live_event_id: int | None) -> dict[int, int]:
-    rem = {}
-    if not live_event_id:
-        return rem
-    for fx in fixtures:
-        if fx.get("event") != live_event_id or fx.get("finished"):
-            continue
-        for k in ("team_h", "team_a"):
-            tid = fx.get(k)
-            if tid:
-                rem[tid] = rem.get(tid, 0) + 1
-    return rem
-
-
-def fetch_live_elements(event_id: int | None) -> dict[int, dict]:
-    if not event_id:
-        return {}
-    try:
-        data = fetch_json(f"https://fantasy.premierleague.com/api/event/{int(event_id)}/live/", timeout=14)
-        out = {}
-        for row in data.get("elements") or []:
-            eid = row.get("id")
-            st = row.get("stats") or {}
-            if eid is None:
-                continue
-            out[int(eid)] = {
-                "live_points": int(st.get("total_points") or 0),
-                "minutes": int(st.get("minutes") or 0),
-                "bonus": int(st.get("bonus") or 0),
-                "bps": int(st.get("bps") or 0),
-                "goals": int(st.get("goals_scored") or 0),
-                "assists": int(st.get("assists") or 0),
-                "yellow_cards": int(st.get("yellow_cards") or 0),
-                "red_cards": int(st.get("red_cards") or 0),
-            }
-        return out
-    except Exception:
-        return {}
-
-
-def fetch_entry_history(entry_id) -> dict:
-    if not entry_id:
-        return {"current": []}
-    try:
-        data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{int(entry_id)}/history/", timeout=14)
-        current = data.get("current") or []
-        return {
-            "current": [
-                {
-                    "event": r.get("event"),
-                    "points": r.get("points", 0),
-                    "total_points": r.get("total_points", 0),
-                    "rank": r.get("overall_rank"),
-                    "bench": r.get("points_on_bench", 0),
-                }
-                for r in current[-8:]
-            ]
-        }
-    except Exception:
-        return {"current": []}
-
-
-def compute_horizon_score(el: dict, fx_list: list, live_info: dict | None = None) -> tuple[float, float]:
-    ep_next = float(el.get("ep_next") or 0.0)
-    form = float(el.get("form") or 0.0)
-    ppg = float(el.get("points_per_game") or 0.0)
-    xg = float(el.get("expected_goals") or 0.0)
-    xa = float(el.get("expected_assists") or 0.0)
-    mins = int(el.get("minutes") or 0)
-    xgi_rate = (xg + xa) / max(1.0, mins / 90.0)
-
-    chance = el.get("chance_of_playing_next_round")
-    if chance is None:
-        chance = 100 if el.get("status") == "a" else 0
-    chance_factor = max(0.0, min(1.0, float(chance) / 100.0))
-    mins_factor = 0.60 if mins < 270 else (0.88 if mins < 630 else 1.0)
-
-    fdrs = [x[3] for x in fx_list[:3]] if fx_list else [3]
-    avg_fdr = sum(fdrs) / len(fdrs)
-    fdr_factor = max(0.72, min(1.25, 1.0 + (3.0 - avg_fdr) * 0.11))
-    status_penalty = 0.15 if el.get("status") not in ("a", None) else 1.0
-
-    ep_3gw = round(ep_next * (0.45 + 0.55 * fdr_factor), 2)
-    base = ep_next * 0.45 + ep_3gw * 0.25 + form * 0.15 + ppg * 0.10 + xgi_rate * 2.2
-    score = round(base * chance_factor * mins_factor * status_penalty, 2)
-    if live_info and live_info.get("minutes", 0) > 0 and live_info.get("bonus", 0) > 0:
-        score = round(score + 0.15, 2)
-    return score, ep_3gw
-
-
-def build_player_flags(el: dict, live_info: dict) -> list[str]:
-    flags = []
-    if live_info.get("red_cards", 0) > 0:
-        flags.append("إيقاف")
-    if live_info.get("yellow_cards", 0) > 0:
-        flags.append("بطاقة")
-    if live_info.get("goals", 0) > 0:
-        flags.append(f"هدف×{live_info['goals']}")
-    if live_info.get("assists", 0) > 0:
-        flags.append(f"أسيست×{live_info['assists']}")
-    if live_info.get("bonus", 0) > 0:
-        flags.append(f"بونص+{live_info['bonus']}")
-    if el.get("status") not in ("a", None):
-        flags.append(STATUS_LABELS.get(el.get("status"), "تنبيه"))
-    return flags
-
-
-def serialize_player(
-    el: dict, teams_map: dict, horizon_map: dict, live_map: dict, rem_fx_map: dict,
-    multiplier: int = 1, is_captain: bool = False, is_vice_captain: bool = False,
-):
-    pid = el["id"]
-    tid = el["team"]
-    t_info = teams_map.get(tid, {"short": "", "name": "", "code": 0})
-    fx_list = horizon_map.get(tid, [])
-    if fx_list:
-        _, opp_id, is_home, fdr = fx_list[0]
-        opp_short = teams_map.get(opp_id, {}).get("short", "—")
-        next_opp = f"{opp_short} ({'H' if is_home else 'A'})"
-        fdr_3gw = round(sum(x[3] for x in fx_list[:3]) / len(fx_list[:3]), 1)
-        upcoming = [
-            f"{teams_map.get(oid, {}).get('short', '—')}({'H' if ih else 'A'})"
-            for _, oid, ih, _ in fx_list[:3]
-        ]
-    else:
-        fdr, fdr_3gw, next_opp, upcoming = 3, 3.0, "—", []
-
-    t_code = t_info.get("code", 0)
-    pos = el.get("element_type", 3)
-    status = el.get("status", "a")
-    chance = el.get("chance_of_playing_next_round")
+def estimate_ep_3gw(player: Dict[str, Any], next_3: List[Dict[str, Any]], weights: Dict[str, float]) -> float:
+    form = float(player.get("form") or 0.0)
+    ppg = float(player.get("points_per_game") or 0.0)
+    status = player.get("status", "a")
+    chance = player.get("chance_of_playing_next_round")
     if chance is None:
         chance = 100 if status == "a" else 0
+    avail_factor = max(0.0, min(1.0, float(chance) / 100.0))
 
-    live_info = live_map.get(pid, {})
-    raw_live = int(live_info.get("live_points") or 0)
-    effective_live = raw_live * (multiplier if multiplier > 0 else 1)
-    score, ep_3gw = compute_horizon_score(el, fx_list, live_info)
+    base_per_gw = (0.55 * form) + (0.45 * ppg)
+    if not next_3:
+        return round(base_per_gw * 3.0 * avail_factor, 2)
 
-    shirt_suffix = "1-110" if (pos == 1 and t_code) else "110"
-    jersey_url = (
-        f"https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{t_code}_{shirt_suffix}.png"
-        if t_code else ""
-    )
+    total = 0.0
+    for fx in next_3:
+        fdr = int(fx.get("fdr") or 3)
+        fdr_mult = {1: 1.25, 2: 1.12, 3: 1.0, 4: 0.88, 5: 0.76}.get(fdr, 1.0)
+        home_bonus = 1.05 if fx.get("is_home") else 0.97
+        total += base_per_gw * fdr_mult * home_bonus * weights.get("fixtures", 1.0)
 
-    return {
-        "id": pid,
-        "name": el.get("web_name", ""),
-        "pos": pos,
-        "pos_label": POS_LABELS.get(pos, "MID"),
-        "team_id": tid,
-        "team_short": t_info.get("short", ""),
-        "price": round(float(el.get("now_cost", 0)) / 10.0, 1),
-        "ep_next": round(float(el.get("ep_next") or 0.0), 2),
-        "ep_3gw": ep_3gw,
-        "fdr_3gw": fdr_3gw,
-        "upcoming": upcoming,
-        "form": float(el.get("form") or 0.0),
-        "live_points": raw_live,
-        "effective_live_points": effective_live,
-        "multiplier": multiplier,
-        "is_captain": is_captain,
-        "is_vice_captain": is_vice_captain,
-        "live_minutes": int(live_info.get("minutes") or 0),
-        "remaining_fixtures": int(rem_fx_map.get(tid, 0)),
-        "bonus": int(live_info.get("bonus") or 0),
-        "bps": int(live_info.get("bps") or 0),
-        "flags": build_player_flags(el, live_info),
-        "chance": int(chance),
-        "status": status,
-        "status_label": STATUS_LABELS.get(status, status),
-        "news": el.get("news") or "",
-        "next_opp": next_opp,
-        "fdr": int(fdr),
-        "score": score,
-        "jersey_url": jersey_url,
+    total *= (0.75 + 0.25 * avail_factor) if status == "a" else avail_factor
+    return round(total, 2)
+
+
+def player_risk_flag(player: Dict[str, Any], recent_minutes: List[int]) -> Optional[Dict[str, str]]:
+    status = player.get("status", "a")
+    news = (player.get("news") or "").strip()
+    if status in ("i", "s", "u", "d"):
+        label = {"i": "مصاب", "s": "موقوف", "u": "غير متاح", "d": "شك في الجاهزية"}.get(status, "تنبيه")
+        return {"type": status, "label": label, "detail": news or label}
+    if len(recent_minutes) >= 2 and recent_minutes[-1] == 0 and recent_minutes[-2] == 0:
+        return {"type": "mins", "label": "دقائق 0", "detail": "غاب عن آخر مباراتين"}
+    if recent_minutes and recent_minutes[-1] < 45 and float(player.get("minutes") or 0) > 200:
+        return {"type": "rot", "label": "تدوير", "detail": f"لعب {recent_minutes[-1]} دقيقة في آخر مباراة"}
+    return None
+
+
+def evaluate_previous_gw(
+    memory: Dict[str, Any],
+    gw: int,
+    elements_by_id: Dict[int, Dict[str, Any]],
+    user_picks_data: Optional[Dict[str, Any]],
+    rival_picks_data: Optional[Dict[str, Any]],
+) -> None:
+    pending = memory.get("pending_decisions", {})
+    key = str(gw)
+    if key not in pending or memory.get("gw_records", {}).get(key):
+        return
+    if not user_picks_data:
+        return
+
+    rec = pending[key]
+    picks = user_picks_data.get("picks", [])
+    live_pts_map = {
+        pid: int(elements_by_id.get(pid, {}).get("event_points") or 0)
+        for pid in [p.get("element") for p in picks]
+    }
+
+    # 1. Captain evaluation
+    cap_id = rec.get("captain_id")
+    cap_pts = live_pts_map.get(cap_id, 0)
+    max_pts = max(live_pts_map.values()) if live_pts_map else 0
+    stats = memory["stats"]
+    weights = memory["weights"]
+
+    if cap_id:
+        stats["captain_total"] += 1
+        if cap_pts >= max_pts:
+            stats["captain_hits"] += 1
+
+    # 2. Bench waste
+    bench_pts = sum(live_pts_map.get(p.get("element"), 0) for p in picks if p.get("position", 1) > 11)
+    stats["bench_waste_sum"] += bench_pts
+
+    # 3. Risk alert accuracy
+    flagged = rec.get("flagged_players", [])
+    for item in flagged:
+        pid = item.get("id")
+        pts = live_pts_map.get(pid, 0)
+        stats["risk_alert_total"] += 1
+        if pts <= 2:
+            stats["risk_alert_hits"] += 1
+
+    # 4. Transfer regret (if a transfer recommendation existed)
+    tr = rec.get("transfer_rec")
+    regret = 0.0
+    if tr and tr.get("out_id") and tr.get("in_id"):
+        out_pts = float(elements_by_id.get(tr["out_id"], {}).get("event_points") or 0)
+        in_pts = float(elements_by_id.get(tr["in_id"], {}).get("event_points") or 0)
+        hit = 4.0 if tr.get("hit") else 0.0
+        diff = (in_pts - out_pts) - hit
+        if diff < 0:
+            regret = abs(diff)
+            stats["transfer_regret_sum"] += regret
+
+    stats["evaluated_gws"] += 1
+
+    # Bounded weight calibration (max step +-0.08 per GW)
+    step = 0.08
+    if regret > 4.0:
+        weights["stability"] = round(min(1.35, weights["stability"] + step), 2)
+        memory["last_error_type"] = "transfer_regret"
+    if stats["risk_alert_total"] >= 3:
+        hit_rate = stats["risk_alert_hits"] / stats["risk_alert_total"]
+        if hit_rate < 0.45:
+            weights["availability"] = round(max(0.75, weights["availability"] - step), 2)
+            memory["last_error_type"] = "false_risk_alert"
+        elif hit_rate > 0.75:
+            weights["availability"] = round(min(1.35, weights["availability"] + step), 2)
+    if bench_pts >= 10:
+        weights["fixtures"] = round(min(1.30, weights["fixtures"] + 0.05), 2)
+        memory["last_error_type"] = "bench_waste"
+
+    rival_pts = None
+    if rival_picks_data:
+        rival_pts = rival_picks_data.get("entry_history", {}).get("points")
+
+    memory["gw_records"][key] = {
+        "gw": gw,
+        "captain_id": cap_id,
+        "captain_pts": cap_pts,
+        "max_squad_pts": max_pts,
+        "bench_pts": bench_pts,
+        "transfer_regret": round(regret, 2),
+        "rival_pts": rival_pts,
+        "evaluated_at": datetime.now(timezone.utc).isoformat(),
     }
 
 
-def fetch_fpl_picks(entry_id, event_id: int, elements_by_id: dict, teams_map: dict, horizon_map: dict, live_map: dict, rem_fx_map: dict):
-    if not entry_id:
-        return [], "", "", {}
+def send_telegram_if_needed(message: str, should_send: bool) -> None:
+    if not should_send or not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    payload = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": message}).encode("utf-8")
     try:
-        data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{int(entry_id)}/event/{int(event_id)}/picks/", timeout=14)
-        picks = data.get("picks") or []
-        if not picks:
-            return [], "", "", {}
-        squad, cap_name, vc_name = [], "", ""
-        for pk in sorted(picks, key=lambda x: x.get("position", 99)):
-            el = elements_by_id.get(pk.get("element"))
-            if not el:
-                continue
-            mult = int(pk.get("multiplier") or 0)
-            is_c = bool(pk.get("is_captain"))
-            is_vc = bool(pk.get("is_vice_captain"))
-            p = serialize_player(el, teams_map, horizon_map, live_map, rem_fx_map, mult, is_c, is_vc)
-            squad.append(p)
-            if is_c:
-                cap_name = p["name"]
-            if is_vc:
-                vc_name = p["name"]
-        eh = data.get("entry_history") or {}
-        meta = {
-            "bank_millions": round(float(eh.get("bank") or 0) / 10.0, 1),
-            "points_on_bench": int(eh.get("points_on_bench") or 0),
-        }
-        return squad, cap_name, vc_name, meta
+        req = Request(url, data=payload, headers={"Content-Type": "application/json"})
+        with urlopen(req, timeout=15):
+            pass
     except Exception:
-        return [], "", "", {}
+        pass
 
 
-def analyze_stacking(squad: list[dict]) -> dict:
-    club_counts, club_positions = {}, {}
-    for p in squad:
-        short = p.get("team_short") or str(p.get("team_id"))
-        club_counts[short] = club_counts.get(short, 0) + 1
-        club_positions.setdefault(short, []).append(p.get("pos"))
-    gk_def = [c for c, pos_list in club_positions.items() if (1 in pos_list and 2 in pos_list)]
-    heavy = {c: n for c, n in club_counts.items() if n >= 3}
-    return {"club_counts": club_counts, "gk_def_stacks": gk_def, "heavy_clubs": heavy, "has_risk": bool(gk_def or heavy)}
-
-
-def optimize_analyst_squad(serialized_all: list[dict], budget_m: float = 100.0) -> list[dict]:
-    pool = [p for p in serialized_all if p["status"] == "a" and p["chance"] >= 50] or list(serialized_all)
-
-    def solve(enforce_budget: bool, avoid_gk_def: bool) -> list[dict]:
-        by_pos = {pos: sorted([p for p in pool if p["pos"] == pos], key=lambda x: x["score"], reverse=True) for pos in (1, 2, 3, 4)}
-        quotas = [(1, 2), (2, 5), (3, 5), (4, 3)]
-        picked, used, team_cnt, gk_t, def_t, spent = [], set(), {}, set(), set(), 0.0
-        for pos, q in quotas:
-            for p in by_pos[pos]:
-                if len([x for x in picked if x["pos"] == pos]) >= q:
-                    break
-                if p["id"] in used or team_cnt.get(p["team_id"], 0) >= 3:
-                    continue
-                if avoid_gk_def and ((pos == 1 and p["team_id"] in def_t) or (pos == 2 and p["team_id"] in gk_t)):
-                    continue
-                rem_slots = 15 - len(picked) - 1
-                if enforce_budget and (spent + p["price"] + rem_slots * 4.0) > budget_m:
-                    continue
-                picked.append(p)
-                used.add(p["id"])
-                team_cnt[p["team_id"]] = team_cnt.get(p["team_id"], 0) + 1
-                if pos == 1:
-                    gk_t.add(p["team_id"])
-                elif pos == 2:
-                    def_t.add(p["team_id"])
-                spent += p["price"]
-        for p in sorted(pool, key=lambda x: x["score"], reverse=True):
-            if len(picked) >= 15:
-                break
-            if p["id"] not in used:
-                picked.append(p)
-                used.add(p["id"])
-        return picked
-
-    picked = solve(True, True)
-    if len(picked) < 15:
-        picked = solve(False, True)
-    if len(picked) < 15:
-        picked = solve(False, False)
-
-    starters, used = [], set()
-    s_pos, s_caps = {1: 0, 2: 0, 3: 0, 4: 0}, {1: 1, 2: 5, 3: 5, 4: 3}
-    for pos, req in [(1, 1), (2, 3), (3, 3), (4, 1)]:
-        for p in sorted([x for x in picked if x["pos"] == pos], key=lambda x: x["score"], reverse=True)[:req]:
-            starters.append(p)
-            used.add(p["id"])
-            s_pos[pos] += 1
-    for p in sorted(picked, key=lambda x: x["score"], reverse=True):
-        if len(starters) >= 11:
-            break
-        if p["id"] not in used and s_pos[p["pos"]] < s_caps[p["pos"]]:
-            starters.append(p)
-            used.add(p["id"])
-            s_pos[p["pos"]] += 1
-    bench_out = sorted([p for p in picked if p["id"] not in used and p["pos"] != 1], key=lambda x: x["score"], reverse=True)
-    bench_gk = [p for p in picked if p["id"] not in used and p["pos"] == 1]
-    return starters + bench_out + bench_gk
-
-
-def compute_best_transfer(squad: list[dict], market_pool: list[dict], bank_m: float, ft: int) -> dict:
-    if not squad or not market_pool:
-        return {"out": None, "in": None, "net_3gw": 0.0, "hit": 0, "recommend": False, "action": "الاحتفاظ بالتبديل"}
-    squad_ids = {p["id"] for p in squad}
-    club_counts = {}
-    for p in squad:
-        club_counts[p["team_id"]] = club_counts.get(p["team_id"], 0) + 1
-    hit = 0 if ft >= 1 else 4
-    best = None
-    candidates_out = [p for p in squad if p["pos"] != 1 or p["status"] != "a"] or squad
-    for out_p in sorted(candidates_out, key=lambda x: (x["status"] == "a", x["ep_3gw"]))[:6]:
-        for in_p in market_pool:
-            if in_p["id"] in squad_ids or in_p["pos"] != out_p["pos"]:
-                continue
-            if (in_p["price"] - out_p["price"]) > bank_m + 0.001:
-                continue
-            new_cnt = club_counts.get(in_p["team_id"], 0) - (1 if in_p["team_id"] == out_p["team_id"] else 0) + 1
-            if new_cnt > 3:
-                continue
-            net_3gw = round((in_p["ep_3gw"] - out_p["ep_3gw"]) - hit, 2)
-            if best is None or net_3gw > best["net_3gw"]:
-                best = {"out": out_p["name"], "in": in_p["name"], "net_3gw": net_3gw, "hit": hit}
-    if not best:
-        return {"out": None, "in": None, "net_3gw": 0.0, "hit": hit, "recommend": False, "action": "الاحتفاظ بالتبديل"}
-    best["recommend"] = best["net_3gw"] >= (1.0 if hit == 0 else 2.5)
-    best["action"] = (
-        f"ادخل {best['in']} مكان {best['out']} ({'+' if best['net_3gw']>=0 else ''}{best['net_3gw']} خلال 3 جولات)"
-        if best["recommend"]
-        else f"أجّل التبديل؛ أفضل خيار {best['in']} مكان {best['out']} لا يبرر الصرف الآن"
-    )
-    return best
-
-
-def fetch_rss_news(queries: list[str], limit: int = 3) -> list[dict]:
-    items = []
-    for q in queries[:2]:
-        url = f"https://news.google.com/rss/search?q={quote(q + ' FPL injury')}&hl=en-GB&gl=GB&ceid=GB:en"
-        try:
-            xml_data = urlopen(Request(url, headers={"User-Agent": USER_AGENT}), timeout=6).read()
-            root = ET.fromstring(xml_data)
-            for it in root.findall(".//item")[:2]:
-                title = (it.findtext("title") or "").strip()
-                if title:
-                    items.append({"player": q, "title": title})
-                if len(items) >= limit:
-                    return items
-        except (URLError, TimeoutError, ET.ParseError, Exception):
-            continue
-    return items
-
-
-def run_coach_engine(squad, rival_squad, stack_info, bank_m, ft, best_tx, diffs_user, diffs_rival, alerts, news_feed, avg_pts, user_live, rival_live):
-    ranked = sorted(squad, key=lambda p: (p["score"], p["ep_3gw"]), reverse=True)
-    u_ep = round(sum(p["ep_next"] for p in squad[:11]), 1)
-    r_ep = round(sum(p["ep_next"] for p in rival_squad[:11]), 1)
-
-    ep_gap = round(u_ep - r_ep, 1)
-    ep_msg = f"تقدمك المتوقع +{ep_gap}" if ep_gap >= 0 else f"تأخرك المتوقع {ep_gap}"
-    avg_msg = f" (متوسط الجولة {avg_pts})" if avg_pts else ""
-    heavy_names = ", ".join(list(stack_info.get("heavy_clubs", {}).keys())[:2]) or "التوازن"
-    diff_msg = f"فروقك: {', '.join(diffs_user[:2])}" if diffs_user else "لا توجد فروق كافية"
-
-    fallback = {
-        "safe_captain": ranked[0]["name"] if ranked else "",
-        "differential_captain": ranked[1]["name"] if len(ranked) > 1 else (ranked[0]["name"] if ranked else ""),
-        "gameplan": (
-            f"{ep_msg} ({u_ep} مقابل {r_ep}){avg_msg}. {diff_msg}. "
-            f"تأكد من جاهزية الأساسيين وراقب ثقل المنافس في {heavy_names}."
-        ),
-        "transfer_action": best_tx["action"],
-        "priority_alerts": alerts[:4],
-    }
-
-    api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-    if not api_key:
-        return fallback
-
-    models = [m for m in [(os.getenv("GEMINI_MODEL") or "gemini-2.5-flash").strip(), "gemini-2.0-flash"] if m]
-    ctx = {
-        "bank_m": bank_m, "ft": ft, "user_live": user_live, "rival_live": rival_live,
-        "avg_pts": avg_pts, "user_ep": u_ep, "rival_ep": r_ep,
-        "diffs_user": diffs_user[:4], "diffs_rival": diffs_rival[:4],
-        "heavy_clubs": stack_info.get("heavy_clubs", {}),
-        "best_transfer": best_tx, "alerts": alerts[:4],
-        "news": [f"{n['player']}: {n['title']}" for n in news_feed[:3]],
-    }
-    prompt = (
-        "أنت مدرب فانتازي صريح وواقعي. لا تجامل تشكيلة متأخرة عن المتوسط أو المنافس. "
-        "أعد JSON فقط: safe_captain, differential_captain, gameplan, transfer_action, priority_alerts. "
-        "عربية مباشرة دون أي ذكر للتقنية.\n" + json.dumps(ctx, ensure_ascii=False)
-    )
-
-    for model in models:
-        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={quote(api_key)}"
-        try:
-            body = json.dumps({
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.25, "maxOutputTokens": 400, "responseMimeType": "application/json"},
-            }).encode("utf-8")
-            req = Request(endpoint, data=body, headers={"Content-Type": "application/json"}, method="POST")
-            with urlopen(req, timeout=14) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            txt = raw.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-            parsed = json.loads(txt)
-            p_alerts = parsed.get("priority_alerts")
-            if not isinstance(p_alerts, list) or not p_alerts:
-                p_alerts = fallback["priority_alerts"]
-            return {
-                "safe_captain": str(parsed.get("safe_captain") or fallback["safe_captain"]),
-                "differential_captain": str(parsed.get("differential_captain") or fallback["differential_captain"]),
-                "gameplan": str(parsed.get("gameplan") or fallback["gameplan"]),
-                "transfer_action": str(parsed.get("transfer_action") or fallback["transfer_action"]),
-                "priority_alerts": [str(x) for x in p_alerts[:4]],
-            }
-        except HTTPError as e:
-            if e.code == 404:
-                continue
-            return fallback
-        except Exception:
-            return fallback
-    return fallback
-
-
-def collect_injury_alerts(squad: list[dict]) -> list[str]:
-    injured = []
-    for p in squad:
-        status = p.get("status") or "a"
-        flags = p.get("flags") or []
-        is_hard_out = status in ("i", "s", "u", "n") or any("إيقاف" in f for f in flags)
-        if is_hard_out:
-            label = "، ".join(flags) if flags else STATUS_LABELS.get(status, status)
-            injured.append(f"{p.get('name')} ({label})")
-    return injured
-
-
-def build_telegram_trigger(squad: list[dict], best_tx: dict, current_diff: int, prev_diff: int | None) -> tuple[bool, list[str]]:
-    reasons = []
-    injured = collect_injury_alerts(squad)
-    if injured:
-        reasons.append("إصابة/إيقاف: " + "، ".join(injured[:3]))
-    if best_tx.get("recommend"):
-        reasons.append(f"تبديل موصى به: {best_tx.get('action') or ''}")
-    if prev_diff is not None and current_diff != prev_diff:
-        sign = "+" if current_diff >= 0 else ""
-        prev_sign = "+" if prev_diff >= 0 else ""
-        reasons.append(f"تغير الفارق: {prev_sign}{prev_diff} ⬅ {sign}{current_diff}")
-    return bool(reasons), reasons
-
-
-def notify_telegram_if_needed(report: dict, prev_report: dict) -> str:
-    token = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
-    chat_id = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
-    if not token or not chat_id:
-        return "skipped:missing_env"
-
-    prev_cmp = prev_report.get("comparison") if isinstance(prev_report, dict) else {}
-    prev_diff = prev_cmp.get("diff") if isinstance(prev_cmp, dict) else None
-    if prev_diff is None and isinstance(prev_cmp, dict):
-        u_prev, r_prev = prev_cmp.get("user_live"), prev_cmp.get("analyst_live")
-        if isinstance(u_prev, (int, float)) and isinstance(r_prev, (int, float)):
-            prev_diff = int(u_prev) - int(r_prev)
-
-    cmp = report.get("comparison") or {}
-    current_diff = int(cmp.get("diff") or 0)
-    best_tx = ((report.get("coach") or {}).get("best_transfer")) or {}
-    squad = report.get("squad") or []
-
-    should_send, reasons = build_telegram_trigger(squad, best_tx, current_diff, prev_diff)
-    if not should_send:
-        return "skipped:no_trigger"
-
-    coach = report.get("coach") or {}
-    gw = report.get("gw") or {}
-    sign = "+" if current_diff >= 0 else ""
-    lines = [
-        f"⚡ تنبيه الجولة {gw.get('live', '-')}",
-        *[f"• {r}" for r in reasons],
-        f"النقاط: أنت {cmp.get('user_live', 0)} مقابل المنافس {cmp.get('analyst_live', 0)} ({sign}{current_diff})",
-        f"الشارة: {coach.get('safe_captain') or '—'} | فارق: {coach.get('differential_captain') or '—'}",
-        "https://ayoublbg.github.io/",
-    ]
-    text = "\n".join(lines)[:4000]
-
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
-    payload = urlencode({"chat_id": chat_id, "text": text, "disable_web_page_preview": "true"}).encode("utf-8")
-    try:
-        req = Request(url, data=payload, method="POST")
-        with urlopen(req, timeout=12) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        return "sent:ok" if body.get("ok") else "failed:api"
-    except Exception:
-        return "failed:network"
-
-
-def main():
-    root_dir = Path(__file__).resolve().parent
-    team_cfg = load_json_file(root_dir / "team.json", {})
-    prev_report = load_json_file(root_dir / "latest_report.json", {})
-
-    bootstrap = fetch_json(BOOTSTRAP_URL)
-    fixtures = fetch_json(FIXTURES_URL)
-
-    events = bootstrap.get("events", [])
-    cur_ev = next((e for e in events if e.get("is_current")), None)
-    next_ev = next((e for e in events if e.get("is_next")), None) or cur_ev or {}
-    event_id = int(next_ev.get("id", 19))
-    live_ev_id = int((cur_ev or next_ev).get("id", event_id))
-    avg_pts = int((cur_ev or {}).get("average_entry_score") or 0)
-
-    teams_map = build_team_maps(bootstrap.get("teams", []))
-    horizon_map = build_horizon_fixtures(fixtures, event_id, horizon=3)
-    rem_fx_map = count_remaining_fixtures_in_gw(fixtures, live_ev_id)
-    live_map = fetch_live_elements(live_ev_id)
+def main() -> None:
+    bootstrap = fetch_json(f"{BASE_URL}/bootstrap-static/")
+    if not bootstrap:
+        raise RuntimeError("تعذر جلب بيانات bootstrap-static من FPL")
 
     elements = bootstrap.get("elements", [])
-    elements_by_id = {e["id"]: e for e in elements}
-    serialized_all = [serialize_player(e, teams_map, horizon_map, live_map, rem_fx_map) for e in elements]
+    teams = bootstrap.get("teams", [])
+    events = bootstrap.get("events", [])
+    fixtures = fetch_json(f"{BASE_URL}/fixtures/") or []
 
-    entry_id = team_cfg.get("entry_id") or os.getenv("FPL_ENTRY_ID") or 11484432
-    rival_entry_id = team_cfg.get("rival_entry_id") or os.getenv("FPL_RIVAL_ENTRY_ID") or 11497611
+    elements_by_id = {int(e["id"]): e for e in elements}
+    teams_by_id = {int(t["id"]): t for t in teams}
+    current_gw, next_gw = detect_current_event(events)
 
-    squad, api_cap, api_vc, user_meta = fetch_fpl_picks(
-        entry_id, live_ev_id, elements_by_id, teams_map, horizon_map, live_map, rem_fx_map
-    )
-    if not squad and isinstance(prev_report.get("squad"), list):
-        squad = prev_report["squad"]
+    memory = load_json_file(MEMORY_PATH, default_memory())
+    weights = memory["weights"]
 
-    starters, bench = squad[:11], squad[11:15]
-    pos_cnt = {1: 0, 2: 0, 3: 0, 4: 0}
-    for p in starters:
-        pos_cnt[p["pos"]] = pos_cnt.get(p["pos"], 0) + 1
+    user_entry = fetch_json(f"{BASE_URL}/entry/{USER_ENTRY_ID}/") or {}
+    rival_entry = fetch_json(f"{BASE_URL}/entry/{RIVAL_ENTRY_ID}/") or {}
+    user_history = fetch_json(f"{BASE_URL}/entry/{USER_ENTRY_ID}/history/") or {}
+    rival_history = fetch_json(f"{BASE_URL}/entry/{RIVAL_ENTRY_ID}/history/") or {}
 
-    ranked_starters = sorted(starters, key=lambda p: (p["score"], p["ep_3gw"]), reverse=True)
-    captain_name = api_cap or (ranked_starters[0]["name"] if ranked_starters else "")
-    vc_name = api_vc or (ranked_starters[1]["name"] if len(ranked_starters) > 1 else "")
+    user_picks_resp = fetch_json(f"{BASE_URL}/entry/{USER_ENTRY_ID}/event/{current_gw}/picks/")
+    rival_picks_resp = fetch_json(f"{BASE_URL}/entry/{RIVAL_ENTRY_ID}/event/{current_gw}/picks/")
 
-    analyst_squad, _, _, rival_meta = fetch_fpl_picks(
-        rival_entry_id, live_ev_id, elements_by_id, teams_map, horizon_map, live_map, rem_fx_map
-    )
-    if len(analyst_squad) < 15:
-        analyst_squad = optimize_analyst_squad(serialized_all, budget_m=100.0)
+    # Evaluate previous GW if pending
+    if current_gw > 1:
+        prev_picks = fetch_json(f"{BASE_URL}/entry/{USER_ENTRY_ID}/event/{current_gw - 1}/picks/")
+        prev_rival_picks = fetch_json(f"{BASE_URL}/entry/{RIVAL_ENTRY_ID}/event/{current_gw - 1}/picks/")
+        evaluate_previous_gw(memory, current_gw - 1, elements_by_id, prev_picks, prev_rival_picks)
 
-    stack_info = analyze_stacking(analyst_squad)
-    user_history = fetch_entry_history(entry_id)
+    picks_list = (user_picks_resp or {}).get("picks", [])
+    rival_picks_list = (rival_picks_resp or {}).get("picks", [])
+    user_ids = {int(p["element"]) for p in picks_list}
+    rival_ids = {int(p["element"]) for p in rival_picks_list}
 
-    u_ids = {p["id"] for p in squad}
-    r_ids = {p["id"] for p in analyst_squad}
-    diffs_user = [p["name"] for p in squad if p["id"] not in r_ids]
-    diffs_rival = [p["name"] for p in analyst_squad if p["id"] not in u_ids]
+    # Fetch element-summary for user squad (with safe fallback)
+    recent_minutes_map: Dict[int, List[int]] = {}
+    for pid in user_ids:
+        summary = fetch_json(f"{BASE_URL}/element-summary/{pid}/")
+        if summary and isinstance(summary.get("history"), list):
+            mins = [int(h.get("minutes") or 0) for h in summary["history"][-3:]]
+            recent_minutes_map[pid] = mins
+        else:
+            recent_minutes_map[pid] = []
 
-    user_rem_fx = sum(p.get("remaining_fixtures", 0) for p in starters)
-    rival_rem_fx = sum(p.get("remaining_fixtures", 0) for p in analyst_squad[:11])
-    user_bench_pts = sum(p.get("live_points", 0) for p in bench)
-    rival_bench_pts = sum(p.get("live_points", 0) for p in analyst_squad[11:15])
+    squad_cards: List[Dict[str, Any]] = []
+    flagged_players: List[Dict[str, Any]] = []
+    total_ep_3gw = 0.0
 
-    market_pool = [
-        {
-            "id": p["id"], "name": p["name"], "pos": p["pos"], "pos_label": p["pos_label"],
-            "team_id": p["team_id"], "team_short": p["team_short"], "price": p["price"],
-            "ep_next": p["ep_next"], "ep_3gw": p["ep_3gw"], "fdr_3gw": p["fdr_3gw"],
-            "live_points": p["live_points"], "bps": p["bps"], "chance": p["chance"], "status": p["status"],
+    for p in picks_list:
+        pid = int(p["element"])
+        el = elements_by_id.get(pid, {})
+        team_id = int(el.get("team") or 0)
+        team = teams_by_id.get(team_id, {})
+        next_3 = build_team_fixtures(team_id, fixtures, teams_by_id, next_gw, horizon=3)
+        ep_3gw = estimate_ep_3gw(el, next_3, weights)
+        mins = recent_minutes_map.get(pid, [])
+        risk = player_risk_flag(el, mins)
+
+        pos_num = int(p.get("position") or 1)
+        is_starter = pos_num <= 11
+        if is_starter:
+            total_ep_3gw += ep_3gw
+
+        if risk:
+            flagged_players.append({"id": pid, "name": el.get("web_name"), **risk})
+
+        card = {
+            "id": pid,
+            "code": el.get("code"),
+            "name": el.get("web_name", str(pid)),
+            "team_id": team_id,
+            "team_short": team.get("short_name", ""),
+            "element_type": int(el.get("element_type") or 0),
+            "position": pos_num,
+            "is_starter": is_starter,
+            "is_captain": bool(p.get("is_captain")),
+            "is_vice_captain": bool(p.get("is_vice_captain")),
+            "multiplier": int(p.get("multiplier") or 1),
+            "points": int(el.get("event_points") or 0),
+            "price": round(float(el.get("now_cost") or 0) / 10.0, 1),
+            "ep_3gw": ep_3gw,
+            "minutes_last_3": mins,
+            "next_3": next_3,
+            "risk": risk,
+            "is_differential": pid not in rival_ids,
         }
-        for p in sorted(serialized_all, key=lambda x: (x["score"], x["ep_3gw"]), reverse=True)[:100]
+        squad_cards.append(card)
+
+    squad_cards.sort(key=lambda x: x["position"])
+
+    # Reference metrics (no contradictions)
+    current_event_obj = next((e for e in events if int(e["id"]) == current_gw), {})
+    avg_points = int(current_event_obj.get("average_entry_score") or 0)
+
+    entry_hist = (user_picks_resp or {}).get("entry_history", {})
+    rival_hist = (rival_picks_resp or {}).get("entry_history", {})
+    user_points = int(entry_hist.get("points") or 0)
+    rival_points = int(rival_hist.get("points") or 0)
+    bank_m = round(float(entry_hist.get("bank") or 0) / 10.0, 1)
+    free_transfers = int((user_picks_resp or {}).get("automatic_subs_count") == -1) or int(
+        user_entry.get("summary_event_transfers") is not None
+    )
+    # Use bank & entry overall points reliably
+    user_total = int(user_entry.get("summary_overall_points") or 0)
+    rival_total = int(rival_entry.get("summary_overall_points") or 0)
+    overall_gap = user_total - rival_total
+    gw_gap = user_points - rival_points
+
+    # Captaincy plan (Safe vs Differential)
+    starters = [c for c in squad_cards if c["is_starter"]]
+    safe_cap = max(starters, key=lambda c: (c["ep_3gw"], -1 if c["risk"] else 0)) if starters else None
+    diff_candidates = [c for c in starters if c["is_differential"]]
+    diff_cap = (
+        max(diff_candidates, key=lambda c: (c["ep_3gw"], -1 if c["risk"] else 0))
+        if diff_candidates
+        else safe_cap
+    )
+
+    # Best budget-aware transfer suggestion (out from squad -> in from pool)
+    transfer_rec = None
+    if squad_cards:
+        worst_out = min(
+            squad_cards,
+            key=lambda c: (c["ep_3gw"] - (4.0 if c["risk"] else 0.0)),
+        )
+        max_budget = worst_out["price"] + bank_m
+        candidates = []
+        for el in elements:
+            pid = int(el["id"])
+            if pid in user_ids:
+                continue
+            if int(el.get("element_type") or 0) != worst_out["element_type"]:
+                continue
+            price = round(float(el.get("now_cost") or 0) / 10.0, 1)
+            if price > max_budget:
+                continue
+            tid = int(el.get("team") or 0)
+            next_3 = build_team_fixtures(tid, fixtures, teams_by_id, next_gw, horizon=3)
+            ep_in = estimate_ep_3gw(el, next_3, weights)
+            candidates.append((ep_in, pid, el.get("web_name"), price))
+        if candidates:
+            candidates.sort(key=lambda x: x[0], reverse=True)
+            best_in_ep, best_in_id, best_in_name, best_in_price = candidates[0]
+            gain = round(best_in_ep - worst_out["ep_3gw"], 2)
+            if gain >= 1.2 or worst_out["risk"] is not None:
+                transfer_rec = {
+                    "action": "replace",
+                    "out_id": worst_out["id"],
+                    "out_name": worst_out["name"],
+                    "out_price": worst_out["price"],
+                    "in_id": best_in_id,
+                    "in_name": best_in_name,
+                    "in_price": best_in_price,
+                    "ep_gain_3gw": gain,
+                    "hit": False,
+                    "reason": (
+                        f"معالجة خطر ({worst_out['risk']['label']})"
+                        if worst_out["risk"]
+                        else f"تحسن متوقع +{gain} خلال 3 جولات ضمن الميزانية"
+                    ),
+                }
+
+    # Build concise, non-contradictory executive verdict
+    if flagged_players:
+        top_risk = flagged_players[0]
+        headline = f"انتبه لجاهزية {top_risk['name']} ({top_risk['label']})"
+    elif transfer_rec:
+        headline = f"أولوية التبديل: {transfer_rec['out_name']} ← {transfer_rec['in_name']}"
+    else:
+        headline = "التشكيلة مستقرة — احتفظ بتبديلك وراقب الفارق"
+
+    # Credibility summary from memory
+    st = memory["stats"]
+    cap_rate = f"{st['captain_hits']}/{st['captain_total']}" if st["captain_total"] else "قيد البناء"
+    risk_rate = (
+        f"{int((st['risk_alert_hits'] / st['risk_alert_total']) * 100)}%"
+        if st["risk_alert_total"]
+        else "قيد البناء"
+    )
+
+    # Save pending decision for next GW evaluation
+    memory["pending_decisions"][str(current_gw)] = {
+        "gw": current_gw,
+        "captain_id": safe_cap["id"] if safe_cap else None,
+        "flagged_players": flagged_players,
+        "transfer_rec": transfer_rec,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    save_json_file(MEMORY_PATH, memory)
+
+    # Differentials lists
+    user_diffs = [c["name"] for c in squad_cards if c["is_differential"]]
+    rival_diffs = [
+        elements_by_id.get(pid, {}).get("web_name", str(pid))
+        for pid in sorted(rival_ids - user_ids)
     ]
 
-    price_watch = sorted(
-        [
-            {
-                "id": el["id"], "name": el.get("web_name", ""),
-                "team": teams_map.get(el["team"], {}).get("short", ""),
-                "price": round(float(el.get("now_cost", 0)) / 10.0, 1),
-                "in_squad": el["id"] in u_ids,
-                "delta_gw": int(el.get("cost_change_event") or 0) / 10.0,
-            }
-            for el in elements if int(el.get("cost_change_event") or 0) != 0
-        ],
-        key=lambda x: abs(x["delta_gw"]),
-        reverse=True,
-    )[:12]
-
-    bank_m = float(user_meta.get("bank_millions", prev_report.get("bank_millions", 0.0)) or 0.0)
-    ft = int(team_cfg.get("free_transfers", 1) or 0)
-    best_tx = compute_best_transfer(squad, market_pool, bank_m, ft)
-
-    alerts = []
-    for p in squad:
-        if p["flags"] or p["status"] != "a" or p["chance"] < 75:
-            tag = "، ".join(p["flags"]) if p["flags"] else p["status_label"]
-            alerts.append(f"{p['name']}: {tag} ({p['chance']}%)")
-    for p in analyst_squad:
-        if "إيقاف" in p["flags"] or p["status"] in ("i", "s"):
-            alerts.append(f"المنافس لديه {p['name']} ({p['status_label']})")
-
-    user_ep_total = round(sum(p["ep_next"] for p in starters), 1)
-    analyst_ep_total = round(sum(p["ep_next"] for p in analyst_squad[:11]), 1)
-    user_live_pts = sum(p.get("effective_live_points", p.get("live_points", 0)) for p in starters)
-    analyst_live_pts = sum(p.get("effective_live_points", p.get("live_points", 0)) for p in analyst_squad[:11])
-
-    if avg_pts and user_live_pts < avg_pts:
-        alerts.insert(0, f"أنت تحت متوسط الجولة ({user_live_pts} مقابل {avg_pts})")
-
-    news_feed = fetch_rss_news([p["name"] for p in squad if p["status"] != "a"] or ([captain_name] if captain_name else ["Premier League"]))
-    coach = run_coach_engine(
-        squad, analyst_squad, stack_info, bank_m, ft, best_tx,
-        diffs_user, diffs_rival, alerts, news_feed, avg_pts, user_live_pts, analyst_live_pts
-    )
+    # Previous report comparison for conditional Telegram alert
+    prev_report = load_json_file(REPORT_PATH, {})
+    prev_gw_gap = prev_report.get("comparison", {}).get("gw_gap", gw_gap)
+    gap_shifted = abs(gw_gap - int(prev_gw_gap)) >= 6
+    should_notify = bool(flagged_players) or (transfer_rec is not None) or gap_shifted
 
     report = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "gw": {"next": event_id, "live": live_ev_id, "avg": avg_pts},
-        "bank_millions": bank_m,
-        "free_transfers": ft,
-        "squad": squad,
-        "analyst_squad": analyst_squad,
-        "lineup_plan": {"formation": f"{pos_cnt[2]}-{pos_cnt[3]}-{pos_cnt[4]}", "starters": starters, "bench": bench},
-        "coach": {
-            "captain": captain_name,
-            "vice_captain": vc_name,
-            "safe_captain": coach["safe_captain"],
-            "differential_captain": coach["differential_captain"],
-            "gameplan": coach["gameplan"],
-            "transfer_action": coach["transfer_action"],
-            "best_transfer": best_tx,
-            "alerts": coach["priority_alerts"],
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "current_gw": current_gw,
+        "next_gw": next_gw,
+        "user": {
+            "entry_id": USER_ENTRY_ID,
+            "name": user_entry.get("name", "My Team"),
+            "points": user_points,
+            "overall_points": user_total,
+            "bank": bank_m,
+            "ep_3gw_starters": round(total_ep_3gw, 2),
         },
+        "rival": {
+            "entry_id": RIVAL_ENTRY_ID,
+            "name": rival_entry.get("name", "Rival"),
+            "points": rival_points,
+            "overall_points": rival_total,
+        },
+        "average_points": avg_points,
         "comparison": {
-            "user_ep": user_ep_total,
-            "analyst_ep": analyst_ep_total,
-            "user_live": user_live_pts,
-            "analyst_live": analyst_live_pts,
-            "diff": user_live_pts - analyst_live_pts,
-            "user_bench": user_bench_pts,
-            "rival_bench": rival_bench_pts,
-            "user_rem_fx": user_rem_fx,
-            "rival_rem_fx": rival_rem_fx,
-            "diffs_user": diffs_user,
-            "diffs_rival": diffs_rival,
+            "gw_gap": gw_gap,
+            "overall_gap": overall_gap,
+            "user_diffs": user_diffs,
+            "rival_diffs": rival_diffs,
         },
-        "history": user_history.get("current", []),
-        "market_pool": market_pool,
-        "price_watch": price_watch,
+        "decision": {
+            "headline": headline,
+            "safe_captain": safe_cap["name"] if safe_cap else None,
+            "diff_captain": diff_cap["name"] if diff_cap else None,
+            "transfer_rec": transfer_rec,
+            "flagged_players": flagged_players,
+        },
+        "credibility": {
+            "evaluated_gws": st["evaluated_gws"],
+            "captain_accuracy": cap_rate,
+            "risk_alert_accuracy": risk_rate,
+            "transfer_regret_sum": round(st["transfer_regret_sum"], 2),
+            "bench_waste_sum": st["bench_waste_sum"],
+            "weights": weights,
+        },
+        "squad": squad_cards,
+        "history": {
+            "current": user_history.get("current", [])[-6:],
+            "rival_current": rival_history.get("current", [])[-6:],
+        },
     }
 
-    tg_status = notify_telegram_if_needed(report, prev_report)
-    (root_dir / "latest_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"OK GW{event_id} | U:{user_live_pts} vs R:{analyst_live_pts} (AVG:{avg_pts}) | TG:{tg_status}")
+    save_json_file(REPORT_PATH, report)
+
+    tg_msg = (
+        f"Pitch IQ — GW{current_gw} → GW{next_gw}\n"
+        f"{headline}\n"
+        f"نقاطك: {user_points} | المنافس: {rival_points} (فارق {gw_gap:+d}) | المتوسط: {avg_points}\n"
+        f"الشارة الآمنة: {report['decision']['safe_captain']} | الفارق: {report['decision']['diff_captain']}"
+    )
+    send_telegram_if_needed(tg_msg, should_notify)
 
 
 if __name__ == "__main__":
