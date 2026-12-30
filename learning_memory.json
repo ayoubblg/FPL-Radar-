@@ -107,5 +107,22 @@
       },
       "recorded_at": "2026-12-30T00:38:16.120762+00:00"
     }
+  },
+  "snapshots": {
+    "18": {
+      "safe_captain_id": 411,
+      "risk_ids": [],
+      "transfer_primary": {
+        "out_id": 249,
+        "out_name": "Barry",
+        "out_price": 5.6,
+        "in_id": 138,
+        "in_name": "Kostoulas",
+        "in_price": 5.4,
+        "ep_gain_3gw": 4.6,
+        "hit_net_3gw": 0.6,
+        "has_risk": false
+      }
+    }
   }
 }
