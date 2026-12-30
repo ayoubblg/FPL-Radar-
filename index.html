@@ -132,6 +132,12 @@
     }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--accent); }
+    .card-lead {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text);
+    }
     .kv {
       display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 6px 0;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
@@ -203,6 +209,11 @@
 
     <section id="tab-decisions" class="hidden">
       <div class="analysis-grid">
+        <div class="card">
+          <h3>توقع الحسابين (H2H Outlook)</h3>
+          <p class="card-lead" id="ai-outlook">-</p>
+        </div>
+
         <div class="card">
           <h3>المطلوب منك الآن</h3>
           <ul class="list-clean" id="ai-checklist"></ul>
@@ -481,6 +492,12 @@
       const benchRow = document.getElementById("bench-row");
       benchRow.innerHTML = "";
       bench.forEach((p) => benchRow.appendChild(renderCard(p, true)));
+
+      const overallGap = data.comparison?.overall_gap ?? 0;
+      const defaultOutlook = overallGap >= 0
+        ? `${data.user?.name || "فريقك"} متقدم إجمالياً (${overallGap >= 0 ? "+" : ""}${overallGap})؛ ${data.rival?.name || "المنافس"} يحتاج فروقاً لتقليص الفارق.`
+        : `${data.rival?.name || "المنافس"} متقدم إجمالياً (${Math.abs(overallGap)} نقطة)؛ ${data.user?.name || "فريقك"} يبحث عن سقف أعلى في الفروق والشارة.`;
+      document.getElementById("ai-outlook").textContent = ai.head_to_head_outlook || defaultOutlook;
 
       const tr = plan.transfer_advice?.primary || data.decision?.transfer_rec;
       const trText = tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
