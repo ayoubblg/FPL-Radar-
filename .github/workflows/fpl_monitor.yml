@@ -37,14 +37,17 @@ jobs:
       - name: Run Pitch IQ AI Engine (Free)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python analyze.py
 
       - name: Commit and push updated report and memory
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add latest_report.json learning_memory.json
+          git add latest_report.json learning_memory.json minutes_cache.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update latest_report.json, learning_memory.json, and AI analysis"
+            git commit -m "chore: update latest_report.json, learning_memory.json, minutes_cache.json, and AI analysis"
             git push
           fi
