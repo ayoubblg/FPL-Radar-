@@ -34,12 +34,17 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python monitor.py
 
+      - name: Run Pitch IQ AI Engine (Free)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python analyze.py
+
       - name: Commit and push updated report and memory
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add latest_report.json learning_memory.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update latest_report.json and learning_memory.json"
+            git commit -m "chore: update latest_report.json, learning_memory.json, and AI analysis"
             git push
           fi
