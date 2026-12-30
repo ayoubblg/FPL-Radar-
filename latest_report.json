@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T01:05:59.905278+00:00",
+  "generated_at": "2026-12-30T01:16:40.746354+00:00",
   "current_gw": 18,
   "next_gw": 19,
   "average_points": 15,
@@ -724,5 +724,13 @@
         }
       ]
     }
-  ]
+  ],
+  "ai_engine": {
+    "status": "fallback",
+    "error": "HTTP Error 404: Not Found",
+    "team_verdict": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "lesson_learned": "تعذر الاتصال بالمحرك المجاني حالياً؛ تم الإبقاء على التحليل المحلي.",
+    "player_notes": {}
+  }
 }
