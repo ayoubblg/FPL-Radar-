@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -14,6 +15,8 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 REPORT_FILE = "latest_report.json"
 MEMORY_FILE = "learning_memory.json"
+MINUTES_CACHE_FILE = "minutes_cache.json"
+MINUTES_CACHE_TTL_SEC = 24 * 60 * 60
 
 _SUMMARY_CACHE: Dict[int, List[int]] = {}
 _SUMMARY_FAILURES = 0
@@ -21,7 +24,7 @@ _SUMMARY_DISABLED = False
 
 
 def fetch_json(url: str, timeout: int = 15) -> Any:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PitchIQ/1.3"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PitchIQ/1.4"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -113,12 +116,28 @@ def build_next_3_fixtures(
     return upcoming[:3]
 
 
-def fetch_last_3_minutes(player_id: int, current_gw: int, fallback_el: Dict[str, Any]) -> tuple[List[int], bool]:
+def fetch_last_3_minutes(
+    player_id: int,
+    current_gw: int,
+    fallback_el: Dict[str, Any],
+    disk_cache: Dict[str, Any],
+    now_ts: float,
+) -> tuple[List[int], str]:
     global _SUMMARY_FAILURES, _SUMMARY_DISABLED
 
     if player_id in _SUMMARY_CACHE:
-        cached = _SUMMARY_CACHE[player_id]
-        return cached, len(cached) == 3
+        return _SUMMARY_CACHE[player_id], "mem_cache"
+
+    key = str(player_id)
+    entry = disk_cache.get(key)
+    if isinstance(entry, dict):
+        ts = float(entry.get("fetched_at") or 0.0)
+        cached_gw = int(entry.get("gw") or 0)
+        mins = entry.get("mins")
+        if isinstance(mins, list) and mins and cached_gw == current_gw and (now_ts - ts) < MINUTES_CACHE_TTL_SEC:
+            clean_mins = [int(x) for x in mins]
+            _SUMMARY_CACHE[player_id] = clean_mins
+            return clean_mins, "disk_cache"
 
     if not _SUMMARY_DISABLED:
         data = fetch_json_safe(f"https://fantasy.premierleague.com/api/element-summary/{player_id}/", None, timeout=6)
@@ -129,11 +148,17 @@ def fetch_last_3_minutes(player_id: int, current_gw: int, fallback_el: Dict[str,
             mins = [int(h.get("minutes") or 0) for h in recent[-3:]]
             if mins:
                 _SUMMARY_CACHE[player_id] = mins
-                return mins, True
+                disk_cache[key] = {"gw": current_gw, "fetched_at": now_ts, "mins": mins}
+                return mins, "api"
         else:
             _SUMMARY_FAILURES += 1
             if _SUMMARY_FAILURES >= 3:
                 _SUMMARY_DISABLED = True
+
+    if isinstance(entry, dict) and isinstance(entry.get("mins"), list) and entry.get("mins"):
+        clean_mins = [int(x) for x in entry["mins"]]
+        _SUMMARY_CACHE[player_id] = clean_mins
+        return clean_mins, "stale_cache"
 
     total_mins = int(fallback_el.get("minutes") or 0)
     if total_mins > 0 and current_gw > 0:
@@ -142,7 +167,7 @@ def fetch_last_3_minutes(player_id: int, current_gw: int, fallback_el: Dict[str,
     else:
         mins = []
     _SUMMARY_CACHE[player_id] = mins
-    return mins, False
+    return mins, "fallback"
 
 
 def estimate_ep_3gw(el: Dict[str, Any], next_3: List[Dict[str, Any]], weights: Dict[str, float]) -> float:
@@ -416,9 +441,14 @@ def main() -> None:
     })
     weights = memory.get("weights") or {"ep_multiplier": 1.0}
 
+    disk_cache = load_json_safe(MINUTES_CACHE_FILE, {})
+    if not isinstance(disk_cache, dict):
+        disk_cache = {}
+    now_ts = time.time()
+
     squad_cards: List[Dict[str, Any]] = []
     user_diffs: List[str] = []
-    summary_ok_count = 0
+    cache_sources: Dict[str, int] = {"api": 0, "disk_cache": 0, "mem_cache": 0, "stale_cache": 0, "fallback": 0}
 
     for pick in picks_data.get("picks", []):
         pid = int(pick["element"])
@@ -428,9 +458,8 @@ def main() -> None:
         avg_fdr = round(sum(x["fdr"] for x in next_3) / len(next_3), 2) if next_3 else 3.0
         risk = build_risk(el)
         ep_3gw = estimate_ep_3gw(el, next_3, weights)
-        mins_3, mins_from_api = fetch_last_3_minutes(pid, current_gw, el)
-        if mins_from_api:
-            summary_ok_count += 1
+        mins_3, mins_src = fetch_last_3_minutes(pid, current_gw, el, disk_cache, now_ts)
+        cache_sources[mins_src] = cache_sources.get(mins_src, 0) + 1
         is_diff = pid not in rival_ids
         name = el.get("web_name", str(pid))
         if is_diff:
@@ -457,6 +486,8 @@ def main() -> None:
             "minutes_last_3": mins_3,
             "next_3": next_3,
         })
+
+    save_json(MINUTES_CACHE_FILE, disk_cache)
 
     rival_diffs = []
     for rp in rival_picks_data.get("picks", []):
@@ -523,7 +554,8 @@ def main() -> None:
         "risk_count": sum(1 for c in squad_cards if c.get("risk")),
         "user_diff_count": len(user_diffs),
         "rival_diff_count": len(rival_diffs),
-        "minutes_api_players": summary_ok_count,
+        "minutes_api_players": cache_sources["api"],
+        "minutes_cache_sources": cache_sources,
         "minutes_api_disabled": _SUMMARY_DISABLED,
     }
 
