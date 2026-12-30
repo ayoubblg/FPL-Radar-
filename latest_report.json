@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T07:02:46.133516+00:00",
+  "generated_at": "2026-12-30T07:27:38.810157+00:00",
   "current_gw": 18,
   "next_gw": 19,
   "average_points": 15,
@@ -56,7 +56,9 @@
     "ep_total_3gw": 172.49,
     "risk_count": 0,
     "user_diff_count": 7,
-    "rival_diff_count": 7
+    "rival_diff_count": 7,
+    "minutes_api_players": 15,
+    "minutes_api_disabled": false
   },
   "action_plan": {
     "order_line": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
@@ -842,40 +844,26 @@
     }
   ],
   "ai_engine": {
-    "status": "ok",
-    "model": "v1beta/gemini-flash-lite-latest",
-    "tried_models": [
-      "gemini-2.5-flash-preview-tts",
-      "gemini-2.5-pro-preview-tts",
-      "gemma-4-26b-a4b-it",
-      "gemma-4-31b-it",
-      "gemini-flash-latest",
-      "gemini-flash-lite-latest",
-      "gemini-pro-latest",
-      "gemini-2.5-pro"
-    ],
-    "team_verdict": "أداء متقارب في الجولة 18 مع فارق نقطة واحدة فقط عن المنافس، والفريق يمتلك خيارات ممتازة للمدى القريب.",
-    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم) مع تثبيت شارة القيادة على Haaland.",
-    "lesson_learned": "التركيز على تدعيم دكة البدلاء بالأسماء ذات العائد المتوقع يمنح مرونة أكبر.",
-    "chips_note": "تبقّت جولة واحدة على إغلاق النصف الأول؛ الخواص المتاحة تشمل wildcard و freehit و bboost و 3xc.",
+    "status": "fallback",
+    "error": "v1beta/gemma-4-31b-it: HTTP Error 503: Service Unavailable | models=gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash,gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts,gemma-4-26b-a4b-it",
+    "tried_models": [],
+    "team_verdict": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "lesson_learned": "تعذر الاتصال بالمحرك المجاني حالياً؛ تم الإبقاء على التحليل المحلي.",
+    "player_notes": {},
     "checklist": [
-      "تنفيذ التبديل المجاني للتعامل مع خروج Barry",
-      "تأكيد شارة القيادة للاعب Haaland",
-      "ترتيب الدكة بشكل دقيق",
-      "متابعة حالة رصيد البنك البالغ 0.1"
+      "بيع وشراء: أخرج Barry ← أدخل Kostoulas",
+      "الحارس: Verbruggen أساسي وKinsky احتياط.",
+      "الأساسي: De Cuyper, Hall, Muharemović, Silva, Manzambi, Barnes, O.Dango, Ødegaard, B.Fernandes, Haaland.",
+      "ترتيب الدكة: Kinsky ثم O'Nien ثم Delap ثم Barry."
     ],
     "events": [
-      "اقتراب إغلاق النصف الأول من الموسم",
-      "جاهزية التشكيلة الأساسية للجولة 19"
+      "لا توجد إصابات أو إيقافات مؤكدة في تشكيلتك الحالية حسب آخر قراءة."
     ],
     "fixtures_plan": [
-      "التركيز على مباريات الجولة 19 وتحقيق أقصى استفادة من جدول المباريات",
-      "التحضير للتبديلات القادمة بناءً على سهولة الجداول في الجولة 20 و 21"
+      "الجولة 19: ثبّت الكابتن الآمن وراقب الجاهزية قبل الموعد النهائي.",
+      "الجولة 20 وما بعدها: راجع متوسط الصعوبة (FDR) قبل أي خصم نقاط (-4)."
     ],
-    "player_notes": {
-      "411": "الخيار الأبرز للأمان والقيادة في الجولة القادمة",
-      "249": "يتم العمل على استبداله بلاعب ذو عائد أفضل",
-      "53": "خيار تفاضلي ممتاز وهجومي يمكن الاعتماد عليه"
-    }
+    "chips_note": "تبقّت 1 جولات على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
   }
 }
