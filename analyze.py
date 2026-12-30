@@ -50,7 +50,7 @@ def list_available_models() -> List[str]:
                     continue
                 name = str(m.get("name") or "")
                 if name.startswith("models/"):
-                    name = name[len("models/"):]
+                    name = name[len("models/") :]
                 if name and name not in found:
                     found.append(name)
         except Exception:
@@ -64,6 +64,7 @@ def build_compact_payload(report: Dict[str, Any], memory: Dict[str, Any]) -> Dic
         players.append({
             "id": p.get("id"),
             "name": p.get("name"),
+            "team": p.get("team_short"),
             "pos": p.get("element_type"),
             "starter": p.get("is_starter"),
             "cap": p.get("is_captain"),
@@ -75,6 +76,7 @@ def build_compact_payload(report: Dict[str, Any], memory: Dict[str, Any]) -> Dic
             "avg_fdr": p.get("avg_fdr"),
             "mins_3": p.get("minutes_last_3"),
             "risk": p.get("risk"),
+            "next_3": p.get("next_3"),
         })
 
     return {
@@ -113,23 +115,72 @@ def extract_json_text(raw: Dict[str, Any]) -> str:
     return "{}"
 
 
+def build_local_fallback_sections(report: Dict[str, Any]) -> Dict[str, Any]:
+    plan = report.get("action_plan") or {}
+    squad = report.get("squad") or []
+    gk_start = next((p["name"] for p in squad if p.get("element_type") == 1 and p.get("is_starter")), "-")
+    gk_bench = next((p["name"] for p in squad if p.get("element_type") == 1 and not p.get("is_starter")), "-")
+    starters = [p["name"] for p in squad if p.get("is_starter") and p.get("element_type") != 1]
+    bench_order = [b.get("name") for b in (plan.get("bench_order") or []) if b.get("name")]
+
+    tr = (plan.get("transfer_advice") or {}).get("primary")
+    tr_txt = f"أخرج {tr['out_name']} ← أدخل {tr['in_name']}" if tr else "لا شيء الآن، احتفظ بالتبديل المجاني."
+
+    events: List[str] = []
+    for p in squad:
+        if p.get("risk"):
+            events.append(f"{p.get('name')}: {p['risk'].get('label')} — {p['risk'].get('detail')}")
+    if not events:
+        events.append("لا توجد إصابات أو إيقافات مؤكدة في تشكيلتك الحالية حسب آخر قراءة.")
+
+    chips_warn = (plan.get("chips_guard") or {}).get("warning")
+    chips_note = chips_warn or "راجع الخواص المتبقية قبل إغلاق نصف الموسم."
+
+    return {
+        "checklist": [
+            f"بيع وشراء: {tr_txt}",
+            f"الحارس: {gk_start} أساسي و{gk_bench} احتياط.",
+            f"الأساسي: {', '.join(starters[:10])}.",
+            f"ترتيب الدكة: {' ثم '.join(bench_order[:4])}.",
+        ],
+        "events": events[:5],
+        "fixtures_plan": [
+            f"الجولة {report.get('next_gw')}: ثبّت الكابتن الآمن وراقب الجاهزية قبل الموعد النهائي.",
+            "الجولة 20 وما بعدها: راجع متوسط الصعوبة (FDR) قبل أي خصم نقاط (-4).",
+        ],
+        "chips_note": chips_note,
+    }
+
+
+def sanitize_string_list(val: Any, fallback: List[str], limit: int = 6) -> List[str]:
+    if not isinstance(val, list):
+        return fallback
+    out = [str(x).strip() for x in val if isinstance(x, (str, int, float)) and str(x).strip()]
+    return out[:limit] if out else fallback
+
+
 def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List[str]]:
     prompt = (
-        "أنت محلل فانتازي الدوري الإنجليزي الممتاز (FPL) خبير. "
-        "أعطني تحليلاً واقعياً ومختلفاً لكل لاعب بناءً على مركزه، دقائق آخر 3 جولات، الفورم، الفارق ضد المنافس، والجدول. "
-        "لا تكرر نفس الجملة للاعبين. أعد JSON فقط بالشكل التالي:\n"
+        "أنت محلل فانتازي الدوري الإنجليزي الممتاز (FPL) دقيق ومباشر. "
+        "التزم التزاماً صارماً بأسماء ومعرفات اللاعبين الموجودين في البيانات فقط، ولا تخترع لاعبين أو أندية أو أرقاماً غير موجودة. "
+        "تجنب الأخطاء الإملائية أو لصق حروف زائدة بالأسماء. "
+        "أعد JSON فقط بالشكل التالي:\n"
         "{\n"
         '  "team_verdict": "حكم شامل ومباشر للفريق والجولة",\n'
         '  "next_gw_plan": "أمر تبديل/شارة/دكة واضح ومبرر",\n'
         '  "lesson_learned": "درس واحد مستخرج من الذاكرة",\n'
-        '  "player_notes": { "PLAYER_ID": "ملاحظة خاصة باللاعب" }\n'
+        '  "chips_note": "ملاحظة دقيقة حول الخواص ونصف الموسم",\n'
+        '  "checklist": ["نقطة 1", "نقطة 2", "نقطة 3", "نقطة 4"],\n'
+        '  "events": ["حدث مؤثر أو جاهزية 1", "حدث 2"],\n'
+        '  "fixtures_plan": ["خطة الجولة القادمة", "خطة ما بعدها"],\n'
+        '  "player_notes": { "PLAYER_ID": "ملاحظة خاصة ومختلفة باللاعب" }\n'
         "}\n"
         f"البيانات:\n{json.dumps(payload, ensure_ascii=False)}"
     )
 
     discovered = list_available_models()
     candidates: List[str] = []
-    for m in [PREFERRED_MODEL, *discovered, "gemini-2.5-flash", "gemini-2.0-flash"]:
+    for m in [PREFERRED_MODEL, *discovered, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
         if m and m not in candidates:
             candidates.append(m)
 
@@ -137,9 +188,7 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
-    body_plain = {
-        "contents": [{"parts": [{"text": prompt}]}],
-    }
+    body_plain = {"contents": [{"parts": [{"text": prompt}]}]}
 
     last_error: Exception = RuntimeError("No Gemini model available")
     for model_name in candidates:
@@ -172,6 +221,9 @@ def main() -> None:
         return
 
     memory = load_json(MEMORY_FILE, {})
+    local_sections = build_local_fallback_sections(report)
+    valid_ids = {str(p.get("id")) for p in (report.get("squad") or []) if p.get("id") is not None}
+
     if not GEMINI_API_KEY:
         report["ai_engine"] = {
             "status": "skipped_no_key",
@@ -179,6 +231,7 @@ def main() -> None:
             "next_gw_plan": (report.get("action_plan") or {}).get("order_line", ""),
             "lesson_learned": "أضف GEMINI_API_KEY في GitHub Secrets لتفعيل التحليل الذكي المجاني.",
             "player_notes": {},
+            **local_sections,
         }
         save_json(REPORT_FILE, report)
         return
@@ -187,14 +240,23 @@ def main() -> None:
         payload = build_compact_payload(report, memory)
         ai_out, used_model, tried = call_gemini_free(payload)
         notes = ai_out.get("player_notes") or {}
-        clean_notes = {str(k): str(v) for k, v in notes.items()}
+        clean_notes = {
+            str(k): str(v).strip()
+            for k, v in notes.items()
+            if str(k) in valid_ids and str(v).strip()
+        }
 
         report["ai_engine"] = {
             "status": "ok",
             "model": used_model,
-            "team_verdict": str(ai_out.get("team_verdict") or ""),
-            "next_gw_plan": str(ai_out.get("next_gw_plan") or ""),
-            "lesson_learned": str(ai_out.get("lesson_learned") or ""),
+            "tried_models": tried[:8],
+            "team_verdict": str(ai_out.get("team_verdict") or report.get("decision", {}).get("headline", "")).strip(),
+            "next_gw_plan": str(ai_out.get("next_gw_plan") or (report.get("action_plan") or {}).get("order_line", "")).strip(),
+            "lesson_learned": str(ai_out.get("lesson_learned") or "").strip(),
+            "chips_note": str(ai_out.get("chips_note") or local_sections["chips_note"]).strip(),
+            "checklist": sanitize_string_list(ai_out.get("checklist"), local_sections["checklist"], 6),
+            "events": sanitize_string_list(ai_out.get("events"), local_sections["events"], 6),
+            "fixtures_plan": sanitize_string_list(ai_out.get("fixtures_plan"), local_sections["fixtures_plan"], 6),
             "player_notes": clean_notes,
         }
         save_json(REPORT_FILE, report)
@@ -207,6 +269,7 @@ def main() -> None:
             "next_gw_plan": (report.get("action_plan") or {}).get("order_line", ""),
             "lesson_learned": "تعذر الاتصال بالمحرك المجاني حالياً؛ تم الإبقاء على التحليل المحلي.",
             "player_notes": {},
+            **local_sections,
         }
         save_json(REPORT_FILE, report)
 
