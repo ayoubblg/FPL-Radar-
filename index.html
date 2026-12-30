@@ -31,22 +31,11 @@
       min-height: 100vh;
     }
 
-    .app {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 16px 14px 48px;
-    }
+    .app { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -72,30 +61,19 @@
     .verdict-bar {
       margin-top: 12px;
       background: linear-gradient(90deg, rgba(56, 0, 60, 0.62), rgba(19, 28, 36, 0.96));
-      border: 1px solid rgba(0, 255, 135, 0.22);
-      border-radius: 14px;
-      padding: 12px 16px;
+      border: 1px solid rgba(0, 255, 135, 0.22); border-radius: 14px; padding: 12px 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
 
     .order-sub {
-      width: 100%;
-      display: flex; flex-wrap: wrap; gap: 8px;
-      font-size: 12px; color: var(--muted);
-      border-top: 1px dashed rgba(255, 255, 255, 0.1);
-      padding-top: 8px;
+      width: 100%; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted);
+      border-top: 1px dashed rgba(255, 255, 255, 0.1); padding-top: 8px;
     }
     .order-pill {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 3px 10px;
-      color: var(--text);
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
+      border-radius: 999px; padding: 3px 10px; color: var(--text);
     }
-    .order-pill.warn {
-      border-color: rgba(255, 77, 109, 0.45);
-      color: #ff9eb0;
-    }
+    .order-pill.warn { border-color: rgba(255, 77, 109, 0.45); color: #ff9eb0; }
 
     .verdict-text { font-size: 14px; font-weight: 700; }
 
@@ -131,12 +109,10 @@
       font-size: 10px; font-weight: 900; width: 18px; height: 18px; border-radius: 50%;
       display: grid; place-items: center;
     }
-
     .risk-dot {
       position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%;
       background: var(--danger); box-shadow: 0 0 0 2px rgba(12, 19, 26, 0.9);
     }
-
     .kit-wrap { width: 54px; height: 54px; margin: 0 auto 4px; display: grid; place-items: center; }
     .p-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .p-meta { margin-top: 4px; display: flex; justify-content: center; gap: 4px; align-items: center; font-size: 10px; font-weight: 700; }
@@ -232,6 +208,14 @@
         </div>
 
         <div class="card">
+          <h3>صحة التشكيلة الكاملة</h3>
+          <div class="kv"><span>متوقع الفريق (3 جولات)</span><strong id="team-ep">-</strong></div>
+          <div class="kv"><span>لاعبون تحت التنبيه</span><strong id="team-risks">-</strong></div>
+          <div class="kv"><span>عدد فروقك</span><strong id="team-udiffs">-</strong></div>
+          <div class="kv"><span>عدد فروق المنافس</span><strong id="team-rdiffs">-</strong></div>
+        </div>
+
+        <div class="card">
           <h3>مؤشر المصداقية (الذاكرة)</h3>
           <div class="kv"><span>الجولات المقاسة</span><strong id="mem-gws">-</strong></div>
           <div class="kv"><span>دقة الشارة</span><strong id="mem-cap">-</strong></div>
@@ -259,6 +243,7 @@
       <div class="verdict" id="m-verdict"></div>
       <div class="fx-row" id="m-fixtures"></div>
       <div class="kv"><span>السعر</span><strong id="m-price">-</strong></div>
+      <div class="kv"><span>الفورم / الملكية</span><strong id="m-form">-</strong></div>
       <div class="kv"><span>آخر 3 دقائق</span><strong id="m-mins">-</strong></div>
       <div class="kv"><span>متوقع 3 جولات</span><strong id="m-ep">-</strong></div>
       <div style="margin-top:14px;text-align:left;">
@@ -300,11 +285,33 @@
       return m ? Number(m[1]) <= 25 : false;
     }
 
+    function posName(type) {
+      return { 1: "حارس", 2: "دفاع", 3: "وسط", 4: "هجوم" }[type] || "لاعب";
+    }
+
     function playerVerdict(p) {
-      if (p.risk) return `تنبيه (${p.risk.label}): ${p.risk.detail}`;
-      if (p.ep_3gw >= 15) return "خيار قوي للاستمرار خلال الجولات الثلاث القادمة";
-      if (p.ep_3gw >= 9) return "مقبول — راقب الدقائق والجدول";
-      return "مرشح للمراجعة أو التبديل حسب الرصيد";
+      const role = posName(p.element_type);
+      const mins = p.minutes_last_3 || [];
+      const avgMin = mins.length ? (mins.reduce((a, b) => a + b, 0) / mins.length) : null;
+      const fdrTxt = p.avg_fdr ? `متوسط صعوبة ${p.avg_fdr}` : "جدول غير محدد";
+      const diffTxt = p.is_differential ? "فارق ضد المنافس" : "مشترك مع المنافس";
+
+      if (p.risk) {
+        return `تحذير ${role} (${p.risk.label}): ${p.risk.detail} — لا تعتمد عليه أساسياً دون غطاء دكة جاهز.`;
+      }
+      if (avgMin !== null && avgMin < 55 && p.is_starter) {
+        return `خطر تدوير لـ ${role} (متوسط ${Math.round(avgMin)}د في آخر 3): راقب التشكيلة قبل الديدلاين.`;
+      }
+      if (p.is_captain) {
+        return `حامل الشارة (${diffTxt}): ركيزة الجولة؛ قيمته تعتمد على ${fdrTxt} و${p.ep_3gw} نقطة متوقعة.`;
+      }
+      if (p.ep_3gw >= 14 && (p.avg_fdr || 3) <= 2.7) {
+        return `أولوية إبقاء (${role} • ${diffTxt}): جدول مريح (${fdrTxt}) وسقف مرتفع (${p.ep_3gw} خلال 3 جولات).`;
+      }
+      if (!p.is_starter && p.ep_3gw < 6) {
+        return `دكة منخفضة السقف (${role}): مرشح أول للخروج عند توفر تبديل مجاني أو ترقية أفضل.`;
+      }
+      return `${role} (${diffTxt}) • فورم ${p.form ?? 0} • ملكية ${p.selected_by ?? 0}% • ${fdrTxt}.`;
     }
 
     function renderCard(p, isBench = false) {
@@ -332,10 +339,12 @@
     }
 
     function openModal(p) {
+      const diffLabel = p.is_differential ? "فارق" : "مشترك";
       document.getElementById("m-name").textContent = p.name;
-      document.getElementById("m-sub").textContent = `${p.team_short || ""} • ${p.is_starter ? "أساسي" : "دكة"}`;
+      document.getElementById("m-sub").textContent = `${posName(p.element_type)} • ${p.team_short || ""} • ${p.is_starter ? "أساسي" : "دكة"} • ${diffLabel}`;
       document.getElementById("m-verdict").textContent = playerVerdict(p);
       document.getElementById("m-price").textContent = `£${p.price}m`;
+      document.getElementById("m-form").textContent = `${p.form ?? 0} / ${p.selected_by ?? 0}%`;
       document.getElementById("m-mins").textContent = (p.minutes_last_3 || []).join(" / ") || "-";
       document.getElementById("m-ep").textContent = `${p.ep_3gw ?? "-"}`;
 
@@ -375,6 +384,7 @@
       }
       const data = await res.json();
       const plan = data.action_plan || {};
+      const summary = data.team_summary || {};
 
       document.getElementById("gw-subtitle").textContent =
         `الجولة ${data.current_gw} → القادمة ${data.next_gw} • ${data.user?.name || "فريقي"}`;
@@ -432,6 +442,11 @@
         tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
       document.getElementById("bank-val").textContent = `£${data.user?.bank ?? 0}m`;
 
+      document.getElementById("team-ep").textContent = summary.ep_total_3gw ?? "-";
+      document.getElementById("team-risks").textContent = summary.risk_count ?? 0;
+      document.getElementById("team-udiffs").textContent = summary.user_diff_count ?? 0;
+      document.getElementById("team-rdiffs").textContent = summary.rival_diff_count ?? 0;
+
       const cred = data.credibility || {};
       document.getElementById("mem-gws").textContent = cred.evaluated_gws ?? 0;
       document.getElementById("mem-cap").textContent = cred.captain_accuracy || "-";
@@ -442,14 +457,14 @@
       renderChips("rival-diffs", data.comparison?.rival_diffs);
 
       document.getElementById("copy-summary-btn").addEventListener("click", async () => {
-        const summary = plan.review_snapshot || [
+        const summaryTxt = plan.review_snapshot || [
           `Pitch IQ GW${data.current_gw} -> GW${data.next_gw}`,
           `الأمر: ${orderLine}`,
           `النقاط: ${data.user?.points} | المنافس: ${data.rival?.points} (${gap >= 0 ? "+" : ""}${gap}) | المتوسط: ${data.average_points}`,
           `الشارة: ${safeCap} (فارق: ${diffCap})`,
         ].join("\n");
         try {
-          await navigator.clipboard.writeText(summary);
+          await navigator.clipboard.writeText(summaryTxt);
           alert("تم نسخ الملخص");
         } catch (_) {}
       });
