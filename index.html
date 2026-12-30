@@ -48,15 +48,25 @@
     .brand h1 { margin: 0; font-size: 18px; }
     .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 
-    .kpi-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .account-switch { display: flex; gap: 8px; }
+    .acc-btn {
+      background: var(--panel-2); color: var(--muted); border: 1px solid var(--line);
+      border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .acc-btn.active {
+      background: linear-gradient(135deg, #00ff87, #22c55e);
+      color: #07130d; border-color: transparent;
+    }
+
+    .kpi-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .kpi {
-      background: var(--panel-2); border: 1px solid var(--line);
-      border-radius: 12px; padding: 8px 12px; min-width: 84px; text-align: center;
+      flex: 1; min-width: 110px;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 9px 12px; text-align: center;
     }
     .kpi .label { font-size: 11px; color: var(--muted); display: block; }
-    .kpi .val { font-size: 16px; font-weight: 800; margin-top: 2px; display: block; }
-    .val.pos { color: var(--accent); }
-    .val.neg { color: var(--danger); }
+    .kpi .val { font-size: 16px; font-weight: 800; margin-top: 3px; display: block; color: var(--accent); }
 
     .verdict-bar {
       margin-top: 12px;
@@ -64,6 +74,7 @@
       border: 1px solid rgba(0, 255, 135, 0.22); border-radius: 14px; padding: 12px 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
+    .verdict-text { font-size: 14px; font-weight: 700; line-height: 1.6; flex: 1; }
 
     .order-sub {
       width: 100%; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted);
@@ -75,8 +86,6 @@
     }
     .order-pill.warn { border-color: rgba(255, 77, 109, 0.45); color: #ff9eb0; }
     .order-pill.ok { border-color: rgba(0, 255, 135, 0.4); color: var(--accent); }
-
-    .verdict-text { font-size: 14px; font-weight: 700; }
 
     .tabs { display: flex; gap: 8px; margin-top: 14px; }
     .tab-btn {
@@ -132,12 +141,7 @@
     }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--accent); }
-    .card-lead {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.75;
-      color: var(--text);
-    }
+    .card-lead { margin: 0; font-size: 13px; line-height: 1.75; }
     .kv {
       display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 6px 0;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
@@ -145,8 +149,6 @@
     .kv:last-child { border-bottom: 0; }
     .list-clean { margin: 0; padding: 0 16px 0 0; font-size: 13px; line-height: 1.7; }
     .list-clean li { margin-bottom: 6px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
     .btn {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
       border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -179,24 +181,29 @@
           <p id="gw-subtitle">جاري تحميل التقرير...</p>
         </div>
       </div>
-      <div class="kpi-strip">
-        <div class="kpi"><span class="label">نقاطك</span><span class="val" id="kpi-pts">-</span></div>
-        <div class="kpi"><span class="label">المنافس</span><span class="val" id="kpi-rival">-</span></div>
-        <div class="kpi"><span class="label">المتوسط</span><span class="val" id="kpi-avg">-</span></div>
-        <div class="kpi"><span class="label">الفارق</span><span class="val" id="kpi-gap" dir="ltr">-</span></div>
+      <div class="account-switch">
+        <button class="acc-btn active" data-acc="user" id="btn-acc-user">حسابي</button>
+        <button class="acc-btn" data-acc="rival" id="btn-acc-rival">الحساب الثاني</button>
       </div>
     </header>
 
+    <div class="kpi-strip">
+      <div class="kpi"><span class="label">نقاط الجولة</span><span class="val" id="kpi-pts">-</span></div>
+      <div class="kpi"><span class="label">المجموع الكلي</span><span class="val" id="kpi-overall">-</span></div>
+      <div class="kpi"><span class="label">المتوسط</span><span class="val" id="kpi-avg">-</span></div>
+      <div class="kpi"><span class="label">البنك</span><span class="val" id="kpi-bank">-</span></div>
+    </div>
+
     <div class="verdict-bar">
-      <div class="verdict-text" id="headline-text">جاري قراءة أمر الجولة...</div>
-      <button class="btn" id="copy-summary-btn">نسخ ملخص للمراجعة</button>
+      <div class="verdict-text" id="headline-text">جاري قراءة التقرير...</div>
+      <button class="btn" id="copy-summary-btn">نسخ ملخص الحساب</button>
       <div class="order-sub" id="order-pills"></div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="pitch">الملعب</button>
-      <button class="tab-btn" data-tab="decisions">قرارات المحلل</button>
-      <button class="tab-btn" data-tab="analysis">التحليل والذاكرة</button>
+      <button class="tab-btn" data-tab="decisions">خطة الحساب</button>
+      <button class="tab-btn" data-tab="analysis">الصحة والذاكرة</button>
     </div>
 
     <section id="tab-pitch">
@@ -210,30 +217,26 @@
     <section id="tab-decisions" class="hidden">
       <div class="analysis-grid">
         <div class="card">
-          <h3>توقع الحسابين (H2H Outlook)</h3>
-          <p class="card-lead" id="ai-outlook">-</p>
+          <h3>خطة الجولة القادمة</h3>
+          <p class="card-lead" id="ai-plan">-</p>
         </div>
-
         <div class="card">
           <h3>المطلوب منك الآن</h3>
           <ul class="list-clean" id="ai-checklist"></ul>
         </div>
-
         <div class="card">
-          <h3>خطة الجولة القادمة</h3>
+          <h3>قرارات الحساب</h3>
           <div class="kv"><span>الشارة الآمنة</span><strong id="d-safe-cap">-</strong></div>
-          <div class="kv"><span>كابتن الفارق</span><strong id="d-diff-cap">-</strong></div>
+          <div class="kv"><span>كابتن بديل</span><strong id="d-diff-cap">-</strong></div>
           <div class="kv"><span>التبديل المقترح</span><strong id="d-transfer">-</strong></div>
           <div class="kv"><span>الخواص</span><strong id="d-chips">-</strong></div>
         </div>
-
         <div class="card">
-          <h3>الأحداث المؤثرة</h3>
+          <h3>الأحداث والجاهزية</h3>
           <ul class="list-clean" id="ai-events"></ul>
         </div>
-
         <div class="card">
-          <h3>خطة الجولات القادمة</h3>
+          <h3>خطة الجولات</h3>
           <ul class="list-clean" id="ai-fixtures-plan"></ul>
         </div>
       </div>
@@ -242,32 +245,18 @@
     <section id="tab-analysis" class="hidden">
       <div class="analysis-grid">
         <div class="card">
-          <h3>صحة التشكيلة الكاملة</h3>
-          <div class="kv"><span>متوقع الفريق (3 جولات)</span><strong id="team-ep">-</strong></div>
+          <h3>صحة التشكيلة</h3>
+          <div class="kv"><span>متوقع 3 جولات</span><strong id="team-ep">-</strong></div>
           <div class="kv"><span>لاعبون تحت التنبيه</span><strong id="team-risks">-</strong></div>
-          <div class="kv"><span>الرصيد المتاح</span><strong id="bank-val">-</strong></div>
-          <div class="kv"><span>عدد فروقك / المنافس</span><strong id="team-diffs">-</strong></div>
           <div class="kv"><span>مصدر الدقائق</span><strong id="minutes-src">-</strong></div>
           <div class="kv"><span>آخر تحديث</span><strong id="generated-at">-</strong></div>
         </div>
-
         <div class="card">
-          <h3>مؤشر المصداقية (الذاكرة)</h3>
+          <h3>الذاكرة والدرس</h3>
           <div class="kv"><span>الجولات المقاسة</span><strong id="mem-gws">-</strong></div>
           <div class="kv"><span>دقة الشارة</span><strong id="mem-cap">-</strong></div>
           <div class="kv"><span>صدق إنذار الخطر</span><strong id="mem-risk">-</strong></div>
-          <div class="kv"><span>ندم التبديلات</span><strong id="mem-regret">-</strong></div>
-          <div class="kv"><span>درس المحرك</span><strong id="ai-lesson">-</strong></div>
-        </div>
-
-        <div class="card">
-          <h3>فروقك عن المنافس</h3>
-          <div class="chips" id="user-diffs"></div>
-        </div>
-
-        <div class="card">
-          <h3>فروق المنافس عنك</h3>
-          <div class="chips" id="rival-diffs"></div>
+          <div class="kv"><span>درس الحساب</span><strong id="ai-lesson">-</strong></div>
         </div>
       </div>
     </section>
@@ -299,20 +288,21 @@
       16: ["#DD0000", "#FFFFFF"], 17: ["#ED1A37", "#FFFFFF"], 18: ["#132257", "#FFFFFF"],
       19: ["#7A263A", "#1BB1E7"], 20: ["#FDB913", "#231F20"],
     };
-
     const FDR_COLORS = { 1: "#00a86b", 2: "#2ecc71", 3: "#6c7a89", 4: "#d9534f", 5: "#991b1b" };
-    window.__PITCH_AI_NOTES = {};
+
+    let REPORT = null;
+    let ACTIVE_ACC = "user";
+    let ACTIVE_NOTES = {};
 
     function kitSvg(teamId, isGk) {
       const pair = TEAM_COLORS[teamId] || ["#2b3a4a", "#e2e8f0"];
       const main = isGk ? "#84cc16" : pair[0];
       const trim = isGk ? "#1a2e05" : pair[1];
-      return `
-        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
-          <path d="M18 10 L26 6 L32 11 L38 6 L46 10 L58 20 L51 31 L45 26 L45 56 L19 56 L19 26 L13 31 L6 20 Z"
-                fill="${main}" stroke="${trim}" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="29" y="12" width="6" height="42" fill="${trim}" opacity="0.22"/>
-        </svg>`;
+      return `<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+        <path d="M18 10 L26 6 L32 11 L38 6 L46 10 L58 20 L51 31 L45 26 L45 56 L19 56 L19 26 L13 31 L6 20 Z"
+              fill="${main}" stroke="${trim}" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="29" y="12" width="6" height="42" fill="${trim}" opacity="0.22"/>
+      </svg>`;
     }
 
     function isRealRisk(risk) {
@@ -328,41 +318,23 @@
     }
 
     function playerVerdict(p) {
-      const aiNote = window.__PITCH_AI_NOTES && window.__PITCH_AI_NOTES[String(p.id)];
-      if (aiNote) return aiNote;
-
-      const role = posName(p.element_type);
+      const note = ACTIVE_NOTES[String(p.id)];
+      if (note) return note;
       const mins = p.minutes_last_3 || [];
-      const avgMin = mins.length ? (mins.reduce((a, b) => a + b, 0) / mins.length) : null;
-      const fdrTxt = p.avg_fdr ? `متوسط صعوبة ${p.avg_fdr}` : "جدول غير محدد";
-      const diffTxt = p.is_differential ? "فارق ضد المنافس" : "مشترك مع المنافس";
-
-      if (p.risk) {
-        return `تحذير ${role} (${p.risk.label}): ${p.risk.detail} — لا تعتمد عليه أساسياً دون غطاء دكة جاهز.`;
-      }
-      if (avgMin !== null && avgMin < 55 && p.is_starter) {
-        return `خطر تدوير لـ ${role} (متوسط ${Math.round(avgMin)}د في آخر 3): راقب التشكيلة قبل الديدلاين.`;
-      }
-      if (p.is_captain) {
-        return `حامل الشارة (${diffTxt}): ركيزة الجولة؛ قيمته تعتمد على ${fdrTxt} و${p.ep_3gw} نقطة متوقعة.`;
-      }
-      if (p.ep_3gw >= 14 && (p.avg_fdr || 3) <= 2.7) {
-        return `أولوية إبقاء (${role} • ${diffTxt}): جدول مريح (${fdrTxt}) وسقف مرتفع (${p.ep_3gw} خلال 3 جولات).`;
-      }
-      if (!p.is_starter && p.ep_3gw < 6) {
-        return `دكة منخفضة السقف (${role}): مرشح أول للخروج عند توفر تبديل مجاني أو ترقية أفضل.`;
-      }
-      return `${role} (${diffTxt}) • فورم ${p.form ?? 0} • ملكية ${p.selected_by ?? 0}% • ${fdrTxt}.`;
+      const avg = mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null;
+      if (p.risk) return `تنبيه (${p.risk.label}): ${p.risk.detail}.`;
+      if (avg !== null && avg < 55 && p.is_starter) return `متوسط دقائق ${avg}د في آخر 3 جولات؛ راقب الجاهزية.`;
+      return `${posName(p.element_type)} • فورم ${p.form ?? 0} • متوقع 3 جولات ${p.ep_3gw ?? "-"}.`;
     }
 
     function renderCard(p, isBench = false) {
       const el = document.createElement("div");
       el.className = "player-card";
-      const nextFx = (p.next_3 && p.next_3[0]) || null;
-      const oppText = nextFx ? `${nextFx.opp} ${nextFx.is_home ? "H" : "A"}` : "-";
-      const fdrColor = nextFx ? (FDR_COLORS[nextFx.fdr] || "#6c7a89") : "#6c7a89";
+      const fx = (p.next_3 && p.next_3[0]) || null;
+      const opp = fx ? `${fx.opp} ${fx.is_home ? "H" : "A"}` : "-";
+      const fdrColor = fx ? (FDR_COLORS[fx.fdr] || "#6c7a89") : "#6c7a89";
       const badge = p.is_captain ? "C" : (p.is_vice_captain ? "V" : "");
-      const valueText = isBench ? `B ${p.points}` : `${p.points * (p.multiplier || 1)}`;
+      const val = isBench ? `B ${p.points}` : `${p.points * (p.multiplier || 1)}`;
       const showRisk = isRealRisk(p.risk);
 
       el.innerHTML = `
@@ -371,8 +343,8 @@
         <div class="kit-wrap">${kitSvg(p.team_id, p.element_type === 1)}</div>
         <div class="p-name">${p.name}</div>
         <div class="p-meta">
-          <span class="opp-tag" style="background:${fdrColor}">${oppText}</span>
-          <span class="pts-tag">${valueText}</span>
+          <span class="opp-tag" style="background:${fdrColor}">${opp}</span>
+          <span class="pts-tag">${val}</span>
         </div>
       `;
       el.addEventListener("click", () => openModal(p));
@@ -380,9 +352,8 @@
     }
 
     function openModal(p) {
-      const diffLabel = p.is_differential ? "فارق" : "مشترك";
       document.getElementById("m-name").textContent = p.name;
-      document.getElementById("m-sub").textContent = `${posName(p.element_type)} • ${p.team_short || ""} • ${p.is_starter ? "أساسي" : "دكة"} • ${diffLabel}`;
+      document.getElementById("m-sub").textContent = `${posName(p.element_type)} • ${p.team_short || ""} • ${p.is_starter ? "أساسي" : "دكة"}`;
       document.getElementById("m-verdict").textContent = playerVerdict(p);
       document.getElementById("m-price").textContent = `£${p.price}m`;
       document.getElementById("m-form").textContent = `${p.form ?? 0} / ${p.selected_by ?? 0}%`;
@@ -392,96 +363,69 @@
       const fxWrap = document.getElementById("m-fixtures");
       fxWrap.innerHTML = "";
       (p.next_3 || []).slice(0, 3).forEach((fx) => {
-        const div = document.createElement("div");
-        div.className = "fx-pill";
-        div.style.background = FDR_COLORS[fx.fdr] || "#6c7a89";
-        div.textContent = `GW${fx.gw}: ${fx.opp} (${fx.is_home ? "H" : "A"})`;
-        fxWrap.appendChild(div);
+        const d = document.createElement("div");
+        d.className = "fx-pill";
+        d.style.background = FDR_COLORS[fx.fdr] || "#6c7a89";
+        d.textContent = `GW${fx.gw}: ${fx.opp} (${fx.is_home ? "H" : "A"})`;
+        fxWrap.appendChild(d);
       });
-
       document.getElementById("modal").classList.add("open");
-    }
-
-    function renderChips(containerId, list) {
-      const wrap = document.getElementById(containerId);
-      wrap.innerHTML = "";
-      if (!list || !list.length) {
-        wrap.innerHTML = `<span class="chip">لا توجد فروق بارزة</span>`;
-        return;
-      }
-      list.forEach((name) => {
-        const s = document.createElement("span");
-        s.className = "chip";
-        s.textContent = name;
-        wrap.appendChild(s);
-      });
     }
 
     function renderList(id, items) {
       const ul = document.getElementById(id);
       ul.innerHTML = "";
       const list = (items && items.length) ? items : ["لا توجد بيانات إضافية."];
-      list.forEach((txt) => {
+      list.forEach((t) => {
         const li = document.createElement("li");
-        li.textContent = txt;
+        li.textContent = t;
         ul.appendChild(li);
       });
     }
 
-    async function init() {
-      const res = await fetch("./latest_report.json?t=" + Date.now());
-      if (!res.ok) {
-        document.getElementById("headline-text").textContent = "تعذر تحميل latest_report.json";
-        return;
-      }
-      const data = await res.json();
-      const plan = data.action_plan || {};
-      const summary = data.team_summary || {};
-      const ai = data.ai_engine || {};
-      window.__PITCH_AI_NOTES = ai.player_notes || {};
+    function renderAccount() {
+      if (!REPORT) return;
+      const accounts = REPORT.accounts || {};
+      const bundle = accounts[ACTIVE_ACC] || {};
+      const ai = REPORT.ai_engine || {};
+      const aiBlock = (ACTIVE_ACC === "rival" ? ai.rival_analysis : ai.user_analysis) || ai;
+      ACTIVE_NOTES = aiBlock.player_notes || {};
 
-      document.getElementById("gw-subtitle").textContent =
-        `الجولة ${data.current_gw} → القادمة ${data.next_gw} • ${data.user?.name || "فريقي"}`;
+      document.getElementById("btn-acc-user").textContent = accounts.user?.name || "حسابي";
+      document.getElementById("btn-acc-rival").textContent = accounts.rival?.name || "الحساب الثاني";
+      document.getElementById("btn-acc-user").classList.toggle("active", ACTIVE_ACC === "user");
+      document.getElementById("btn-acc-rival").classList.toggle("active", ACTIVE_ACC === "rival");
 
-      document.getElementById("kpi-pts").textContent = data.user?.points ?? "-";
-      document.getElementById("kpi-rival").textContent = data.rival?.points ?? "-";
-      document.getElementById("kpi-avg").textContent = data.average_points ?? "-";
+      document.getElementById("gw-subtitle").textContent = `الجولة ${REPORT.current_gw} → القادمة ${REPORT.next_gw} • ${bundle.name || ""}`;
+      document.getElementById("kpi-pts").textContent = bundle.points ?? "-";
+      document.getElementById("kpi-overall").textContent = bundle.overall_points ?? "-";
+      document.getElementById("kpi-avg").textContent = REPORT.average_points ?? "-";
+      document.getElementById("kpi-bank").textContent = `£${bundle.bank ?? 0}m`;
 
-      const gap = data.comparison?.gw_gap ?? 0;
-      const gapEl = document.getElementById("kpi-gap");
-      gapEl.textContent = `${gap > 0 ? "+" : ""}${gap}`;
-      gapEl.className = `val ${gap > 0 ? "pos" : (gap < 0 ? "neg" : "")}`;
-
-      const orderLine = ai.team_verdict || plan.order_line || data.decision?.headline || "التقرير جاهز";
-      document.getElementById("headline-text").textContent = orderLine;
+      const plan = bundle.action_plan || {};
+      const verdict = aiBlock.team_verdict || plan.order_line || "التقرير جاهز";
+      document.getElementById("headline-text").textContent = verdict;
 
       const pills = document.getElementById("order-pills");
       pills.innerHTML = "";
-      const safeCap = plan.captain_matrix?.safe?.name || data.decision?.safe_captain || "-";
-      const diffCap = plan.captain_matrix?.differential?.name || data.decision?.diff_captain || "-";
-      const benchList = (plan.bench_order || []).slice(0, 3).map((b) => `${b.order} - ${b.name}`).join(" | ");
+      const safeCap = plan.captain_matrix?.safe?.name || "-";
+      const benchTxt = (plan.bench_order || []).slice(0, 3).map((b) => `${b.order} - ${b.name}`).join(" | ");
       const addPill = (txt, cls = "") => {
-        const sp = document.createElement("span");
-        sp.className = `order-pill ${cls}`;
-        sp.textContent = txt;
-        pills.appendChild(sp);
+        const s = document.createElement("span");
+        s.className = `order-pill ${cls}`;
+        s.textContent = txt;
+        pills.appendChild(s);
       };
-      addPill(`شارة: ${safeCap} (فارق: ${diffCap})`);
-      if (benchList) addPill(`دكة: ${benchList}`);
-      if (ai.status) {
-        const aiLabel = ai.model ? `${ai.status} (${ai.model})` : ai.status;
-        addPill(`محرك: ${aiLabel}`, ai.status === "ok" ? "ok" : "");
-      }
+      addPill(`الشارة الآمنة: ${safeCap}`);
+      if (benchTxt) addPill(`دكة: ${benchTxt}`);
+      if (ai.status) addPill(`محرك: ${ai.status}${ai.model ? ` (${ai.model})` : ""}`, ai.status === "ok" ? "ok" : "");
       if (plan.chips_guard?.warning) addPill(plan.chips_guard.warning, "warn");
 
-      const squad = data.squad || [];
-      const starters = squad.filter((p) => p.is_starter);
-      const bench = squad.filter((p) => !p.is_starter);
-
+      const squad = bundle.squad || [];
       const board = document.getElementById("pitch-board");
       board.innerHTML = "";
       [1, 2, 3, 4].forEach((type) => {
-        const rowPlayers = starters.filter((p) => p.element_type === type);
+        const rowPlayers = squad.filter((p) => p.is_starter && p.element_type === type);
         if (!rowPlayers.length) return;
         const row = document.createElement("div");
         row.className = "line-row";
@@ -491,58 +435,51 @@
 
       const benchRow = document.getElementById("bench-row");
       benchRow.innerHTML = "";
-      bench.forEach((p) => benchRow.appendChild(renderCard(p, true)));
+      squad.filter((p) => !p.is_starter).forEach((p) => benchRow.appendChild(renderCard(p, true)));
 
-      const overallGap = data.comparison?.overall_gap ?? 0;
-      const defaultOutlook = overallGap >= 0
-        ? `${data.user?.name || "فريقك"} متقدم إجمالياً (${overallGap >= 0 ? "+" : ""}${overallGap})؛ ${data.rival?.name || "المنافس"} يحتاج فروقاً لتقليص الفارق.`
-        : `${data.rival?.name || "المنافس"} متقدم إجمالياً (${Math.abs(overallGap)} نقطة)؛ ${data.user?.name || "فريقك"} يبحث عن سقف أعلى في الفروق والشارة.`;
-      document.getElementById("ai-outlook").textContent = ai.head_to_head_outlook || defaultOutlook;
-
-      const tr = plan.transfer_advice?.primary || data.decision?.transfer_rec;
-      const trText = tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
+      const tr = plan.transfer_advice?.primary;
+      document.getElementById("ai-plan").textContent = aiBlock.next_gw_plan || plan.order_line || "-";
       document.getElementById("d-safe-cap").textContent = safeCap;
-      document.getElementById("d-diff-cap").textContent = diffCap;
-      document.getElementById("d-transfer").textContent = trText;
-      document.getElementById("d-chips").textContent = ai.chips_note || plan.chips_guard?.warning || "-";
+      document.getElementById("d-diff-cap").textContent = plan.captain_matrix?.differential?.name || "-";
+      document.getElementById("d-transfer").textContent = tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
+      document.getElementById("d-chips").textContent = aiBlock.chips_note || plan.chips_guard?.warning || "-";
 
-      renderList("ai-checklist", ai.checklist);
-      renderList("ai-events", ai.events);
-      renderList("ai-fixtures-plan", ai.fixtures_plan);
+      renderList("ai-checklist", aiBlock.checklist);
+      renderList("ai-events", aiBlock.events);
+      renderList("ai-fixtures-plan", aiBlock.fixtures_plan);
 
-      const srcs = summary.minutes_cache_sources || {};
-      const srcSummary = Object.entries(srcs).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`).join(", ") || "-";
-      document.getElementById("team-ep").textContent = summary.ep_total_3gw ?? "-";
-      document.getElementById("team-risks").textContent = summary.risk_count ?? 0;
-      document.getElementById("bank-val").textContent = `£${data.user?.bank ?? 0}m`;
-      document.getElementById("team-diffs").textContent = `${summary.user_diff_count ?? 0} / ${summary.rival_diff_count ?? 0}`;
-      document.getElementById("minutes-src").textContent = srcSummary;
-      document.getElementById("generated-at").textContent = data.generated_at ? new Date(data.generated_at).toLocaleString("ar-DZ") : "-";
+      const srcs = REPORT.team_summary?.minutes_cache_sources || {};
+      document.getElementById("team-ep").textContent = bundle.summary?.ep_total_3gw ?? "-";
+      document.getElementById("team-risks").textContent = bundle.summary?.risk_count ?? 0;
+      document.getElementById("minutes-src").textContent = Object.entries(srcs).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`).join(", ") || "-";
+      document.getElementById("generated-at").textContent = REPORT.generated_at ? new Date(REPORT.generated_at).toLocaleString("ar-DZ") : "-";
 
-      const cred = data.credibility || {};
+      const cred = REPORT.credibility || {};
       document.getElementById("mem-gws").textContent = cred.evaluated_gws ?? 0;
       document.getElementById("mem-cap").textContent = cred.captain_accuracy || "-";
       document.getElementById("mem-risk").textContent = cred.risk_alert_accuracy || "-";
-      document.getElementById("mem-regret").textContent = cred.transfer_regret_sum ?? 0;
-      document.getElementById("ai-lesson").textContent = ai.lesson_learned || "-";
+      document.getElementById("ai-lesson").textContent = aiBlock.lesson_learned || "-";
+    }
 
-      renderChips("user-diffs", data.comparison?.user_diffs);
-      renderChips("rival-diffs", data.comparison?.rival_diffs);
+    async function init() {
+      const res = await fetch("./latest_report.json?t=" + Date.now());
+      if (!res.ok) {
+        document.getElementById("headline-text").textContent = "تعذر تحميل latest_report.json";
+        return;
+      }
+      REPORT = await res.json();
+      renderAccount();
 
       document.getElementById("copy-summary-btn").addEventListener("click", async () => {
-        const summaryTxt = plan.review_snapshot || [
-          `Pitch IQ GW${data.current_gw} -> GW${data.next_gw}`,
-          `الأمر: ${orderLine}`,
-          `النقاط: ${data.user?.points} | المنافس: ${data.rival?.points} (${gap >= 0 ? "+" : ""}${gap}) | المتوسط: ${data.average_points}`,
-          `الشارة: ${safeCap} (فارق: ${diffCap})`,
-        ].join("\n");
-        try {
-          await navigator.clipboard.writeText(summaryTxt);
-          alert("تم نسخ الملخص");
-        } catch (_) {}
+        const b = (REPORT.accounts || {})[ACTIVE_ACC] || {};
+        const txt = `${b.name || ACTIVE_ACC} | GW${REPORT.current_gw}→${REPORT.next_gw} | ${b.points} pts | ${b.decision?.headline || ""}`;
+        try { await navigator.clipboard.writeText(txt); alert("تم نسخ الملخص"); } catch (_) {}
       });
     }
 
+    document.querySelectorAll(".acc-btn").forEach((btn) => {
+      btn.addEventListener("click", () => { ACTIVE_ACC = btn.dataset.acc; renderAccount(); });
+    });
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -553,11 +490,8 @@
         document.getElementById("tab-analysis").classList.toggle("hidden", tab !== "analysis");
       });
     });
-
     document.getElementById("close-modal").addEventListener("click", () => document.getElementById("modal").classList.remove("open"));
-    document.getElementById("modal").addEventListener("click", (e) => {
-      if (e.target.id === "modal") e.target.classList.remove("open");
-    });
+    document.getElementById("modal").addEventListener("click", (e) => { if (e.target.id === "modal") e.target.classList.remove("open"); });
 
     init();
   </script>
