@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T01:16:40.746354+00:00",
+  "generated_at": "2026-12-30T01:20:32.364794+00:00",
   "current_gw": 18,
   "next_gw": 19,
   "average_points": 15,
@@ -727,7 +727,13 @@
   ],
   "ai_engine": {
     "status": "fallback",
-    "error": "HTTP Error 404: Not Found",
+    "error": "gemini-1.5-flash-8b: HTTP 404",
+    "tried_models": [
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+      "gemini-1.5-flash",
+      "gemini-1.5-flash-8b"
+    ],
     "team_verdict": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
     "next_gw_plan": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
     "lesson_learned": "تعذر الاتصال بالمحرك المجاني حالياً؛ تم الإبقاء على التحليل المحلي.",
