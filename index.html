@@ -1,289 +1,674 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Pitch IQ — مساعد الفانتازي</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pitch IQ — FPL Decision Support</title>
   <style>
-    :root{
-      --bg:#070b14;--surface:#10182b;--surface2:#17223b;--line:rgba(255,255,255,.09);
-      --text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--pitch1:#0f4c33;--pitch2:#072619;
-      --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--gold:#facc15;
+    :root {
+      --bg: #0b1015;
+      --panel: #131c24;
+      --panel-2: #192530;
+      --text: #eef3f7;
+      --muted: #98a8b8;
+      --line: rgba(255, 255, 255, 0.1);
+      --accent: #00ff87;
+      --accent-2: #38003c;
+      --danger: #ff4d6d;
+      --warn: #ffb703;
+      --fdr-1: #00a86b;
+      --fdr-2: #2ecc71;
+      --fdr-3: #6c7a89;
+      --fdr-4: #d9534f;
+      --fdr-5: #991b1b;
     }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#11203d,var(--bg) 55%);color:var(--text)}
-    .app{max-width:980px;margin:0 auto;padding:12px 12px 78px}
-    .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:rgba(16,24,43,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
-    .brand{font-weight:800;font-size:1.05rem}
-    .sub{font-size:.76rem;color:var(--muted)}
-    .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-    .scorebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-bottom:12px}
-    .sc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-    .sc .k{font-size:.72rem;color:var(--muted)}
-    .sc .v{font-size:1.12rem;font-weight:800;margin-top:2px}
-    .banner{background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(34,197,94,.10));border:1px solid rgba(34,211,238,.28);border-radius:16px;padding:12px 14px;margin-bottom:12px}
-    .banner .t{font-weight:800;font-size:.92rem;margin-bottom:4px}
-    .banner .d{font-size:.84rem;color:#e2e8f0;line-height:1.55}
-    .pitch{position:relative;border-radius:22px;padding:14px 10px;background:repeating-linear-gradient(180deg,var(--pitch1) 0 48px,var(--pitch2) 48px 96px);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 0 60px rgba(0,0,0,.45);margin-bottom:12px}
-    .line{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-bottom:10px;align-items:end}
-    .line:last-child{margin-bottom:0}
-    .card{background:rgba(7,11,20,.84);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 6px;text-align:center;position:relative;cursor:pointer;transition:transform .15s ease}
-    .card:active{transform:scale(.97)}
-    .card.pos1{border-top:3px solid #f472b6}.card.pos2{border-top:3px solid #38bdf8}.card.pos3{border-top:3px solid #34d399}.card.pos4{border-top:3px solid #fbbf24}
-    .jersey-wrap{height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
-    .jersey-wrap img{max-height:42px;max-width:46px;object-fit:contain}
-    .jersey-wrap img.hidden{display:none}
-    .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;font-size:.82rem;color:var(--accent);border:1px solid var(--line)}
-    .name{font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .opp{font-size:.66rem;color:var(--muted)}
-    .pts{margin-top:3px;font-size:.82rem;font-weight:800;color:var(--accent)}
-    .badge{position:absolute;top:5px;left:5px;width:19px;height:19px;border-radius:50%;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center}
-    .c-badge{background:var(--gold);color:#090d16}.v-badge{background:#cbd5e1;color:#090d16}
-    .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
-    .dot.bad{background:var(--bad)}
-    .panel{display:none}.panel.active{display:block}
-    .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-    .box h3{margin:0 0 10px;font-size:.96rem}
-    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
-    select,button.go{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.84rem;max-width:100%}
-    button.go{background:var(--accent);color:#05101a;font-weight:800;border:none;cursor:pointer}
-    .row-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--surface2);font-size:.76rem;margin:2px}
-    table{width:100%;border-collapse:collapse;font-size:.82rem}
-    th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
-    th{color:var(--muted)}
-    .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-    .nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(16,24,43,.94);backdrop-filter:blur(12px);border:1px solid var(--line);padding:6px;border-radius:18px;z-index:20}
-    .nav button{background:none;border:none;color:var(--muted);padding:8px 16px;border-radius:13px;font-weight:700;font-size:.84rem;cursor:pointer}
-    .nav button.active{background:var(--accent);color:#05101a}
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:flex-end;justify-content:center;z-index:40}
-    .modal.open{display:flex}
-    .sheet{width:100%;max-width:560px;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px}
-    .sheet-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-    .close-x{background:var(--surface2);color:var(--text);border:none;border-radius:10px;padding:6px 12px;cursor:pointer}
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #172634 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-2), #0f5132);
+      border: 1px solid rgba(0, 255, 135, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-width: 84px;
+      text-align: center;
+    }
+
+    .kpi .label {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .kpi .val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .val.pos { color: var(--accent); }
+    .val.neg { color: var(--danger); }
+
+    .verdict-bar {
+      margin-top: 12px;
+      background: linear-gradient(90deg, rgba(56, 0, 60, 0.65), rgba(19, 28, 36, 0.95));
+      border: 1px solid rgba(0, 255, 135, 0.22);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .verdict-text {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #07130d;
+      border-color: var(--accent);
+    }
+
+    .pitch {
+      margin-top: 14px;
+      border-radius: 20px;
+      padding: 18px 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(38, 122, 74, 0.88) 0px,
+          rgba(38, 122, 74, 0.88) 64px,
+          rgba(30, 102, 62, 0.88) 64px,
+          rgba(30, 102, 62, 0.88) 128px
+        );
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .line-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .player-card {
+      width: 104px;
+      background: rgba(12, 19, 26, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px 6px 7px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .player-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .role-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: #fff;
+      color: #0b1015;
+      font-size: 10px;
+      font-weight: 900;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    .risk-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 2px rgba(12, 19, 26, 0.9);
+    }
+
+    .kit-wrap {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 4px;
+      display: grid;
+      place-items: center;
+    }
+
+    .p-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-meta {
+      margin-top: 4px;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .opp-tag {
+      padding: 2px 5px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--fdr-3);
+    }
+
+    .pts-tag {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--accent);
+    }
+
+    .bench-box {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .bench-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .analysis-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .kv:last-child { border-bottom: 0; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal h2 { margin: 0 0 6px; font-size: 18px; }
+    .modal .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+    .modal .verdict {
+      background: rgba(0, 255, 135, 0.09);
+      border: 1px solid rgba(0, 255, 135, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .fx-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .fx-pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--fdr-3);
+    }
+
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-<div class="app">
-  <div class="topbar">
-    <div>
-      <div class="brand">Pitch IQ</div>
-      <div class="sub" id="gwLine">جاري التحميل...</div>
-    </div>
-    <div class="sub"><span class="ltr" id="epLine">EP —</span></div>
-  </div>
-
-  <div class="scorebar" id="scorebar"></div>
-
-  <div class="banner">
-    <div class="t" id="actionTitle">توصية الجولة</div>
-    <div class="d" id="actionDesc">—</div>
-  </div>
-
-  <div class="panel active" id="tab-pitch">
-    <div class="pitch" id="pitch"></div>
-    <div class="box">
-      <h3>الدكة</h3>
-      <div class="line" id="bench"></div>
-    </div>
-  </div>
-
-  <div class="panel" id="tab-coach">
-    <div class="grid2">
-      <div class="box">
-        <h3>خطة الشارة والفارق</h3>
-        <div id="capPlan"></div>
-      </div>
-      <div class="box">
-        <h3>مختبر التبديلات</h3>
-        <div class="row-ctrl" style="margin-bottom:8px">
-          <select id="txOut"></select>
-          <select id="txIn"></select>
-          <label class="sub"><input type="checkbox" id="txHit"> خصم 4</label>
-          <button class="go" id="txRun">احسب</button>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">IQ</div>
+        <div>
+          <h1>Pitch IQ</h1>
+          <p id="gw-subtitle">جاري تحميل التقرير...</p>
         </div>
-        <div class="sub" id="txOutBox">اختر لاعبين لمقارنة الأثر خلال 3 جولات.</div>
       </div>
+      <div class="kpi-strip">
+        <div class="kpi"><span class="label">نقاطك</span><span class="val" id="kpi-pts">-</span></div>
+        <div class="kpi"><span class="label">المنافس</span><span class="val" id="kpi-rival">-</span></div>
+        <div class="kpi"><span class="label">المتوسط</span><span class="val" id="kpi-avg">-</span></div>
+        <div class="kpi"><span class="label">الفارق</span><span class="val" id="kpi-gap">-</span></div>
+      </div>
+    </header>
+
+    <div class="verdict-bar">
+      <div class="verdict-text" id="headline-text">جاري قراءة حكم المحلل...</div>
+      <button class="btn" id="copy-summary-btn">نسخ ملخص للمراجعة</button>
     </div>
-    <div class="box">
-      <h3>المنافس والفروق المباشرة</h3>
-      <div id="rivalDiffs" style="margin-bottom:10px"></div>
-      <div class="line" id="rivalGrid"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="pitch">الملعب</button>
+      <button class="tab-btn" data-tab="analysis">التحليل والذاكرة</button>
     </div>
-    <div class="box">
-      <h3>تنبيهات وبدلاء الدكة</h3>
-      <div id="alertsBox"></div>
+
+    <section id="tab-pitch">
+      <div class="pitch" id="pitch-board"></div>
+      <div class="bench-box">
+        <div class="bench-title">مقاعد البدلاء</div>
+        <div class="line-row" id="bench-row"></div>
+      </div>
+    </section>
+
+    <section id="tab-analysis" class="hidden">
+      <div class="analysis-grid">
+        <div class="card">
+          <h3>قرارات الجولة</h3>
+          <div class="kv"><span>الكابتن الآمن</span><strong id="safe-cap">-</strong></div>
+          <div class="kv"><span>كابتن الفارق</span><strong id="diff-cap">-</strong></div>
+          <div class="kv"><span>التبديل المقترح</span><strong id="transfer-rec">-</strong></div>
+          <div class="kv"><span>الرصيد المتاح</span><strong id="bank-val">-</strong></div>
+        </div>
+
+        <div class="card">
+          <h3>مؤشر المصداقية (الذاكرة)</h3>
+          <div class="kv"><span>الجولات المقاسة</span><strong id="mem-gws">-</strong></div>
+          <div class="kv"><span>دقة الشارة</span><strong id="mem-cap">-</strong></div>
+          <div class="kv"><span>صدق إنذار الخطر</span><strong id="mem-risk">-</strong></div>
+          <div class="kv"><span>ندم التبديلات</span><strong id="mem-regret">-</strong></div>
+        </div>
+
+        <div class="card">
+          <h3>فروقك عن المنافس</h3>
+          <div class="chips" id="user-diffs"></div>
+        </div>
+
+        <div class="card">
+          <h3>فروق المنافس عنك</h3>
+          <div class="chips" id="rival-diffs"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2 id="m-name">اللاعب</h2>
+      <div class="sub" id="m-sub"></div>
+      <div class="verdict" id="m-verdict"></div>
+      <div class="fx-row" id="m-fixtures"></div>
+      <div class="kv"><span>السعر</span><strong id="m-price">-</strong></div>
+      <div class="kv"><span>آخر 3 دقائق</span><strong id="m-mins">-</strong></div>
+      <div class="kv"><span>متوقع 3 جولات</span><strong id="m-ep">-</strong></div>
+      <div style="margin-top:14px;text-align:left;">
+        <button class="btn" id="close-modal">إغلاق</button>
+      </div>
     </div>
   </div>
 
-  <div class="panel" id="tab-radar">
-    <div class="grid2">
-      <div class="box">
-        <h3>حركة الأسعار</h3>
-        <table><thead><tr><th>اللاعب</th><th>النادي</th><th>السعر</th><th>التغير</th></tr></thead><tbody id="priceRows"></tbody></table>
-      </div>
-      <div class="box">
-        <h3>سجل الجولات</h3>
-        <table><thead><tr><th>الجولة</th><th>النقاط</th><th>الدكة</th><th>الترتيب</th></tr></thead><tbody id="histRows"></tbody></table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<nav class="nav">
-  <button class="active" data-tab="pitch">الملعب</button>
-  <button data-tab="coach">المحلل</button>
-  <button data-tab="radar">الرادار</button>
-</nav>
-
-<div class="modal" id="sheetModal">
-  <div class="sheet">
-    <div class="sheet-hdr">
-      <strong id="mName">اللاعب</strong>
-      <button class="close-x" id="mClose">إغلاق</button>
-    </div>
-    <div id="mBody" class="sub" style="line-height:1.7"></div>
-  </div>
-</div>
-
-<script>
-const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let STARTERS = [], BENCH = [], RIVAL = [];
-
-function cardHtml(p, idx, src){
-  const cap = p.is_captain ? '<span class="badge c-badge">C</span>' : (p.is_vice_captain ? '<span class="badge v-badge">V</span>' : '');
-  const hasBad = (p.flags || []).some(f => f.includes('إيقاف') || f.includes('بطاقة')) || p.status !== 'a';
-  const dot = (p.flags && p.flags.length) || p.status !== 'a' ? `<span class="dot ${hasBad?'bad':''}"></span>` : '';
-  const pts = p.multiplier > 0 ? `${p.effective_live_points ?? p.live_points} pts` : `B ${p.live_points}`;
-  const initials = esc((p.name || '?').replace(/[^A-Za-z]/g,'').slice(0,2).toUpperCase() || (p.name||'?').slice(0,2));
-  const imgTag = p.jersey_url
-    ? `<img src="${esc(p.jersey_url)}" alt="" loading="lazy" onload="this.nextElementSibling.style.display='none'" onerror="this.classList.add('hidden')">`
-    : '';
-  return `
-    <div class="card pos${p.pos||3}" data-idx="${idx}" data-src="${src}">
-      ${cap}${dot}
-      <div class="jersey-wrap">
-        ${imgTag}
-        <div class="avatar">${initials}</div>
-      </div>
-      <div class="name">${esc(p.name)}</div>
-      <div class="opp">${esc(p.team_short)} · ${esc(p.next_opp)}</div>
-      <div class="pts"><span class="ltr">${esc(pts)}</span></div>
-    </div>`;
-}
-
-function openSheet(p){
-  document.getElementById('mName').textContent = `${p.name} (${p.pos_label} · ${p.team_short})`;
-  const up = (p.upcoming || []).join(' → ') || p.next_opp;
-  const fl = (p.flags || []).join(' · ') || p.status_label;
-  document.getElementById('mBody').innerHTML = `
-    <div>النقاط الحية: <strong class="ltr">${p.effective_live_points ?? p.live_points}</strong> · BPS: <strong class="ltr">${p.bps ?? 0}</strong> · الدقائق: <strong class="ltr">${p.live_minutes ?? 0}'</strong></div>
-    <div>التوقع القادم: <strong class="ltr">${p.ep_next}</strong> · خلال 3 جولات: <strong class="ltr">${p.ep_3gw}</strong> · السعر: <strong class="ltr">£${p.price}m</strong></div>
-    <div>الجدول: <span class="ltr">${esc(up)}</span></div>
-    <div>الحالة: <span class="warn">${esc(fl)}</span>${p.news ? `<br>${esc(p.news)}` : ''}</div>`;
-  document.getElementById('sheetModal').classList.add('open');
-}
-
-function render(d){
-  const gw = d.gw || {};
-  const cmp = d.comparison || {};
-  const coach = d.coach || {};
-  const diff = cmp.diff ?? ((cmp.user_live||0) - (cmp.analyst_live||0));
-
-  document.getElementById('gwLine').textContent = `الجولة ${gw.live ?? '-'} · القادمة ${gw.next ?? '-'}`;
-  document.getElementById('epLine').textContent = `EP ${cmp.user_ep ?? 0} vs ${cmp.analyst_ep ?? 0}`;
-
-  const kpis = [
-    ['نقاطك', cmp.user_live ?? 0, ''],
-    ['المنافس', cmp.analyst_live ?? 0, ''],
-    ['الفارق', (diff>=0?'+':'')+diff, diff>=0?'ok':'bad'],
-    ['المتبقي', `${cmp.user_rem_fx??0}/${cmp.rival_rem_fx??0}`, ''],
-  ];
-  if (gw.avg) kpis.push(['المتوسط', gw.avg, (cmp.user_live||0) >= gw.avg ? 'ok' : 'warn']);
-  document.getElementById('scorebar').innerHTML = kpis.map(([k,v,c]) =>
-    `<div class="sc"><div class="k">${k}</div><div class="v ${c}"><span class="ltr">${esc(v)}</span></div></div>`
-  ).join('');
-
-  document.getElementById('actionTitle').textContent = coach.transfer_action || 'قرار الجولة';
-  document.getElementById('actionDesc').textContent = coach.gameplan || '';
-
-  STARTERS = (d.lineup_plan||{}).starters || (d.squad||[]).slice(0,11);
-  BENCH = (d.lineup_plan||{}).bench || (d.squad||[]).slice(11,15);
-  document.getElementById('pitch').innerHTML = [1,2,3,4].map(pos => {
-    const arr = STARTERS.map((p,i)=>({p,i})).filter(x => x.p.pos === pos);
-    return arr.length ? `<div class="line">${arr.map(x => cardHtml(x.p, x.i, 'starters')).join('')}</div>` : '';
-  }).join('');
-  document.getElementById('bench').innerHTML = BENCH.map((p,i) => cardHtml(p, i, 'bench')).join('');
-
-  document.getElementById('capPlan').innerHTML = `
-    <div>الشارة الآمنة: <strong>${esc(coach.safe_captain||'—')}</strong></div>
-    <div>شارة الفارق: <strong>${esc(coach.differential_captain||'—')}</strong></div>
-    <div class="sub" style="margin-top:6px">الرصيد: <span class="ltr">£${d.bank_millions??0}m</span> · التبديلات: <span class="ltr">${d.free_transfers??0}</span></div>`;
-
-  const squad = d.squad || [], pool = d.market_pool || [];
-  const outSel = document.getElementById('txOut'), inSel = document.getElementById('txIn');
-  const outfieldSquad = squad.filter(p => p.pos !== 1);
-  const outList = outfieldSquad.length ? outfieldSquad : squad;
-  outSel.innerHTML = outList.map(p => `<option value="${p.id}">${esc(p.name)} (£${p.price}m)</option>`).join('');
-  const syncIn = () => {
-    const o = squad.find(x => String(x.id) === outSel.value);
-    const list = pool.filter(m => (!o || m.pos === o.pos) && !squad.some(s => s.id === m.id));
-    inSel.innerHTML = list.slice(0,35).map(m => `<option value="${m.id}">${esc(m.name)} (${m.team_short} £${m.price}m)</option>`).join('');
-  };
-  outSel.onchange = syncIn; syncIn();
-  document.getElementById('txRun').onclick = () => {
-    const o = squad.find(x => String(x.id) === outSel.value);
-    const m = pool.find(x => String(x.id) === inSel.value);
-    if(!o||!m) return;
-    const hit = document.getElementById('txHit').checked ? 4 : 0;
-    const net = (m.ep_3gw - o.ep_3gw - hit).toFixed(2);
-    const ok = (m.price - o.price) <= (d.bank_millions||0) + 0.001;
-    document.getElementById('txOutBox').innerHTML = `<span class="${ok?(net>=0?'ok':'warn'):'bad'}">${ok?'ممكن':'فوق الميزانية'} · صافي 3 جولات: <strong class="ltr">${net>=0?'+':''}${net}</strong></span>`;
-  };
-
-  document.getElementById('rivalDiffs').innerHTML = `
-    <div>فروقك: ${(cmp.diffs_user||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('')||'—'}</div>
-    <div style="margin-top:4px">فروق المنافس: ${(cmp.diffs_rival||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('')||'—'}</div>`;
-  RIVAL = d.analyst_squad || [];
-  document.getElementById('rivalGrid').innerHTML = RIVAL.map((p,i) => cardHtml(p, i, 'rival')).join('');
-
-  const al = coach.alerts || [];
-  document.getElementById('alertsBox').innerHTML = al.length
-    ? al.map(a => `<div class="chip">⚡ ${esc(a)}</div>`).join('')
-    : '<span class="ok">التشكيلة مستقرة ولا توجد نواقص مقلقة.</span>';
-
-  document.getElementById('priceRows').innerHTML = (d.price_watch||[]).map(x =>
-    `<tr><td>${esc(x.name)}${x.in_squad?' ★':''}</td><td>${esc(x.team)}</td><td><span class="ltr">£${x.price}m</span></td><td class="${x.delta_gw>=0?'ok':'bad'}"><span class="ltr">${x.delta_gw>=0?'+':''}${x.delta_gw}</span></td></tr>`
-  ).join('') || '<tr><td colspan="4" class="sub">لا توجد تغيرات اليوم</td></tr>';
-
-  document.getElementById('histRows').innerHTML = (d.history||[]).map(h =>
-    `<tr><td>GW${esc(h.event)}</td><td>${esc(h.points)}</td><td>${esc(h.bench)}</td><td>${esc(h.rank??'—')}</td></tr>`
-  ).join('') || '<tr><td colspan="4" class="sub">لا يوجد سجل</td></tr>';
-
-  document.querySelectorAll('.card').forEach(el => {
-    el.onclick = () => {
-      const src = el.dataset.src, i = Number(el.dataset.idx);
-      const list = src === 'rival' ? RIVAL : (src === 'bench' ? BENCH : STARTERS);
-      if(list[i]) openSheet(list[i]);
+  <script>
+    const TEAM_COLORS = {
+      1: ["#EF0107", "#FFFFFF"], // ARS
+      2: ["#670E36", "#95BPE5"], // AVL
+      3: ["#DA291C", "#111111"], // BOU
+      4: ["#E30613", "#FFFFFF"], // BRE
+      5: ["#0057B8", "#FFFFFF"], // BHA
+      6: ["#034694", "#FFFFFF"], // CHE
+      7: ["#1B458F", "#C4122E"], // CRY
+      8: ["#003399", "#FFFFFF"], // EVE
+      9: ["#FFFFFF", "#111111"], // FUL
+      10: ["#3A64A3", "#FFFFFF"], // IPS
+      11: ["#003090", "#FDBE11"], // LEI
+      12: ["#C8102E", "#F6EB61"], // LIV
+      13: ["#6CABDD", "#FFFFFF"], // MCI
+      14: ["#DA291C", "#FBE122"], // MUN
+      15: ["#241F20", "#FFFFFF"], // NEW
+      16: ["#DD0000", "#FFFFFF"], // NFO
+      17: ["#ED1A37", "#FFFFFF"], // SOU
+      18: ["#132257", "#FFFFFF"], // TOT
+      19: ["#7A263A", "#1BB1E7"], // WHU
+      20: ["#FDB913", "#231F20"], // WOL
     };
-  });
-}
 
-document.querySelectorAll('.nav button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
-  };
-});
-document.getElementById('mClose').onclick = () => document.getElementById('sheetModal').classList.remove('open');
-document.getElementById('sheetModal').onclick = e => { if(e.target.id==='sheetModal') e.currentTarget.classList.remove('open'); };
+    const FDR_COLORS = {
+      1: "#00a86b",
+      2: "#2ecc71",
+      3: "#6c7a89",
+      4: "#d9534f",
+      5: "#991b1b",
+    };
 
-fetch('./latest_report.json?t='+Date.now())
-  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(render)
-  .catch(() => { document.getElementById('gwLine').textContent='تعذر تحميل التقرير'; });
-</script>
+    function kitSvg(teamId, isGk) {
+      const pair = TEAM_COLORS[teamId] || ["#2b3a4a", "#e2e8f0"];
+      const main = isGk ? "#84cc16" : pair[0];
+      const trim = isGk ? "#1a2e05" : (pair[1].startsWith("#") ? pair[1] : "#ffffff");
+      return `
+        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+          <path d="M18 10 L26 6 L32 11 L38 6 L46 10 L58 20 L51 31 L45 26 L45 56 L19 56 L19 26 L13 31 L6 20 Z"
+                fill="${main}" stroke="${trim}" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="29" y="12" width="6" height="42" fill="${trim}" opacity="0.22"/>
+        </svg>`;
+    }
+
+    function playerVerdict(p) {
+      if (p.risk) return `خطر (${p.risk.label}): ${p.risk.detail}`;
+      if (p.ep_3gw >= 15) return "خيار قوي للاستمرار خلال الجولات الثلاث القادمة";
+      if (p.ep_3gw >= 9) return "مقبول — راقب الدقائق والجدول";
+      return "مرشح للمراجعة أو التبديل حسب الرصيد";
+    }
+
+    function renderCard(p, isBench = false) {
+      const el = document.createElement("div");
+      el.className = "player-card";
+      const nextFx = (p.next_3 && p.next_3[0]) || null;
+      const oppText = nextFx ? `${nextFx.opp} ${nextFx.is_home ? "H" : "A"}` : "-";
+      const fdrColor = nextFx ? (FDR_COLORS[nextFx.fdr] || "#6c7a89") : "#6c7a89";
+      const badge = p.is_captain ? "C" : (p.is_vice_captain ? "V" : "");
+      const valueText = isBench ? `B ${p.points}` : `${p.points * (p.multiplier || 1)}`;
+
+      el.innerHTML = `
+        ${badge ? `<span class="role-badge">${badge}</span>` : ""}
+        ${p.risk ? `<span class="risk-dot" title="${p.risk.label}"></span>` : ""}
+        <div class="kit-wrap">${kitSvg(p.team_id, p.element_type === 1)}</div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-meta">
+          <span class="opp-tag" style="background:${fdrColor}">${oppText}</span>
+          <span class="pts-tag">${valueText}</span>
+        </div>
+      `;
+      el.addEventListener("click", () => openModal(p));
+      return el;
+    }
+
+    function openModal(p) {
+      document.getElementById("m-name").textContent = p.name;
+      document.getElementById("m-sub").textContent = `${p.team_short || ""} • ${p.is_starter ? "أساسي" : "دكة"}`;
+      document.getElementById("m-verdict").textContent = playerVerdict(p);
+      document.getElementById("m-price").textContent = `£${p.price}m`;
+      document.getElementById("m-mins").textContent = (p.minutes_last_3 || []).join(" / ") || "-";
+      document.getElementById("m-ep").textContent = `${p.ep_3gw ?? "-"}`;
+
+      const fxWrap = document.getElementById("m-fixtures");
+      fxWrap.innerHTML = "";
+      (p.next_3 || []).slice(0, 3).forEach((fx) => {
+        const div = document.createElement("div");
+        div.className = "fx-pill";
+        div.style.background = FDR_COLORS[fx.fdr] || "#6c7a89";
+        div.textContent = `GW${fx.gw}: ${fx.opp} (${fx.is_home ? "H" : "A"})`;
+        fxWrap.appendChild(div);
+      });
+
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function renderChips(containerId, list) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = "";
+      if (!list || !list.length) {
+        wrap.innerHTML = `<span class="chip">لا توجد فروق بارزة</span>`;
+        return;
+      }
+      list.forEach((name) => {
+        const s = document.createElement("span");
+        s.className = "chip";
+        s.textContent = name;
+        wrap.appendChild(s);
+      });
+    }
+
+    async function init() {
+      const res = await fetch("./latest_report.json?t=" + Date.now());
+      if (!res.ok) {
+        document.getElementById("headline-text").textContent = "تعذر تحميل latest_report.json";
+        return;
+      }
+      const data = await res.json();
+
+      document.getElementById("gw-subtitle").textContent =
+        `الجولة ${data.current_gw} → القادمة ${data.next_gw} • ${data.user?.name || "فريقي"}`;
+
+      document.getElementById("kpi-pts").textContent = data.user?.points ?? "-";
+      document.getElementById("kpi-rival").textContent = data.rival?.points ?? "-";
+      document.getElementById("kpi-avg").textContent = data.average_points ?? "-";
+
+      const gap = data.comparison?.gw_gap ?? 0;
+      const gapEl = document.getElementById("kpi-gap");
+      gapEl.textContent = `${gap > 0 ? "+" : ""}${gap}`;
+      gapEl.className = `val ${gap > 0 ? "pos" : (gap < 0 ? "neg" : "")}`;
+
+      document.getElementById("headline-text").textContent =
+        data.decision?.headline || "التقرير جاهز";
+
+      const squad = data.squad || [];
+      const starters = squad.filter((p) => p.is_starter);
+      const bench = squad.filter((p) => !p.is_starter);
+
+      const board = document.getElementById("pitch-board");
+      board.innerHTML = "";
+      [1, 2, 3, 4].forEach((type) => {
+        const rowPlayers = starters.filter((p) => p.element_type === type);
+        if (!rowPlayers.length) return;
+        const row = document.createElement("div");
+        row.className = "line-row";
+        rowPlayers.forEach((p) => row.appendChild(renderCard(p, false)));
+        board.appendChild(row);
+      });
+
+      const benchRow = document.getElementById("bench-row");
+      benchRow.innerHTML = "";
+      bench.forEach((p) => benchRow.appendChild(renderCard(p, true)));
+
+      const tr = data.decision?.transfer_rec;
+      document.getElementById("safe-cap").textContent = data.decision?.safe_captain || "-";
+      document.getElementById("diff-cap").textContent = data.decision?.diff_captain || "-";
+      document.getElementById("transfer-rec").textContent =
+        tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
+      document.getElementById("bank-val").textContent = `£${data.user?.bank ?? 0}m`;
+
+      const cred = data.credibility || {};
+      document.getElementById("mem-gws").textContent = cred.evaluated_gws ?? 0;
+      document.getElementById("mem-cap").textContent = cred.captain_accuracy || "-";
+      document.getElementById("mem-risk").textContent = cred.risk_alert_accuracy || "-";
+      document.getElementById("mem-regret").textContent = cred.transfer_regret_sum ?? 0;
+
+      renderChips("user-diffs", data.comparison?.user_diffs);
+      renderChips("rival-diffs", data.comparison?.rival_diffs);
+
+      document.getElementById("copy-summary-btn").addEventListener("click", async () => {
+        const summary = [
+          `Pitch IQ GW${data.current_gw} -> GW${data.next_gw}`,
+          `الحكم: ${data.decision?.headline || ""}`,
+          `النقاط: ${data.user?.points} | المنافس: ${data.rival?.points} (${gap >= 0 ? "+" : ""}${gap}) | المتوسط: ${data.average_points}`,
+          `الشارة: ${data.decision?.safe_captain} (فارق: ${data.decision?.diff_captain})`,
+          `التبديل: ${tr ? `${tr.out_name} <- ${tr.in_name}` : "حفظ"}`,
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(summary);
+          alert("تم نسخ الملخص");
+        } catch (_) {}
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-pitch").classList.toggle("hidden", tab !== "pitch");
+        document.getElementById("tab-analysis").classList.toggle("hidden", tab !== "analysis");
+      });
+    });
+
+    document.getElementById("close-modal").addEventListener("click", () => {
+      document.getElementById("modal").classList.remove("open");
+    });
+
+    document.getElementById("modal").addEventListener("click", (e) => {
+      if (e.target.id === "modal") e.target.classList.remove("open");
+    });
+
+    init();
+  </script>
 </body>
 </html>
