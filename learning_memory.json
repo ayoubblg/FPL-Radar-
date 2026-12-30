@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "weights": {
+    "availability": 1.0,
+    "stability": 1.0,
+    "fixtures": 1.0,
+    "differential": 1.0
+  },
+  "stats": {
+    "evaluated_gws": 0,
+    "captain_hits": 0,
+    "captain_total": 0,
+    "transfer_regret_sum": 0.0,
+    "bench_waste_sum": 0.0,
+    "risk_alert_hits": 0,
+    "risk_alert_total": 0
+  },
+  "last_error_type": "none",
+  "gw_records": {},
+  "pending_decisions": {
+    "18": {
+      "gw": 18,
+      "captain_id": 411,
+      "flagged_players": [
+        {
+          "id": 449,
+          "name": "Hall",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 566,
+          "name": "Silva",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 53,
+          "name": "Manzambi",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 453,
+          "name": "Barnes",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 95,
+          "name": "O.Dango",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 15,
+          "name": "Ødegaard",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 426,
+          "name": "B.Fernandes",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 539,
+          "name": "O'Nien",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 167,
+          "name": "Delap",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 0 دقيقة في آخر مباراة"
+        },
+        {
+          "id": 249,
+          "name": "Barry",
+          "type": "rot",
+          "label": "تدوير",
+          "detail": "لعب 11 دقيقة في آخر مباراة"
+        }
+      ],
+      "transfer_rec": {
+        "action": "replace",
+        "out_id": 167,
+        "out_name": "Delap",
+        "out_price": 5.3,
+        "in_id": 194,
+        "in_name": "Thomas-Asante",
+        "in_price": 5.0,
+        "ep_gain_3gw": -0.35,
+        "hit": false,
+        "reason": "معالجة خطر (تدوير)"
+      },
+      "recorded_at": "2026-12-30T00:38:16.120762+00:00"
+    }
+  }
+}
