@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T23:39:19.985598+00:00",
+  "generated_at": "2026-12-30T23:53:05.603745+00:00",
   "current_gw": 18,
   "next_gw": 19,
   "average_points": 54,
@@ -7,34 +7,1631 @@
     "id": 11484432,
     "name": "ELJOULANI",
     "points": 60,
+    "overall_points": 60,
     "bank": 0.1
   },
   "rival": {
     "id": 11497611,
     "name": "joulani2",
-    "points": 73
+    "points": 73,
+    "overall_points": 73,
+    "bank": 0.1
   },
-  "comparison": {
-    "gw_gap": -13,
-    "overall_gap": -13,
-    "user_diffs": [
-      "Muharemović",
-      "Silva",
-      "Manzambi",
-      "Ødegaard",
-      "Kinsky",
-      "Delap",
-      "Barry"
-    ],
-    "rival_diffs": [
-      "Hill",
-      "Gomez",
-      "Caicedo",
-      "Havertz",
-      "Calvert-Lewin",
-      "Tzolakis",
-      "Hume"
-    ]
+  "accounts": {
+    "user": {
+      "id": 11484432,
+      "name": "ELJOULANI",
+      "points": 60,
+      "overall_points": 60,
+      "bank": 0.1,
+      "diffs": [
+        "Muharemović",
+        "Silva",
+        "Manzambi",
+        "Ødegaard",
+        "Kinsky",
+        "Delap",
+        "Barry"
+      ],
+      "summary": {
+        "ep_total_3gw": 193.07,
+        "risk_count": 0,
+        "diff_count": 7
+      },
+      "decision": {
+        "headline": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+        "safe_captain": "Barnes",
+        "diff_captain": "Manzambi",
+        "transfer_rec": {
+          "out_id": 249,
+          "out_name": "Barry",
+          "out_price": 5.6,
+          "in_id": 138,
+          "in_name": "Kostoulas",
+          "in_price": 5.4,
+          "ep_gain_3gw": 4.6,
+          "hit_net_3gw": 0.6,
+          "has_risk": false
+        }
+      },
+      "action_plan": {
+        "order_line": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+        "captain_matrix": {
+          "safe": {
+            "id": 453,
+            "name": "Barnes",
+            "ep_3gw": 21.16,
+            "why": "أمان الدقائق والجدول"
+          },
+          "differential": {
+            "id": 53,
+            "name": "Manzambi",
+            "ep_3gw": 14.64,
+            "why": "خيار هجومي بديل"
+          }
+        },
+        "transfer_advice": {
+          "primary": {
+            "out_id": 249,
+            "out_name": "Barry",
+            "out_price": 5.6,
+            "in_id": 138,
+            "in_name": "Kostoulas",
+            "in_price": 5.4,
+            "ep_gain_3gw": 4.6,
+            "hit_net_3gw": 0.6,
+            "has_risk": false
+          },
+          "recommend_hit": false,
+          "candidates": [
+            {
+              "out_id": 249,
+              "out_name": "Barry",
+              "out_price": 5.6,
+              "in_id": 138,
+              "in_name": "Kostoulas",
+              "in_price": 5.4,
+              "ep_gain_3gw": 4.6,
+              "hit_net_3gw": 0.6,
+              "has_risk": false
+            },
+            {
+              "out_id": 334,
+              "out_name": "Muharemović",
+              "out_price": 5.5,
+              "in_id": 598,
+              "in_name": "Elvedi",
+              "in_price": 4.5,
+              "ep_gain_3gw": 4.25,
+              "hit_net_3gw": 0.25,
+              "has_risk": false
+            },
+            {
+              "out_id": 496,
+              "out_name": "Kinsky",
+              "out_price": 4.5,
+              "in_id": 57,
+              "in_name": "Petrović",
+              "in_price": 4.5,
+              "ep_gain_3gw": -0.25,
+              "hit_net_3gw": -4.25,
+              "has_risk": false
+            }
+          ]
+        },
+        "bench_order": [
+          {
+            "order": 1,
+            "id": 539,
+            "name": "O'Nien",
+            "ep_3gw": 10.89,
+            "reason": "متوقع 3 جولات: 10.89"
+          },
+          {
+            "order": 2,
+            "id": 167,
+            "name": "Delap",
+            "ep_3gw": 10.52,
+            "reason": "متوقع 3 جولات: 10.52"
+          },
+          {
+            "order": 3,
+            "id": 496,
+            "name": "Kinsky",
+            "ep_3gw": 7.84,
+            "reason": "متوقع 3 جولات: 7.84"
+          },
+          {
+            "order": 4,
+            "id": 249,
+            "name": "Barry",
+            "ep_3gw": 7.59,
+            "reason": "متوقع 3 جولات: 7.59"
+          }
+        ],
+        "chips_guard": {
+          "half": 1,
+          "gws_left_in_half": 1,
+          "chips_used_this_half": [],
+          "remaining_chips": [
+            "wildcard",
+            "freehit",
+            "bboost",
+            "3xc"
+          ],
+          "warning": "تبقّت جولة واحدة على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
+        }
+      },
+      "squad": [
+        {
+          "id": 109,
+          "name": "Verbruggen",
+          "team_id": 5,
+          "team_short": "BHA",
+          "element_type": 1,
+          "price": 5.0,
+          "form": 6.3,
+          "selected_by": 29.4,
+          "avg_fdr": 3.0,
+          "points": 2,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 14.49,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "MUN",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BOU",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "BRE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 115,
+          "name": "De Cuyper",
+          "team_id": 5,
+          "team_short": "BHA",
+          "element_type": 2,
+          "price": 5.9,
+          "form": 6.5,
+          "selected_by": 56.9,
+          "avg_fdr": 3.0,
+          "points": 2,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 14.95,
+          "minutes_last_3": [
+            86,
+            80,
+            67
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "MUN",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BOU",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "BRE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 449,
+          "name": "Hall",
+          "team_id": 17,
+          "team_short": "NEW",
+          "element_type": 2,
+          "price": 5.3,
+          "form": 4.2,
+          "selected_by": 18.6,
+          "avg_fdr": 3.0,
+          "points": 3,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 9.66,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "MUN",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "FUL",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 334,
+          "name": "Muharemović",
+          "team_id": 13,
+          "team_short": "LEE",
+          "element_type": 2,
+          "price": 5.5,
+          "form": 4.3,
+          "selected_by": 17.0,
+          "avg_fdr": 3.33,
+          "points": 6,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 9.63,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "EVE",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "MCI",
+              "is_home": true,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "TOT",
+              "is_home": false,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 566,
+          "name": "Silva",
+          "team_id": 3,
+          "team_short": "BOU",
+          "element_type": 2,
+          "price": 5.3,
+          "form": 5.5,
+          "selected_by": 7.9,
+          "avg_fdr": 3.0,
+          "points": 9,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 12.65,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "AVL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "BHA",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "IPS",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "Manzambi",
+          "team_id": 2,
+          "team_short": "AVL",
+          "element_type": 3,
+          "price": 6.3,
+          "form": 6.2,
+          "selected_by": 12.5,
+          "avg_fdr": 2.67,
+          "points": 4,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 14.64,
+          "minutes_last_3": [
+            77,
+            90,
+            80
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "BOU",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "EVE",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "MUN",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 453,
+          "name": "Barnes",
+          "team_id": 17,
+          "team_short": "NEW",
+          "element_type": 3,
+          "price": 6.7,
+          "form": 9.2,
+          "selected_by": 29.6,
+          "avg_fdr": 3.0,
+          "points": 15,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 21.16,
+          "minutes_last_3": [
+            90,
+            84,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "MUN",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "FUL",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "O.Dango",
+          "team_id": 4,
+          "team_short": "BRE",
+          "element_type": 3,
+          "price": 6.4,
+          "form": 4.5,
+          "selected_by": 6.2,
+          "avg_fdr": 3.67,
+          "points": 1,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 9.8,
+          "minutes_last_3": [
+            62,
+            58,
+            17
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "CRY",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "ARS",
+              "is_home": false,
+              "fdr": 5
+            },
+            {
+              "gw": 21,
+              "opp": "BHA",
+              "is_home": true,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "Ødegaard",
+          "team_id": 1,
+          "team_short": "ARS",
+          "element_type": 3,
+          "price": 6.9,
+          "form": 5.2,
+          "selected_by": 22.4,
+          "avg_fdr": 2.67,
+          "points": 4,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 12.28,
+          "minutes_last_3": [
+            82,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "IPS",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BRE",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "HUL",
+              "is_home": false,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 426,
+          "name": "B.Fernandes",
+          "team_id": 16,
+          "team_short": "MUN",
+          "element_type": 3,
+          "price": 11.8,
+          "form": 8.5,
+          "selected_by": 22.1,
+          "avg_fdr": 3.33,
+          "points": 10,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": true,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 19.03,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "BHA",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "NEW",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "AVL",
+              "is_home": false,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 411,
+          "name": "Haaland",
+          "team_id": 15,
+          "team_short": "MCI",
+          "element_type": 4,
+          "price": 15.9,
+          "form": 7.8,
+          "selected_by": 79.2,
+          "avg_fdr": 3.0,
+          "points": 2,
+          "multiplier": 2,
+          "is_starter": true,
+          "is_captain": true,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 17.94,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "TOT",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "LEE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "NFO",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 496,
+          "name": "Kinsky",
+          "team_id": 19,
+          "team_short": "TOT",
+          "element_type": 1,
+          "price": 4.5,
+          "form": 3.5,
+          "selected_by": 16.2,
+          "avg_fdr": 3.33,
+          "points": 3,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 7.84,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "MCI",
+              "is_home": false,
+              "fdr": 5
+            },
+            {
+              "gw": 20,
+              "opp": "FUL",
+              "is_home": false,
+              "fdr": 2
+            },
+            {
+              "gw": 21,
+              "opp": "LEE",
+              "is_home": true,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 539,
+          "name": "O'Nien",
+          "team_id": 20,
+          "team_short": "SUN",
+          "element_type": 2,
+          "price": 3.9,
+          "form": 5.0,
+          "selected_by": 3.4,
+          "avg_fdr": 3.67,
+          "points": 0,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 10.89,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "HUL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "LIV",
+              "is_home": true,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 167,
+          "name": "Delap",
+          "team_id": 18,
+          "team_short": "NFO",
+          "element_type": 4,
+          "price": 5.3,
+          "form": 4.7,
+          "selected_by": 2.4,
+          "avg_fdr": 3.33,
+          "points": 7,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 10.52,
+          "minutes_last_3": [
+            67,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "FUL",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "HUL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "MCI",
+              "is_home": false,
+              "fdr": 5
+            }
+          ]
+        },
+        {
+          "id": 249,
+          "name": "Barry",
+          "team_id": 9,
+          "team_short": "EVE",
+          "element_type": 4,
+          "price": 5.6,
+          "form": 3.3,
+          "selected_by": 9.3,
+          "avg_fdr": 3.0,
+          "points": 1,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 7.59,
+          "minutes_last_3": [
+            90,
+            90,
+            11
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "LEE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "AVL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "COV",
+              "is_home": false,
+              "fdr": 2
+            }
+          ]
+        }
+      ]
+    },
+    "rival": {
+      "id": 11497611,
+      "name": "joulani2",
+      "points": 73,
+      "overall_points": 73,
+      "bank": 0.1,
+      "diffs": [
+        "Hill",
+        "Gomez",
+        "Caicedo",
+        "Havertz",
+        "Calvert-Lewin",
+        "Tzolakis",
+        "Hume"
+      ],
+      "summary": {
+        "ep_total_3gw": 206.52,
+        "risk_count": 0,
+        "diff_count": 7
+      },
+      "decision": {
+        "headline": "أخرج Hill ← أدخل Elvedi (مجاني/تأجيل الخصم)",
+        "safe_captain": "Barnes",
+        "diff_captain": "Caicedo",
+        "transfer_rec": {
+          "out_id": 60,
+          "out_name": "Hill",
+          "out_price": 6.0,
+          "in_id": 598,
+          "in_name": "Elvedi",
+          "in_price": 4.5,
+          "ep_gain_3gw": 6.02,
+          "hit_net_3gw": 2.02,
+          "has_risk": false
+        }
+      },
+      "action_plan": {
+        "order_line": "أخرج Hill ← أدخل Elvedi (مجاني/تأجيل الخصم)",
+        "captain_matrix": {
+          "safe": {
+            "id": 453,
+            "name": "Barnes",
+            "ep_3gw": 21.16,
+            "why": "أمان الدقائق والجدول"
+          },
+          "differential": {
+            "id": 159,
+            "name": "Caicedo",
+            "ep_3gw": 16.96,
+            "why": "خيار هجومي بديل"
+          }
+        },
+        "transfer_advice": {
+          "primary": {
+            "out_id": 60,
+            "out_name": "Hill",
+            "out_price": 6.0,
+            "in_id": 598,
+            "in_name": "Elvedi",
+            "in_price": 4.5,
+            "ep_gain_3gw": 6.02,
+            "hit_net_3gw": 2.02,
+            "has_risk": false
+          },
+          "recommend_hit": false,
+          "candidates": [
+            {
+              "out_id": 60,
+              "out_name": "Hill",
+              "out_price": 6.0,
+              "in_id": 598,
+              "in_name": "Elvedi",
+              "in_price": 4.5,
+              "ep_gain_3gw": 6.02,
+              "hit_net_3gw": 2.02,
+              "has_risk": false
+            },
+            {
+              "out_id": 95,
+              "out_name": "O.Dango",
+              "out_price": 6.4,
+              "in_id": 53,
+              "in_name": "Manzambi",
+              "in_price": 6.3,
+              "ep_gain_3gw": 4.84,
+              "hit_net_3gw": 0.84,
+              "has_risk": false
+            },
+            {
+              "out_id": 449,
+              "out_name": "Hall",
+              "out_price": 5.3,
+              "in_id": 598,
+              "in_name": "Elvedi",
+              "in_price": 4.5,
+              "ep_gain_3gw": 4.22,
+              "hit_net_3gw": 0.22,
+              "has_risk": false
+            }
+          ]
+        },
+        "bench_order": [
+          {
+            "order": 1,
+            "id": 534,
+            "name": "Hume",
+            "ep_3gw": 13.06,
+            "reason": "متوقع 3 جولات: 13.06"
+          },
+          {
+            "order": 2,
+            "id": 539,
+            "name": "O'Nien",
+            "ep_3gw": 10.89,
+            "reason": "متوقع 3 جولات: 10.89"
+          },
+          {
+            "order": 3,
+            "id": 572,
+            "name": "Tzolakis",
+            "ep_3gw": 10.52,
+            "reason": "متوقع 3 جولات: 10.52"
+          },
+          {
+            "order": 4,
+            "id": 95,
+            "name": "O.Dango",
+            "ep_3gw": 9.8,
+            "reason": "متوقع 3 جولات: 9.8"
+          }
+        ],
+        "chips_guard": {
+          "half": 1,
+          "gws_left_in_half": 1,
+          "chips_used_this_half": [],
+          "remaining_chips": [
+            "wildcard",
+            "freehit",
+            "bboost",
+            "3xc"
+          ],
+          "warning": "تبقّت جولة واحدة على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
+        }
+      },
+      "squad": [
+        {
+          "id": 109,
+          "name": "Verbruggen",
+          "team_id": 5,
+          "team_short": "BHA",
+          "element_type": 1,
+          "price": 5.0,
+          "form": 6.3,
+          "selected_by": 29.4,
+          "avg_fdr": 3.0,
+          "points": 2,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 14.49,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "MUN",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BOU",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "BRE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 115,
+          "name": "De Cuyper",
+          "team_id": 5,
+          "team_short": "BHA",
+          "element_type": 2,
+          "price": 5.9,
+          "form": 6.5,
+          "selected_by": 56.9,
+          "avg_fdr": 3.0,
+          "points": 2,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 14.95,
+          "minutes_last_3": [
+            86,
+            80,
+            67
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "MUN",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BOU",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "BRE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 449,
+          "name": "Hall",
+          "team_id": 17,
+          "team_short": "NEW",
+          "element_type": 2,
+          "price": 5.3,
+          "form": 4.2,
+          "selected_by": 18.6,
+          "avg_fdr": 3.0,
+          "points": 3,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 9.66,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "MUN",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "FUL",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "Hill",
+          "team_id": 3,
+          "team_short": "BOU",
+          "element_type": 2,
+          "price": 6.0,
+          "form": 4.3,
+          "selected_by": 13.1,
+          "avg_fdr": 3.0,
+          "points": 0,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 7.86,
+          "minutes_last_3": [
+            90,
+            90,
+            44
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "AVL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "BHA",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "IPS",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 127,
+          "name": "Gomez",
+          "team_id": 5,
+          "team_short": "BHA",
+          "element_type": 3,
+          "price": 5.1,
+          "form": 6.3,
+          "selected_by": 7.5,
+          "avg_fdr": 3.0,
+          "points": 3,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 14.49,
+          "minutes_last_3": [
+            79,
+            70,
+            76
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "MUN",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BOU",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "BRE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 426,
+          "name": "B.Fernandes",
+          "team_id": 16,
+          "team_short": "MUN",
+          "element_type": 3,
+          "price": 11.8,
+          "form": 8.5,
+          "selected_by": 22.1,
+          "avg_fdr": 3.33,
+          "points": 10,
+          "multiplier": 2,
+          "is_starter": true,
+          "is_captain": true,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 19.03,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "BHA",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "NEW",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "AVL",
+              "is_home": false,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 453,
+          "name": "Barnes",
+          "team_id": 17,
+          "team_short": "NEW",
+          "element_type": 3,
+          "price": 6.7,
+          "form": 9.2,
+          "selected_by": 29.6,
+          "avg_fdr": 3.0,
+          "points": 15,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": true,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 21.16,
+          "minutes_last_3": [
+            90,
+            84,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 20,
+              "opp": "MUN",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "FUL",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 159,
+          "name": "Caicedo",
+          "team_id": 6,
+          "team_short": "CHE",
+          "element_type": 3,
+          "price": 5.3,
+          "form": 7.0,
+          "selected_by": 1.5,
+          "avg_fdr": 2.33,
+          "points": 15,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 16.96,
+          "minutes_last_3": [
+            90,
+            74,
+            83
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "NEW",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "CRY",
+              "is_home": false,
+              "fdr": 2
+            },
+            {
+              "gw": 21,
+              "opp": "SUN",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "Havertz",
+          "team_id": 1,
+          "team_short": "ARS",
+          "element_type": 4,
+          "price": 7.6,
+          "form": 5.2,
+          "selected_by": 8.9,
+          "avg_fdr": 2.67,
+          "points": 5,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 12.28,
+          "minutes_last_3": [
+            90,
+            85,
+            76
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "IPS",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "BRE",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "HUL",
+              "is_home": false,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 411,
+          "name": "Haaland",
+          "team_id": 15,
+          "team_short": "MCI",
+          "element_type": 4,
+          "price": 15.9,
+          "form": 7.8,
+          "selected_by": 79.2,
+          "avg_fdr": 3.0,
+          "points": 2,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 17.94,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "TOT",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "LEE",
+              "is_home": false,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "NFO",
+              "is_home": true,
+              "fdr": 2
+            }
+          ]
+        },
+        {
+          "id": 346,
+          "name": "Calvert-Lewin",
+          "team_id": 13,
+          "team_short": "LEE",
+          "element_type": 4,
+          "price": 6.6,
+          "form": 6.0,
+          "selected_by": 31.8,
+          "avg_fdr": 3.33,
+          "points": 6,
+          "multiplier": 1,
+          "is_starter": true,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 13.43,
+          "minutes_last_3": [
+            90,
+            90,
+            66
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "EVE",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "MCI",
+              "is_home": true,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "TOT",
+              "is_home": false,
+              "fdr": 3
+            }
+          ]
+        },
+        {
+          "id": 572,
+          "name": "Tzolakis",
+          "team_id": 11,
+          "team_short": "HUL",
+          "element_type": 1,
+          "price": 4.8,
+          "form": 4.7,
+          "selected_by": 15.4,
+          "avg_fdr": 3.33,
+          "points": 0,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 10.52,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "SUN",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "NFO",
+              "is_home": false,
+              "fdr": 3
+            },
+            {
+              "gw": 21,
+              "opp": "ARS",
+              "is_home": true,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "O.Dango",
+          "team_id": 4,
+          "team_short": "BRE",
+          "element_type": 3,
+          "price": 6.4,
+          "form": 4.5,
+          "selected_by": 6.2,
+          "avg_fdr": 3.67,
+          "points": 1,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 9.8,
+          "minutes_last_3": [
+            62,
+            58,
+            17
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "CRY",
+              "is_home": true,
+              "fdr": 2
+            },
+            {
+              "gw": 20,
+              "opp": "ARS",
+              "is_home": false,
+              "fdr": 5
+            },
+            {
+              "gw": 21,
+              "opp": "BHA",
+              "is_home": true,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 534,
+          "name": "Hume",
+          "team_id": 20,
+          "team_short": "SUN",
+          "element_type": 2,
+          "price": 4.2,
+          "form": 6.0,
+          "selected_by": 3.7,
+          "avg_fdr": 3.67,
+          "points": 1,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": true,
+          "risk": null,
+          "ep_3gw": 13.06,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "HUL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "LIV",
+              "is_home": true,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        },
+        {
+          "id": 539,
+          "name": "O'Nien",
+          "team_id": 20,
+          "team_short": "SUN",
+          "element_type": 2,
+          "price": 3.9,
+          "form": 5.0,
+          "selected_by": 3.4,
+          "avg_fdr": 3.67,
+          "points": 0,
+          "multiplier": 1,
+          "is_starter": false,
+          "is_captain": false,
+          "is_vice_captain": false,
+          "is_differential": false,
+          "risk": null,
+          "ep_3gw": 10.89,
+          "minutes_last_3": [
+            90,
+            90,
+            90
+          ],
+          "next_3": [
+            {
+              "gw": 19,
+              "opp": "HUL",
+              "is_home": true,
+              "fdr": 3
+            },
+            {
+              "gw": 20,
+              "opp": "LIV",
+              "is_home": true,
+              "fdr": 4
+            },
+            {
+              "gw": 21,
+              "opp": "CHE",
+              "is_home": false,
+              "fdr": 4
+            }
+          ]
+        }
+      ]
+    }
   },
   "decision": {
     "headline": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
@@ -55,13 +1652,11 @@
   "team_summary": {
     "ep_total_3gw": 193.07,
     "risk_count": 0,
-    "user_diff_count": 7,
-    "rival_diff_count": 7,
-    "minutes_api_players": 0,
+    "minutes_api_players": 7,
     "minutes_cache_sources": {
-      "api": 0,
+      "api": 7,
       "disk_cache": 15,
-      "mem_cache": 0,
+      "mem_cache": 8,
       "stale_cache": 0,
       "fallback": 0
     },
@@ -69,9 +1664,7 @@
   },
   "action_plan": {
     "order_line": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
-    "stance": "chase",
     "captain_matrix": {
-      "stance": "chase",
       "safe": {
         "id": 453,
         "name": "Barnes",
@@ -82,7 +1675,7 @@
         "id": 53,
         "name": "Manzambi",
         "ep_3gw": 14.64,
-        "why": "مطاردة الفارق أمام المنافس"
+        "why": "خيار هجومي بديل"
       }
     },
     "transfer_advice": {
@@ -174,13 +1767,8 @@
         "bboost",
         "3xc"
       ],
-      "warning": "تبقّت 1 جولات على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
-    },
-    "transfers_summary": {
-      "last_gw_count": 0,
-      "recent": []
-    },
-    "review_snapshot": "Pitch IQ | GW18→19\nالأمر: أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)\nالنقاط: 60 | المنافس: 73 | المتوسط: 54 | الفارق: -13\nالشارة: آمن Barnes / فارق Manzambi"
+      "warning": "تبقّت جولة واحدة على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
+    }
   },
   "credibility": {
     "evaluated_gws": 0,
@@ -863,27 +2451,93 @@
       "gemma-4-31b-it",
       "gemini-flash-lite-latest"
     ],
-    "team_verdict": "يتخلف حسابك (ELJOULANI) بفارق 13 نقطة عن المنافس (joulani2)، لكنك تمتلك مرونة أكبر في الدكة وسقف نقاط مرتفع بفضل تواجد بارنز وهالاند، بينما يعتمد المنافس على أسماء مثل هافيرتس وكالفرت ليوين",
-    "head_to_head_outlook": "يملك حسابك أفضلية السقف العالي في الجولة القادمة نظراً لسهولة مباريات بعض العناصر واختيارات الكابتن المحتملة، بينما يتمتع المنافس بأفضلية طفيفة في استقرار النقاط المضمونة",
-    "next_gw_plan": "قم بتفعيل التبديل المقترح بضم كوستولاس بدلاً من باري لتعزيز العائد المتوقع، واجعل بارنز خياراً رئيسياً للشارة، مع إبقاء ديلاب وأونين على دكة البدلاء بتأمين كامل",
-    "lesson_learned": "التركيز على جلب مهاجمين يضمنون دقائق أساسية مستمرة يقلل من فجوة النقاط المفقودة في الدكة",
-    "chips_note": "تبقّت 1 جولات على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
+    "user_analysis": {
+      "team_verdict": "تشكيلة ممتازة وموزونة تعتمد على قوة الهجوم بقيادة Haaland وBarnes مع استقرار واضح في الدقائق وحراسة المرمى",
+      "next_gw_plan": "تنفيذ التبديل المخطط بإخراج Barry وإدخال Kostoulas لتعزيز الهجوم، مع منح شارة القيادة الآمنة لـ Barnes والاعتماد على O'Nien من الدكة عند الحاجة",
+      "lesson_learned": "التخطيط المسبق للتبديل المجاني يحافظ على الميزانية ويهيئ الفريق لجدول المباريات القادم دون خسارة نقاط",
+      "chips_note": "تبقّت جولة واحدة على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
+      "checklist": [
+        "تأكيد انتقال Kostoulas",
+        "تثبيت شارة القيادة على Barnes",
+        "ترتيب دكة الاحتياط بوجود O'Nien أولاً",
+        "السوق: أخرج Barry ← أدخل Kostoulas"
+      ],
+      "events": [
+        "الاستعداد للجولة 19 بتركيز على المواجهات المباشرة",
+        "إدارة رصيد البنك المتبقي البالغ 0.1",
+        "لا توجد إصابات أو إيقافات معلنة في التشكيلة الحالية"
+      ],
+      "fixtures_plan": [
+        "استثمار سهولة مباريات BHA في الجولة 19",
+        "التعامل مع صعوبة مباريات بعض اللاعبين في الجولات القادمة",
+        "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين"
+      ],
+      "player_notes": {
+        "411": "Haaland يظل الخيار الأقوى في الهجوم بدقائق كاملة 90 وخطورة مستمرة",
+        "453": "Barnes يقدم أداءً تصاعدياً ممتازاً بنقاط متوقعة عالية يجعله خياراً ممتازاً للقيادة",
+        "426": "B.Fernandes يضمن الاستمرارية ودقائق كاملة في خط الوسط",
+        "109": "Verbruggen يثبت أقدامه في حراسة المرمى بدقائق 90 ثابتة وخيارات دفاعية جيدة",
+        "249": "Barry يغادر التشكيلة لإتاحة المجال لـ Kostoulas وتحسين العائد الهجومي المتوقع",
+        "539": "O'Nien بديل قوي على دكة الاحتياط بنقاط متوقعة جولة تلو الأخرى"
+      }
+    },
+    "rival_analysis": {
+      "team_verdict": "تشكيلة قوية تنافسية تحظى بنقاط عالية حتى الآن مع توازن رائع بين الخطوط ودقائق لعب مستقرة للاعبين الأساسيين",
+      "next_gw_plan": "تنفيذ التبديل المستهدف بإخراج Hill وإدخال Elvedi لتعزيز الخط الخلفي، ومنح شارة القيادة لـ Barnes مع الاعتماد على Hume كخيار أول في الدكة",
+      "lesson_learned": "تعزيز الدفاع بأسماء ذات كفاءة وملاءمة جدول المباريات يرفع من معدل العوائد الصافية",
+      "chips_note": "تبقّت جولة واحدة على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
+      "checklist": [
+        "إتمام التبديل المجاني بإدخال Elvedi",
+        "تثبيت شارة القيادة الآمنة على Barnes",
+        "مراجعة ترتيب دكة البدلاء بدءاً من Hume",
+        "السوق: أخرج Hill ← أدخل Elvedi"
+      ],
+      "events": [
+        "مواجهة تحديات الجولة 19 برصيد نقاط تراكمي ممتاز",
+        "الاستفادة من الميزانية المتبقية 0.1 بدقة",
+        "لا توجد إصابات أو إيقافات معلنة في التشكيلة الحالية"
+      ],
+      "fixtures_plan": [
+        "الاستفادة من مواجهات BHA السهلة نسبياً في الجولة القادمة",
+        "التحضير للمباريات ذات الصعوبة المتوسطة والعالية لاحقاً",
+        "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين"
+      ],
+      "player_notes": {
+        "453": "Barnes يقود المنظومة الهجومية بنقاط متوقعة مرتفعة ودقائق لعب شبه كاملة",
+        "426": "B.Fernandes يحمل شارة القيادة البديلة ويقدم أداءً ثابتاً ومستقراً",
+        "411": "Haaland عنصر أساسي لا غنى عنه في الهجوم بثبات تام في الدقائق",
+        "159": "Caicedo يمثل خياراً ديفرنشالاً ممتازاً بعوائد متوقعة قوية ومساهمات فعالة",
+        "60": "Hill يغادر التسيير الأساسي لصالح بديل أكثر أماناً واستقراراً مثل Elvedi",
+        "534": "Hume يبرز كخيار قوي جداً على الدكة برقم نقاط متوقع يمنح مرونة كبرى"
+      }
+    },
+    "team_verdict": "تشكيلة ممتازة وموزونة تعتمد على قوة الهجوم بقيادة Haaland وBarnes مع استقرار واضح في الدقائق وحراسة المرمى",
+    "next_gw_plan": "تنفيذ التبديل المخطط بإخراج Barry وإدخال Kostoulas لتعزيز الهجوم، مع منح شارة القيادة الآمنة لـ Barnes والاعتماد على O'Nien من الدكة عند الحاجة",
+    "lesson_learned": "التخطيط المسبق للتبديل المجاني يحافظ على الميزانية ويهيئ الفريق لجدول المباريات القادم دون خسارة نقاط",
+    "chips_note": "تبقّت جولة واحدة على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
     "checklist": [
-      "تأكيد نقل باري إلى كوستولاس قبل الموعد النهائي",
-      "مراجعة شارة الكابتن والتأكد من وضعها على هالاند أو بارنز",
-      "ضبط ترتيب دكة البدلاء بوجود أونين وديلاب في المقدمة"
+      "تأكيد انتقال Kostoulas",
+      "تثبيت شارة القيادة على Barnes",
+      "ترتيب دكة الاحتياط بوجود O'Nien أولاً",
+      "السوق: أخرج Barry ← أدخل Kostoulas"
     ],
     "events": [
-      "لا توجد إصابات مؤثرة أو إيقافات معلنة لعناصر التشكيلة الأساسية حالياً"
+      "الاستعداد للجولة 19 بتركيز على المواجهات المباشرة",
+      "إدارة رصيد البنك المتبقي البالغ 0.1",
+      "لا توجد إصابات أو إيقافات معلنة في التشكيلة الحالية"
     ],
     "fixtures_plan": [
-      "التركيز على استغلال مواجهات أرسنال ونوتنغهام في الجولة 19",
-      "التحضير لجدولة مباريات أسبوع اللعب 20 و21 بحذر واختيار دقيق للمدافعين"
+      "استثمار سهولة مباريات BHA في الجولة 19",
+      "التعامل مع صعوبة مباريات بعض اللاعبين في الجولات القادمة",
+      "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين"
     ],
     "player_notes": {
-      "411": "هالاند يظل خيار الكابتن الأبرز بفضل مواجهته المرتقبة ضد توتنهام في ملعبه",
-      "453": "بارنز يقدم مستويات تصاعدية ممتازة ويعد مفتاح التفوق في خط الوسط",
-      "249": "باري يعاني من تراجع الدقائق الأخيرة، مما يجعل بيعه خطوة تصحيحية موفقة"
+      "411": "Haaland يظل الخيار الأقوى في الهجوم بدقائق كاملة 90 وخطورة مستمرة",
+      "453": "Barnes يقدم أداءً تصاعدياً ممتازاً بنقاط متوقعة عالية يجعله خياراً ممتازاً للقيادة",
+      "426": "B.Fernandes يضمن الاستمرارية ودقائق كاملة في خط الوسط",
+      "109": "Verbruggen يثبت أقدامه في حراسة المرمى بدقائق 90 ثابتة وخيارات دفاعية جيدة",
+      "249": "Barry يغادر التشكيلة لإتاحة المجال لـ Kostoulas وتحسين العائد الهجومي المتوقع",
+      "539": "O'Nien بديل قوي على دكة الاحتياط بنقاط متوقعة جولة تلو الأخرى"
     }
   }
 }
