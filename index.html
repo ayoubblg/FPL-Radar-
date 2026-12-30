@@ -80,7 +80,7 @@
     .tabs { display: flex; gap: 8px; margin-top: 14px; }
     .tab-btn {
       flex: 1; background: var(--panel); color: var(--muted); border: 1px solid var(--line);
-      border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); color: #07130d; border-color: var(--accent); }
 
@@ -132,10 +132,12 @@
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--accent); }
     .kv {
-      display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0;
+      display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 6px 0;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
     }
     .kv:last-child { border-bottom: 0; }
+    .list-clean { margin: 0; padding: 0 16px 0 0; font-size: 13px; line-height: 1.7; }
+    .list-clean li { margin-bottom: 6px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
     .btn {
@@ -186,6 +188,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="pitch">الملعب</button>
+      <button class="tab-btn" data-tab="decisions">قرارات المحلل</button>
       <button class="tab-btn" data-tab="analysis">التحليل والذاكرة</button>
     </div>
 
@@ -197,22 +200,41 @@
       </div>
     </section>
 
-    <section id="tab-analysis" class="hidden">
+    <section id="tab-decisions" class="hidden">
       <div class="analysis-grid">
         <div class="card">
-          <h3>قرارات الجولة</h3>
-          <div class="kv"><span>الكابتن الآمن</span><strong id="safe-cap">-</strong></div>
-          <div class="kv"><span>كابتن الفارق</span><strong id="diff-cap">-</strong></div>
-          <div class="kv"><span>التبديل المقترح</span><strong id="transfer-rec">-</strong></div>
-          <div class="kv"><span>الرصيد المتاح</span><strong id="bank-val">-</strong></div>
+          <h3>المطلوب منك الآن</h3>
+          <ul class="list-clean" id="ai-checklist"></ul>
         </div>
 
+        <div class="card">
+          <h3>خطة الجولة القادمة</h3>
+          <div class="kv"><span>الشارة الآمنة</span><strong id="d-safe-cap">-</strong></div>
+          <div class="kv"><span>كابتن الفارق</span><strong id="d-diff-cap">-</strong></div>
+          <div class="kv"><span>التبديل المقترح</span><strong id="d-transfer">-</strong></div>
+          <div class="kv"><span>الخواص</span><strong id="d-chips">-</strong></div>
+        </div>
+
+        <div class="card">
+          <h3>الأحداث المؤثرة</h3>
+          <ul class="list-clean" id="ai-events"></ul>
+        </div>
+
+        <div class="card">
+          <h3>خطة الجولات القادمة</h3>
+          <ul class="list-clean" id="ai-fixtures-plan"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-analysis" class="hidden">
+      <div class="analysis-grid">
         <div class="card">
           <h3>صحة التشكيلة الكاملة</h3>
           <div class="kv"><span>متوقع الفريق (3 جولات)</span><strong id="team-ep">-</strong></div>
           <div class="kv"><span>لاعبون تحت التنبيه</span><strong id="team-risks">-</strong></div>
-          <div class="kv"><span>عدد فروقك</span><strong id="team-udiffs">-</strong></div>
-          <div class="kv"><span>عدد فروق المنافس</span><strong id="team-rdiffs">-</strong></div>
+          <div class="kv"><span>الرصيد المتاح</span><strong id="bank-val">-</strong></div>
+          <div class="kv"><span>عدد فروقك / المنافس</span><strong id="team-diffs">-</strong></div>
         </div>
 
         <div class="card">
@@ -221,6 +243,7 @@
           <div class="kv"><span>دقة الشارة</span><strong id="mem-cap">-</strong></div>
           <div class="kv"><span>صدق إنذار الخطر</span><strong id="mem-risk">-</strong></div>
           <div class="kv"><span>ندم التبديلات</span><strong id="mem-regret">-</strong></div>
+          <div class="kv"><span>درس المحرك</span><strong id="ai-lesson">-</strong></div>
         </div>
 
         <div class="card">
@@ -264,6 +287,7 @@
     };
 
     const FDR_COLORS = { 1: "#00a86b", 2: "#2ecc71", 3: "#6c7a89", 4: "#d9534f", 5: "#991b1b" };
+    window.__PITCH_AI_NOTES = {};
 
     function kitSvg(teamId, isGk) {
       const pair = TEAM_COLORS[teamId] || ["#2b3a4a", "#e2e8f0"];
@@ -290,6 +314,9 @@
     }
 
     function playerVerdict(p) {
+      const aiNote = window.__PITCH_AI_NOTES && window.__PITCH_AI_NOTES[String(p.id)];
+      if (aiNote) return aiNote;
+
       const role = posName(p.element_type);
       const mins = p.minutes_last_3 || [];
       const avgMin = mins.length ? (mins.reduce((a, b) => a + b, 0) / mins.length) : null;
@@ -376,6 +403,17 @@
       });
     }
 
+    function renderList(id, items) {
+      const ul = document.getElementById(id);
+      ul.innerHTML = "";
+      const list = (items && items.length) ? items : ["لا توجد بيانات إضافية."];
+      list.forEach((txt) => {
+        const li = document.createElement("li");
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+    }
+
     async function init() {
       const res = await fetch("./latest_report.json?t=" + Date.now());
       if (!res.ok) {
@@ -385,6 +423,8 @@
       const data = await res.json();
       const plan = data.action_plan || {};
       const summary = data.team_summary || {};
+      const ai = data.ai_engine || {};
+      window.__PITCH_AI_NOTES = ai.player_notes || {};
 
       document.getElementById("gw-subtitle").textContent =
         `الجولة ${data.current_gw} → القادمة ${data.next_gw} • ${data.user?.name || "فريقي"}`;
@@ -398,7 +438,7 @@
       gapEl.textContent = `${gap > 0 ? "+" : ""}${gap}`;
       gapEl.className = `val ${gap > 0 ? "pos" : (gap < 0 ? "neg" : "")}`;
 
-      const orderLine = plan.order_line || data.decision?.headline || "التقرير جاهز";
+      const orderLine = ai.team_verdict || plan.order_line || data.decision?.headline || "التقرير جاهز";
       document.getElementById("headline-text").textContent = orderLine;
 
       const pills = document.getElementById("order-pills");
@@ -414,6 +454,7 @@
       };
       addPill(`شارة: ${safeCap} (فارق: ${diffCap})`);
       if (benchList) addPill(`دكة: ${benchList}`);
+      if (ai.status) addPill(`محرك: ${ai.status}`);
       if (plan.chips_guard?.warning) addPill(plan.chips_guard.warning, true);
 
       const squad = data.squad || [];
@@ -436,22 +477,27 @@
       bench.forEach((p) => benchRow.appendChild(renderCard(p, true)));
 
       const tr = plan.transfer_advice?.primary || data.decision?.transfer_rec;
-      document.getElementById("safe-cap").textContent = safeCap;
-      document.getElementById("diff-cap").textContent = diffCap;
-      document.getElementById("transfer-rec").textContent =
-        tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
-      document.getElementById("bank-val").textContent = `£${data.user?.bank ?? 0}m`;
+      const trText = tr ? `${tr.out_name} ← ${tr.in_name}` : "احتفظ بالتبديل";
+      document.getElementById("d-safe-cap").textContent = safeCap;
+      document.getElementById("d-diff-cap").textContent = diffCap;
+      document.getElementById("d-transfer").textContent = trText;
+      document.getElementById("d-chips").textContent = ai.chips_note || plan.chips_guard?.warning || "-";
+
+      renderList("ai-checklist", ai.checklist);
+      renderList("ai-events", ai.events);
+      renderList("ai-fixtures-plan", ai.fixtures_plan);
 
       document.getElementById("team-ep").textContent = summary.ep_total_3gw ?? "-";
       document.getElementById("team-risks").textContent = summary.risk_count ?? 0;
-      document.getElementById("team-udiffs").textContent = summary.user_diff_count ?? 0;
-      document.getElementById("team-rdiffs").textContent = summary.rival_diff_count ?? 0;
+      document.getElementById("bank-val").textContent = `£${data.user?.bank ?? 0}m`;
+      document.getElementById("team-diffs").textContent = `${summary.user_diff_count ?? 0} / ${summary.rival_diff_count ?? 0}`;
 
       const cred = data.credibility || {};
       document.getElementById("mem-gws").textContent = cred.evaluated_gws ?? 0;
       document.getElementById("mem-cap").textContent = cred.captain_accuracy || "-";
       document.getElementById("mem-risk").textContent = cred.risk_alert_accuracy || "-";
       document.getElementById("mem-regret").textContent = cred.transfer_regret_sum ?? 0;
+      document.getElementById("ai-lesson").textContent = ai.lesson_learned || "-";
 
       renderChips("user-diffs", data.comparison?.user_diffs);
       renderChips("rival-diffs", data.comparison?.rival_diffs);
@@ -476,6 +522,7 @@
         btn.classList.add("active");
         const tab = btn.dataset.tab;
         document.getElementById("tab-pitch").classList.toggle("hidden", tab !== "pitch");
+        document.getElementById("tab-decisions").classList.toggle("hidden", tab !== "decisions");
         document.getElementById("tab-analysis").classList.toggle("hidden", tab !== "analysis");
       });
     });
