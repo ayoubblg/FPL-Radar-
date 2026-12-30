@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T15:48:18.804540+00:00",
+  "generated_at": "2026-12-30T21:49:31.104545+00:00",
   "current_gw": 18,
   "next_gw": 19,
   "average_points": 15,
@@ -16,7 +16,7 @@
   },
   "comparison": {
     "gw_gap": -1,
-    "overall_gap": -1,
+    "overall_gap": -13,
     "user_diffs": [
       "Muharemović",
       "Silva",
@@ -38,7 +38,7 @@
   },
   "decision": {
     "headline": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
-    "safe_captain": "Haaland",
+    "safe_captain": "Barnes",
     "diff_captain": "Manzambi",
     "transfer_rec": {
       "out_id": 249,
@@ -53,7 +53,7 @@
     }
   },
   "team_summary": {
-    "ep_total_3gw": 172.49,
+    "ep_total_3gw": 193.07,
     "risk_count": 0,
     "user_diff_count": 7,
     "rival_diff_count": 7,
@@ -73,15 +73,15 @@
     "captain_matrix": {
       "stance": "balanced",
       "safe": {
-        "id": 411,
-        "name": "Haaland",
-        "ep_3gw": 17.94,
+        "id": 453,
+        "name": "Barnes",
+        "ep_3gw": 21.16,
         "why": "أمان الدقائق والجدول"
       },
       "differential": {
         "id": 53,
         "name": "Manzambi",
-        "ep_3gw": 12.99,
+        "ep_3gw": 14.64,
         "why": "خيار هجومي بديل"
       }
     },
@@ -111,14 +111,14 @@
           "has_risk": false
         },
         {
-          "out_id": 167,
-          "out_name": "Delap",
-          "out_price": 5.3,
-          "in_id": 194,
-          "in_name": "Thomas-Asante",
-          "in_price": 5.0,
-          "ep_gain_3gw": 0.9,
-          "hit_net_3gw": -3.1,
+          "out_id": 334,
+          "out_name": "Muharemović",
+          "out_price": 5.5,
+          "in_id": 598,
+          "in_name": "Elvedi",
+          "in_price": 4.5,
+          "ep_gain_3gw": 4.25,
+          "hit_net_3gw": 0.25,
           "has_risk": false
         },
         {
@@ -128,8 +128,8 @@
           "in_id": 57,
           "in_name": "Petrović",
           "in_price": 4.5,
-          "ep_gain_3gw": -2.55,
-          "hit_net_3gw": -6.55,
+          "ep_gain_3gw": -0.25,
+          "hit_net_3gw": -4.25,
           "has_risk": false
         }
       ]
@@ -137,22 +137,22 @@
     "bench_order": [
       {
         "order": 1,
-        "id": 496,
-        "name": "Kinsky",
-        "ep_3gw": 7.84,
-        "reason": "متوقع 3 جولات: 7.84"
-      },
-      {
-        "order": 2,
         "id": 539,
         "name": "O'Nien",
         "ep_3gw": 10.89,
         "reason": "متوقع 3 جولات: 10.89"
       },
       {
-        "order": 3,
+        "order": 2,
         "id": 167,
         "name": "Delap",
+        "ep_3gw": 10.52,
+        "reason": "متوقع 3 جولات: 10.52"
+      },
+      {
+        "order": 3,
+        "id": 496,
+        "name": "Kinsky",
         "ep_3gw": 7.84,
         "reason": "متوقع 3 جولات: 7.84"
       },
@@ -180,7 +180,7 @@
       "last_gw_count": 0,
       "recent": []
     },
-    "review_snapshot": "Pitch IQ | GW18→19\nالأمر: أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)\nالنقاط: 14 | المنافس: 15 | المتوسط: 15 | الفارق: -1\nالشارة: آمن Haaland / فارق Manzambi"
+    "review_snapshot": "Pitch IQ | GW18→19\nالأمر: أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)\nالنقاط: 14 | المنافس: 15 | المتوسط: 15 | الفارق: -1\nالشارة: آمن Barnes / فارق Manzambi"
   },
   "credibility": {
     "evaluated_gws": 0,
@@ -284,21 +284,21 @@
       "team_short": "NEW",
       "element_type": 2,
       "price": 5.3,
-      "form": 3.7,
+      "form": 4.2,
       "selected_by": 18.7,
       "avg_fdr": 3.0,
-      "points": 0,
+      "points": 3,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": false,
       "risk": null,
-      "ep_3gw": 8.51,
+      "ep_3gw": 9.66,
       "minutes_last_3": [
         90,
         90,
-        0
+        90
       ],
       "next_3": [
         {
@@ -329,7 +329,7 @@
       "element_type": 2,
       "price": 5.5,
       "form": 4.3,
-      "selected_by": 16.6,
+      "selected_by": 16.8,
       "avg_fdr": 3.33,
       "points": 6,
       "multiplier": 1,
@@ -372,21 +372,21 @@
       "team_short": "BOU",
       "element_type": 2,
       "price": 5.3,
-      "form": 4.0,
+      "form": 5.5,
       "selected_by": 7.9,
       "avg_fdr": 3.0,
-      "points": 0,
+      "points": 9,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": true,
       "risk": null,
-      "ep_3gw": 9.2,
+      "ep_3gw": 12.65,
       "minutes_last_3": [
         90,
         90,
-        0
+        90
       ],
       "next_3": [
         {
@@ -416,21 +416,21 @@
       "team_short": "AVL",
       "element_type": 3,
       "price": 6.3,
-      "form": 5.5,
-      "selected_by": 12.0,
+      "form": 6.2,
+      "selected_by": 12.3,
       "avg_fdr": 2.67,
-      "points": 0,
+      "points": 4,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": true,
       "risk": null,
-      "ep_3gw": 12.99,
+      "ep_3gw": 14.64,
       "minutes_last_3": [
         77,
         90,
-        0
+        65
       ],
       "next_3": [
         {
@@ -460,21 +460,21 @@
       "team_short": "NEW",
       "element_type": 3,
       "price": 6.7,
-      "form": 6.7,
-      "selected_by": 28.7,
+      "form": 9.2,
+      "selected_by": 29.2,
       "avg_fdr": 3.0,
-      "points": 0,
+      "points": 15,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": false,
       "risk": null,
-      "ep_3gw": 15.41,
+      "ep_3gw": 21.16,
       "minutes_last_3": [
         90,
         84,
-        0
+        90
       ],
       "next_3": [
         {
@@ -504,21 +504,21 @@
       "team_short": "BRE",
       "element_type": 3,
       "price": 6.4,
-      "form": 4.3,
-      "selected_by": 6.6,
+      "form": 4.5,
+      "selected_by": 6.5,
       "avg_fdr": 3.67,
-      "points": 0,
+      "points": 1,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": false,
       "risk": null,
-      "ep_3gw": 9.36,
+      "ep_3gw": 9.8,
       "minutes_last_3": [
         62,
         58,
-        0
+        17
       ],
       "next_3": [
         {
@@ -548,21 +548,21 @@
       "team_short": "ARS",
       "element_type": 3,
       "price": 6.9,
-      "form": 4.5,
-      "selected_by": 22.2,
+      "form": 5.2,
+      "selected_by": 22.3,
       "avg_fdr": 2.67,
-      "points": 0,
+      "points": 4,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": true,
       "risk": null,
-      "ep_3gw": 10.63,
+      "ep_3gw": 12.28,
       "minutes_last_3": [
         82,
         90,
-        0
+        90
       ],
       "next_3": [
         {
@@ -592,21 +592,21 @@
       "team_short": "MUN",
       "element_type": 3,
       "price": 11.8,
-      "form": 6.8,
-      "selected_by": 22.0,
+      "form": 8.5,
+      "selected_by": 22.1,
       "avg_fdr": 3.33,
-      "points": 0,
+      "points": 10,
       "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": true,
       "is_differential": false,
       "risk": null,
-      "ep_3gw": 15.22,
+      "ep_3gw": 19.03,
       "minutes_last_3": [
         90,
         90,
-        0
+        90
       ],
       "next_3": [
         {
@@ -738,7 +738,7 @@
       "minutes_last_3": [
         90,
         90,
-        0
+        90
       ],
       "next_3": [
         {
@@ -768,21 +768,21 @@
       "team_short": "NFO",
       "element_type": 4,
       "price": 5.3,
-      "form": 3.5,
+      "form": 4.7,
       "selected_by": 2.4,
       "avg_fdr": 3.33,
-      "points": 0,
+      "points": 7,
       "multiplier": 1,
       "is_starter": false,
       "is_captain": false,
       "is_vice_captain": false,
       "is_differential": true,
       "risk": null,
-      "ep_3gw": 7.84,
+      "ep_3gw": 10.52,
       "minutes_last_3": [
         67,
         90,
-        0
+        90
       ],
       "next_3": [
         {
@@ -813,7 +813,7 @@
       "element_type": 4,
       "price": 5.6,
       "form": 3.3,
-      "selected_by": 9.6,
+      "selected_by": 9.5,
       "avg_fdr": 3.0,
       "points": 1,
       "multiplier": 1,
@@ -851,51 +851,27 @@
     }
   ],
   "ai_engine": {
-    "status": "ok",
-    "verified": true,
-    "model": "v1beta/gemini-flash-lite-latest",
-    "tried_models": [
-      "gemini-flash-latest",
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-2.0-flash-lite",
-      "gemma-4-26b-a4b-it",
-      "gemma-4-31b-it",
-      "gemini-flash-lite-latest"
-    ],
-    "team_verdict": "فارق طفيف (-1 نقطة) ضد المنافس، الميزانية 0.1، ويجب إتمام التبديل الموصى به بدقة",
-    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas، ومنح شارة القيادة إلى Haaland",
-    "lesson_learned": "الالتزام بالتبديلات المجانية لتجنب الخصومات يعزز تراكم النقاط بمرور الجولات",
-    "chips_note": "تبقّت 1 جولات على إغلاق النصف الأول؛ المتبقي: wildcard, freehit, bboost, 3xc.",
+    "status": "fallback",
+    "verified": false,
+    "error": "v1beta/gemini-flash-lite-latest: Unterminated string starting at: line 2 column 19 (char 20) | models=gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite,gemma-4-26b-a4b-it,gemma-4-31b-it,gemini-flash-lite-latest",
+    "tried_models": [],
+    "team_verdict": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "lesson_learned": "ضغط مؤقت على المحرك المجاني (503/429)؛ تم الإبقاء على التحليل المحلي.",
+    "player_notes": {},
     "checklist": [
       "بيع وشراء: أخرج Barry ← أدخل Kostoulas",
-      "الحارس: أساسي Verbruggen ودكة Kinsky",
-      "الأساسي: Haaland كقائد وB.Fernandes كنائب",
-      "الدكة: ترتيب الدكة يبدأ بـ Kinsky ثم O'Nien ثم Delap ثم Barry"
+      "الحارس: Verbruggen أساسي وKinsky احتياط.",
+      "الأساسي: De Cuyper, Hall, Muharemović, Silva, Manzambi, Barnes, O.Dango, Ødegaard, B.Fernandes, Haaland.",
+      "ترتيب الدكة: O'Nien ثم Delap ثم Kinsky ثم Barry."
     ],
     "events": [
-      "تأخر المستخدم بفارق نقطة واحدة عن المنافس برصيد 14 نقطة في الجولة 18"
+      "لا توجد إصابات أو إيقافات مؤكدة في تشكيلتك الحالية حسب آخر قراءة."
     ],
     "fixtures_plan": [
-      "الجولة القادمة: التركيز على مواجهات اللاعبين الأساسيين وتفعيل خطة التبديل المجاني",
-      "ما بعدها: مراقبة الجدول (next_3) لتجنب اصطدامات FDR العالية"
+      "الجولة 19: ثبّت الكابتن الآمن وراقب الجاهزية قبل الموعد النهائي.",
+      "الجولة 20 وما بعدها: راجع متوسط الصعوبة (FDR) قبل أي خصم نقاط (-4)."
     ],
-    "player_notes": {
-      "109": "أساسي، سجل ep_3gw بقيمة 14.49، والدقائق الأخيرة [90, 90, 90]",
-      "115": "أساسي، سجل ep_3gw بقيمة 14.95، والدقائق الأخيرة [86, 80, 67]",
-      "449": "أساسي، سجل ep_3gw بقيمة 8.51، والدقائق الأخيرة [90, 90, 0]",
-      "334": "أساسي، فارق ضد المنافس، سجل ep_3gw بقيمة 9.63، والدقائق الأخيرة [90, 90, 90]",
-      "566": "أساسي، فارق ضد المنافس، سجل ep_3gw بقيمة 9.20، والدقائق الأخيرة [90, 90, 0]",
-      "53": "أساسي، فارق ضد المنافس، سجل ep_3gw بقيمة 12.99، والدقائق الأخيرة [77, 90, 0]",
-      "453": "أساسي، سجل ep_3gw بقيمة 15.41، والدقائق الأخيرة [90, 84, 0]",
-      "95": "أساسي، سجل ep_3gw بقيمة 9.36، والدقائق الأخيرة [62, 58, 0]",
-      "15": "أساسي، فارق ضد المنافس، سجل ep_3gw بقيمة 10.63، والدقائق الأخيرة [82, 90, 0]",
-      "426": "أساسي، نائب القائد، سجل ep_3gw بقيمة 15.22، والدقائق الأخيرة [90, 90, 0]",
-      "411": "أساسي، قائد الفريق، سجل ep_3gw بقيمة 17.94، والدقائق الأخيرة [90, 90, 90]",
-      "496": "دكة، فارق ضد المنافس، سجل ep_3gw بقيمة 7.84، والدقائق الأخيرة [90, 90, 90]",
-      "539": "دكة، سجل ep_3gw بقيمة 10.89، والدقائق الأخيرة [90, 90, 0]",
-      "167": "دكة، فارق ضد المنافس، سجل ep_3gw بقيمة 7.84، والدقائق الأخيرة [67, 90, 0]",
-      "249": "دكة، فارق ضد المنافس، للبيع، سجل ep_3gw بقيمة 7.59، والدقائق الأخيرة [90, 90, 11]"
-    }
+    "chips_note": "تبقّت 1 جولات على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
   }
 }
