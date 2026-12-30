@@ -15,11 +15,20 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 REPORT_FILE = "latest_report.json"
 MEMORY_FILE = "learning_memory.json"
 
+_SUMMARY_CACHE: Dict[int, List[int]] = {}
+
 
 def fetch_json(url: str) -> Any:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PitchIQ/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PitchIQ/1.2"})
     with urllib.request.urlopen(req, timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_json_safe(url: str, default: Any) -> Any:
+    try:
+        return fetch_json(url)
+    except Exception:
+        return default
 
 
 def load_json_safe(path: str, default: Any) -> Any:
@@ -102,6 +111,26 @@ def build_next_3_fixtures(
     return upcoming[:3]
 
 
+def fetch_last_3_minutes(player_id: int, current_gw: int, fallback_el: Dict[str, Any]) -> List[int]:
+    if player_id in _SUMMARY_CACHE:
+        return _SUMMARY_CACHE[player_id]
+
+    data = fetch_json_safe(f"https://fantasy.premierleague.com/api/element-summary/{player_id}/", {})
+    hist = data.get("history") or []
+    recent = [h for h in hist if int(h.get("round") or 0) <= current_gw]
+    recent.sort(key=lambda h: int(h.get("round") or 0))
+    mins = [int(h.get("minutes") or 0) for h in recent[-3:]]
+
+    if not mins:
+        total_mins = int(fallback_el.get("minutes") or 0)
+        if total_mins > 0 and current_gw > 0:
+            est = min(90, round(total_mins / max(1, current_gw)))
+            mins = [est]
+
+    _SUMMARY_CACHE[player_id] = mins
+    return mins
+
+
 def estimate_ep_3gw(el: Dict[str, Any], next_3: List[Dict[str, Any]], weights: Dict[str, float]) -> float:
     ep_next = float(el.get("ep_next") or 0.0)
     form = float(el.get("form") or 0.0)
@@ -176,8 +205,12 @@ def calc_transfer_advice(
     weights: Dict[str, float],
 ) -> Dict[str, Any]:
     owned_ids = {int(c["id"]) for c in squad_cards}
-    candidates = []
+    team_counts: Dict[int, int] = {}
+    for c in squad_cards:
+        tid = int(c.get("team_id") or 0)
+        team_counts[tid] = team_counts.get(tid, 0) + 1
 
+    candidates = []
     ranked_out = sorted(
         squad_cards,
         key=lambda c: (float(c.get("ep_3gw") or 0.0) - (4.0 if c.get("risk") else 0.0)),
@@ -185,17 +218,20 @@ def calc_transfer_advice(
 
     for out_c in ranked_out:
         pos = int(out_c["element_type"])
+        out_tid = int(out_c.get("team_id") or 0)
         max_price = float(out_c["price"]) + bank_m
         best_in = None
 
         for pid, el in elements_by_id.items():
             if pid in owned_ids or int(el.get("element_type") or 0) != pos:
                 continue
+            in_tid = int(el.get("team") or 0)
+            if in_tid != out_tid and team_counts.get(in_tid, 0) >= 3:
+                continue
             price = round(float(el.get("now_cost") or 0) / 10.0, 1)
             if price > max_price:
                 continue
-            tid = int(el.get("team") or 0)
-            fx = build_next_3_fixtures(tid, fixtures, teams_by_id, next_gw)
+            fx = build_next_3_fixtures(in_tid, fixtures, teams_by_id, next_gw)
             ep_in = estimate_ep_3gw(el, fx, weights)
             if best_in is None or ep_in > best_in["ep_3gw"]:
                 best_in = {"id": pid, "name": el.get("web_name", str(pid)), "price": price, "ep_3gw": ep_in}
@@ -220,19 +256,95 @@ def calc_transfer_advice(
     return {"primary": primary, "recommend_hit": recommend_hit, "candidates": candidates[:3]}
 
 
+def extract_chips_used(entry_info: Dict[str, Any], history_data: Dict[str, Any], current_gw: int) -> List[str]:
+    half = 1 if current_gw <= 19 else 2
+    used: List[str] = []
+
+    for ch in history_data.get("chips") or []:
+        name = str(ch.get("name") or "").lower()
+        ev = int(ch.get("event") or 0)
+        ch_half = 1 if ev <= 19 else 2
+        if name and ch_half == half and name not in used:
+            used.append(name)
+
+    if not used:
+        for ch in entry_info.get("chips") or []:
+            name = str(ch.get("name") or "").lower()
+            if name and name not in used:
+                used.append(name)
+
+    return used
+
+
 def calc_chips_guard(current_gw: int, chips_used: List[str]) -> Dict[str, Any]:
     used = {str(x).lower() for x in chips_used}
     all_chips = ["wildcard", "freehit", "bboost", "3xc"]
     remaining = [c for c in all_chips if c not in used]
-    left_in_half = max(0, 19 - current_gw)
+    half_end = 19 if current_gw <= 19 else 38
+    left_in_half = max(0, half_end - current_gw)
     warning = None
     if left_in_half <= 2 and remaining:
-        warning = f"تبقّت {left_in_half} جولات على إغلاق النصف الأول؛ خواص متبقية: {', '.join(remaining)}"
+        warning = f"تبقّت {left_in_half} جولات على إغلاق النصف {'الأول' if half_end == 19 else 'الثاني'}؛ خواص متبقية: {', '.join(remaining)}"
     return {
         "half": 1 if current_gw <= 19 else 2,
         "gws_left_in_half": left_in_half,
+        "chips_used_this_half": sorted(used),
         "remaining_chips": remaining,
         "warning": warning,
+    }
+
+
+def build_transfers_summary(transfers_data: Any, elements_by_id: Dict[int, Dict[str, Any]], current_gw: int) -> Dict[str, Any]:
+    if not isinstance(transfers_data, list):
+        return {"last_gw_count": 0, "recent": []}
+    recent = []
+    gw_count = 0
+    for tr in transfers_data[:8]:
+        ev = int(tr.get("event") or 0)
+        if ev == current_gw:
+            gw_count += 1
+        out_id = int(tr.get("element_out") or 0)
+        in_id = int(tr.get("element_in") or 0)
+        recent.append({
+            "gw": ev,
+            "out": elements_by_id.get(out_id, {}).get("web_name", str(out_id)),
+            "in": elements_by_id.get(in_id, {}).get("web_name", str(in_id)),
+        })
+    return {"last_gw_count": gw_count, "recent": recent[:4]}
+
+
+def update_memory(memory: Dict[str, Any], current_gw: int, squad_cards: List[Dict[str, Any]], action_plan: Dict[str, Any]) -> None:
+    snapshots = memory.setdefault("snapshots", {})
+    prev_gw = str(current_gw - 1)
+
+    if prev_gw in snapshots and prev_gw not in memory.setdefault("evaluated", []):
+        prev = snapshots[prev_gw]
+        pts_map = {int(c["id"]): int(c.get("points") or 0) for c in squad_cards}
+
+        cap_id = prev.get("safe_captain_id")
+        if cap_id in pts_map:
+            memory["captain_total"] = int(memory.get("captain_total") or 0) + 1
+            if pts_map[cap_id] >= 6:
+                memory["captain_hits"] = int(memory.get("captain_hits") or 0) + 1
+
+        risk_ids = prev.get("risk_ids") or []
+        if risk_ids:
+            memory["risk_total"] = int(memory.get("risk_total") or 0) + len(risk_ids)
+            hits = sum(1 for rid in risk_ids if pts_map.get(int(rid), 0) <= 2)
+            memory["risk_true_positives"] = int(memory.get("risk_true_positives") or 0) + hits
+
+        tr = prev.get("transfer_primary") or {}
+        if tr.get("in_id") and tr.get("out_id"):
+            regret = round((pts_map.get(int(tr["out_id"]), 0) - pts_map.get(int(tr["in_id"]), 0)) * 0.25, 2)
+            memory["transfer_regret_sum"] = round(float(memory.get("transfer_regret_sum") or 0.0) + regret, 2)
+
+        memory["evaluated_gws"] = int(memory.get("evaluated_gws") or 0) + 1
+        memory["evaluated"].append(prev_gw)
+
+    snapshots[str(current_gw)] = {
+        "safe_captain_id": (action_plan.get("captain_matrix") or {}).get("safe", {}).get("id"),
+        "risk_ids": [c["id"] for c in squad_cards if c.get("risk")],
+        "transfer_primary": (action_plan.get("transfer_advice") or {}).get("primary"),
     }
 
 
@@ -268,6 +380,8 @@ def main() -> None:
 
     entry_info = fetch_json(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/")
     rival_info = fetch_json(f"https://fantasy.premierleague.com/api/entry/{RIVAL_ID}/")
+    history_data = fetch_json_safe(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/history/", {})
+    transfers_data = fetch_json_safe(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/transfers/", [])
     picks_data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/event/{current_gw}/picks/")
     rival_picks_data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{RIVAL_ID}/event/{current_gw}/picks/")
     live_data = fetch_json(f"https://fantasy.premierleague.com/api/event/{current_gw}/live/")
@@ -283,6 +397,8 @@ def main() -> None:
         "risk_total": 0,
         "transfer_regret_sum": 0.0,
         "weights": {"ep_multiplier": 1.0},
+        "snapshots": {},
+        "evaluated": [],
     })
     weights = memory.get("weights") or {"ep_multiplier": 1.0}
 
@@ -294,8 +410,10 @@ def main() -> None:
         el = elements_by_id.get(pid, {})
         tid = int(el.get("team") or 0)
         next_3 = build_next_3_fixtures(tid, fixtures, teams_by_id, next_gw)
+        avg_fdr = round(sum(x["fdr"] for x in next_3) / len(next_3), 2) if next_3 else 3.0
         risk = build_risk(el)
         ep_3gw = estimate_ep_3gw(el, next_3, weights)
+        mins_3 = fetch_last_3_minutes(pid, current_gw, el)
         is_diff = pid not in rival_ids
         name = el.get("web_name", str(pid))
         if is_diff:
@@ -308,6 +426,9 @@ def main() -> None:
             "team_short": teams_by_id.get(tid, {}).get("short_name", ""),
             "element_type": int(el.get("element_type") or 0),
             "price": round(float(el.get("now_cost") or 0) / 10.0, 1),
+            "form": float(el.get("form") or 0.0),
+            "selected_by": float(el.get("selected_by_percent") or 0.0),
+            "avg_fdr": avg_fdr,
             "points": live_pts.get(pid, 0),
             "multiplier": int(pick.get("multiplier") or 1),
             "is_starter": int(pick.get("position") or 15) <= 11,
@@ -316,7 +437,7 @@ def main() -> None:
             "is_differential": is_diff,
             "risk": risk,
             "ep_3gw": ep_3gw,
-            "minutes_last_3": [],
+            "minutes_last_3": mins_3,
             "next_3": next_3,
         })
 
@@ -335,32 +456,16 @@ def main() -> None:
     overall_gap = user_overall - rival_overall
 
     bank_m = round(float((picks_data.get("entry_history") or {}).get("bank") or 0) / 10.0, 1)
-    chips_used = [str(c.get("name")) for c in (entry_info.get("chips") or []) if c.get("name")]
+    chips_used = extract_chips_used(entry_info, history_data, current_gw)
+    transfers_summary = build_transfers_summary(transfers_data, elements_by_id, current_gw)
 
     starters = [c for c in squad_cards if c["is_starter"]]
     bench = [c for c in squad_cards if not c["is_starter"]]
 
-    try:
-        bench_order = calc_bench_order(bench)
-    except Exception:
-        bench_order = []
-
-    try:
-        captain_matrix = calc_captain_matrix(starters, gw_gap, overall_gap)
-    except Exception:
-        captain_matrix = {"stance": "balanced", "safe": None, "differential": None}
-
-    try:
-        transfer_advice = calc_transfer_advice(
-            squad_cards, elements_by_id, fixtures, teams_by_id, next_gw, bank_m, weights
-        )
-    except Exception:
-        transfer_advice = {"primary": None, "recommend_hit": False, "candidates": []}
-
-    try:
-        chips_guard = calc_chips_guard(current_gw, chips_used)
-    except Exception:
-        chips_guard = {"half": 1 if current_gw <= 19 else 2, "gws_left_in_half": max(0, 19 - current_gw), "remaining_chips": [], "warning": None}
+    bench_order = calc_bench_order(bench)
+    captain_matrix = calc_captain_matrix(starters, gw_gap, overall_gap)
+    transfer_advice = calc_transfer_advice(squad_cards, elements_by_id, fixtures, teams_by_id, next_gw, bank_m, weights)
+    chips_guard = calc_chips_guard(current_gw, chips_used)
 
     primary_tr = transfer_advice.get("primary")
     if primary_tr and (primary_tr.get("has_risk") or primary_tr.get("ep_gain_3gw", 0) >= 3.0):
@@ -387,12 +492,23 @@ def main() -> None:
         "transfer_advice": transfer_advice,
         "bench_order": bench_order,
         "chips_guard": chips_guard,
+        "transfers_summary": transfers_summary,
         "review_snapshot": review_snapshot,
     }
+
+    update_memory(memory, current_gw, squad_cards, action_plan)
 
     cap_acc = f"{round((memory['captain_hits'] / memory['captain_total']) * 100)}%" if memory.get("captain_total") else "-"
     risk_acc = f"{round((memory['risk_true_positives'] / memory['risk_total']) * 100)}%" if memory.get("risk_total") else "-"
 
+    team_summary = {
+        "ep_total_3gw": round(sum(float(c.get("ep_3gw") or 0.0) for c in squad_cards), 2),
+        "risk_count": sum(1 for c in squad_cards if c.get("risk")),
+        "user_diff_count": len(user_diffs),
+        "rival_diff_count": len(rival_diffs),
+    }
+
+    existing_report = load_json_safe(REPORT_FILE, {})
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "current_gw": current_gw,
@@ -412,6 +528,7 @@ def main() -> None:
             "diff_captain": diff_cap_name,
             "transfer_rec": primary_tr,
         },
+        "team_summary": team_summary,
         "action_plan": action_plan,
         "credibility": {
             "evaluated_gws": memory.get("evaluated_gws", 0),
@@ -421,6 +538,8 @@ def main() -> None:
         },
         "squad": squad_cards,
     }
+    if isinstance(existing_report.get("ai_engine"), dict):
+        report["ai_engine"] = existing_report["ai_engine"]
 
     save_json(REPORT_FILE, report)
     save_json(MEMORY_FILE, memory)
