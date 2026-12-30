@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Tuple
@@ -36,6 +37,12 @@ def fetch_json_post(url: str, body: Dict[str, Any], timeout: int = 35) -> Dict[s
         return json.loads(resp.read().decode("utf-8"))
 
 
+def is_text_model(name: str) -> bool:
+    low = name.lower()
+    blocked = ("tts", "audio", "imagen", "veo", "embedding", "aqa", "live")
+    return not any(b in low for b in blocked)
+
+
 def list_available_models() -> List[str]:
     found: List[str] = []
     for api_ver in ("v1beta", "v1"):
@@ -51,7 +58,7 @@ def list_available_models() -> List[str]:
                 name = str(m.get("name") or "")
                 if name.startswith("models/"):
                     name = name[len("models/") :]
-                if name and name not in found:
+                if name and is_text_model(name) and name not in found:
                     found.append(name)
         except Exception:
             continue
@@ -180,8 +187,20 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
         f"البيانات:\n{json.dumps(payload, ensure_ascii=False)}"
     )
 
-    priority_models = [m for m in [PREFERRED_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"] if m]
-    candidates: List[str] = list(dict.fromkeys(priority_models))
+    discovered = [m for m in list_available_models() if is_text_model(m)]
+    priority = [
+        m
+        for m in [
+            PREFERRED_MODEL,
+            "gemini-flash-latest",
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-2.0-flash-lite",
+            *discovered,
+        ]
+        if m and is_text_model(m)
+    ]
+    candidates: List[str] = list(dict.fromkeys(priority))[:7]
 
     body_json = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -189,46 +208,39 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
     }
     body_plain = {"contents": [{"parts": [{"text": prompt}]}]}
 
+    tried: List[str] = []
     last_error: Exception = RuntimeError("No Gemini model available")
+
     for model_name in candidates:
+        tried.append(model_name)
         for api_ver in ("v1beta", "v1"):
             url = (
                 f"https://generativelanguage.googleapis.com/{api_ver}/models/"
                 f"{model_name}:generateContent?key={GEMINI_API_KEY}"
             )
-            for body in (body_json, body_plain):
-                try:
-                    raw = fetch_json_post(url, body, timeout=35)
-                    parsed = json.loads(extract_json_text(raw))
-                    if isinstance(parsed, dict):
-                        return parsed, f"{api_ver}/{model_name}", candidates
-                except urllib.error.HTTPError as exc:
-                    last_error = RuntimeError(f"{api_ver}/{model_name}: HTTP {exc.code}")
-                    if exc.code == 400 and body is body_json:
-                        continue
-                    break
-                except Exception as exc:
-                    last_error = RuntimeError(f"{api_ver}/{model_name}: {exc}")
-                    break
+            for attempt in range(2):
+                for body in (body_json, body_plain):
+                    try:
+                        raw = fetch_json_post(url, body, timeout=35)
+                        parsed = json.loads(extract_json_text(raw))
+                        if isinstance(parsed, dict):
+                            return parsed, f"{api_ver}/{model_name}", tried
+                    except urllib.error.HTTPError as exc:
+                        last_error = RuntimeError(f"{api_ver}/{model_name}: HTTP {exc.code}")
+                        if exc.code == 400 and body is body_json:
+                            continue
+                        if exc.code in (429, 503) and attempt == 0:
+                            time.sleep(2.5)
+                            break
+                        break
+                    except Exception as exc:
+                        last_error = RuntimeError(f"{api_ver}/{model_name}: {exc}")
+                        break
+                else:
+                    continue
+                break
 
-    discovered = list_available_models()
-    for model_name in discovered[:4]:
-        if model_name in candidates:
-            continue
-        candidates.append(model_name)
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model_name}:generateContent?key={GEMINI_API_KEY}"
-        )
-        try:
-            raw = fetch_json_post(url, body_plain, timeout=35)
-            parsed = json.loads(extract_json_text(raw))
-            if isinstance(parsed, dict):
-                return parsed, f"v1beta/{model_name}", candidates
-        except Exception as exc:
-            last_error = RuntimeError(f"v1beta/{model_name}: {exc}")
-
-    raise RuntimeError(f"{last_error} | models={','.join(candidates[:6])}")
+    raise RuntimeError(f"{last_error} | models={','.join(tried)}")
 
 
 def main() -> None:
@@ -239,6 +251,7 @@ def main() -> None:
     memory = load_json(MEMORY_FILE, {})
     local_sections = build_local_fallback_sections(report)
     valid_ids = {str(p.get("id")) for p in (report.get("squad") or []) if p.get("id") is not None}
+    tried_models: List[str] = []
 
     if not GEMINI_API_KEY:
         report["ai_engine"] = {
@@ -254,7 +267,7 @@ def main() -> None:
 
     try:
         payload = build_compact_payload(report, memory)
-        ai_out, used_model, tried = call_gemini_free(payload)
+        ai_out, used_model, tried_models = call_gemini_free(payload)
         notes = ai_out.get("player_notes") or {}
         clean_notes = {
             str(k): str(v).strip()
@@ -265,7 +278,7 @@ def main() -> None:
         report["ai_engine"] = {
             "status": "ok",
             "model": used_model,
-            "tried_models": tried[:8],
+            "tried_models": tried_models,
             "team_verdict": str(ai_out.get("team_verdict") or report.get("decision", {}).get("headline", "")).strip(),
             "next_gw_plan": str(ai_out.get("next_gw_plan") or (report.get("action_plan") or {}).get("order_line", "")).strip(),
             "lesson_learned": str(ai_out.get("lesson_learned") or "").strip(),
@@ -280,10 +293,10 @@ def main() -> None:
         report["ai_engine"] = {
             "status": "fallback",
             "error": str(exc)[:240],
-            "tried_models": tried if "tried" in locals() else [],
+            "tried_models": tried_models,
             "team_verdict": report.get("decision", {}).get("headline", ""),
             "next_gw_plan": (report.get("action_plan") or {}).get("order_line", ""),
-            "lesson_learned": "تعذر الاتصال بالمحرك المجاني حالياً؛ تم الإبقاء على التحليل المحلي.",
+            "lesson_learned": "ضغط مؤقت على المحرك المجاني (503/429)؛ تم الإبقاء على التحليل المحلي.",
             "player_notes": {},
             **local_sections,
         }
