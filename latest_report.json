@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-30T21:49:31.104545+00:00",
+  "generated_at": "2026-12-30T23:33:03.824328+00:00",
   "current_gw": 18,
   "next_gw": 19,
-  "average_points": 15,
+  "average_points": 54,
   "user": {
     "id": 11484432,
     "name": "ELJOULANI",
-    "points": 14,
+    "points": 60,
     "bank": 0.1
   },
   "rival": {
     "id": 11497611,
     "name": "joulani2",
-    "points": 15
+    "points": 73
   },
   "comparison": {
-    "gw_gap": -1,
+    "gw_gap": -13,
     "overall_gap": -13,
     "user_diffs": [
       "Muharemović",
@@ -69,9 +69,9 @@
   },
   "action_plan": {
     "order_line": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
-    "stance": "balanced",
+    "stance": "chase",
     "captain_matrix": {
-      "stance": "balanced",
+      "stance": "chase",
       "safe": {
         "id": 453,
         "name": "Barnes",
@@ -82,7 +82,7 @@
         "id": 53,
         "name": "Manzambi",
         "ep_3gw": 14.64,
-        "why": "خيار هجومي بديل"
+        "why": "مطاردة الفارق أمام المنافس"
       }
     },
     "transfer_advice": {
@@ -180,7 +180,7 @@
       "last_gw_count": 0,
       "recent": []
     },
-    "review_snapshot": "Pitch IQ | GW18→19\nالأمر: أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)\nالنقاط: 14 | المنافس: 15 | المتوسط: 15 | الفارق: -1\nالشارة: آمن Barnes / فارق Manzambi"
+    "review_snapshot": "Pitch IQ | GW18→19\nالأمر: أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)\nالنقاط: 60 | المنافس: 73 | المتوسط: 54 | الفارق: -13\nالشارة: آمن Barnes / فارق Manzambi"
   },
   "credibility": {
     "evaluated_gws": 0,
@@ -197,7 +197,7 @@
       "element_type": 1,
       "price": 5.0,
       "form": 6.3,
-      "selected_by": 29.5,
+      "selected_by": 29.4,
       "avg_fdr": 3.0,
       "points": 2,
       "multiplier": 1,
@@ -241,7 +241,7 @@
       "element_type": 2,
       "price": 5.9,
       "form": 6.5,
-      "selected_by": 56.8,
+      "selected_by": 56.9,
       "avg_fdr": 3.0,
       "points": 2,
       "multiplier": 1,
@@ -285,7 +285,7 @@
       "element_type": 2,
       "price": 5.3,
       "form": 4.2,
-      "selected_by": 18.7,
+      "selected_by": 18.6,
       "avg_fdr": 3.0,
       "points": 3,
       "multiplier": 1,
@@ -329,7 +329,7 @@
       "element_type": 2,
       "price": 5.5,
       "form": 4.3,
-      "selected_by": 16.8,
+      "selected_by": 17.0,
       "avg_fdr": 3.33,
       "points": 6,
       "multiplier": 1,
@@ -417,7 +417,7 @@
       "element_type": 3,
       "price": 6.3,
       "form": 6.2,
-      "selected_by": 12.3,
+      "selected_by": 12.5,
       "avg_fdr": 2.67,
       "points": 4,
       "multiplier": 1,
@@ -430,7 +430,7 @@
       "minutes_last_3": [
         77,
         90,
-        65
+        80
       ],
       "next_3": [
         {
@@ -461,7 +461,7 @@
       "element_type": 3,
       "price": 6.7,
       "form": 9.2,
-      "selected_by": 29.2,
+      "selected_by": 29.6,
       "avg_fdr": 3.0,
       "points": 15,
       "multiplier": 1,
@@ -505,7 +505,7 @@
       "element_type": 3,
       "price": 6.4,
       "form": 4.5,
-      "selected_by": 6.5,
+      "selected_by": 6.3,
       "avg_fdr": 3.67,
       "points": 1,
       "multiplier": 1,
@@ -549,7 +549,7 @@
       "element_type": 3,
       "price": 6.9,
       "form": 5.2,
-      "selected_by": 22.3,
+      "selected_by": 22.4,
       "avg_fdr": 2.67,
       "points": 4,
       "multiplier": 1,
@@ -637,7 +637,7 @@
       "element_type": 4,
       "price": 15.9,
       "form": 7.8,
-      "selected_by": 79.3,
+      "selected_by": 79.2,
       "avg_fdr": 3.0,
       "points": 2,
       "multiplier": 2,
@@ -681,7 +681,7 @@
       "element_type": 1,
       "price": 4.5,
       "form": 3.5,
-      "selected_by": 16.3,
+      "selected_by": 16.2,
       "avg_fdr": 3.33,
       "points": 3,
       "multiplier": 1,
@@ -813,7 +813,7 @@
       "element_type": 4,
       "price": 5.6,
       "form": 3.3,
-      "selected_by": 9.5,
+      "selected_by": 9.3,
       "avg_fdr": 3.0,
       "points": 1,
       "multiplier": 1,
@@ -851,27 +851,36 @@
     }
   ],
   "ai_engine": {
-    "status": "fallback",
-    "verified": false,
-    "error": "v1beta/gemini-flash-lite-latest: Unterminated string starting at: line 2 column 19 (char 20) | models=gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite,gemma-4-26b-a4b-it,gemma-4-31b-it,gemini-flash-lite-latest",
-    "tried_models": [],
-    "team_verdict": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
-    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
-    "lesson_learned": "ضغط مؤقت على المحرك المجاني (503/429)؛ تم الإبقاء على التحليل المحلي.",
-    "player_notes": {},
+    "status": "ok",
+    "verified": true,
+    "model": "openrouter:free",
+    "tried_models": [
+      "openrouter:free"
+    ],
+    "team_verdict": "المنافس يتصدر بفارق 13 نقطة، والحساب يحتاج إلى أداء قوي في الفارق الدالك",
+    "head_to_head_outlook": "في الجولة القادمة المنافس يملك أفضلية السقف، والحساب يملك أفضلية الأمان",
+    "next_gw_plan": "لا تحقق hit؛ أبقِ Barnes ككرش آمن وكرّش Manzambi للفرق؛ راجع قائمة اللاعبين قبل الجولة القادمة",
+    "lesson_learned": "الذاكرة غير مفروضة بعد (0 جولة)؛ لذا استخدم Manzambi كمؤشر قوي للفارق",
+    "chips_note": "تبقّت 1 جولات على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
     "checklist": [
-      "بيع وشراء: أخرج Barry ← أدخل Kostoulas",
-      "الحارس: Verbruggen أساسي وKinsky احتياط.",
-      "الأساسي: De Cuyper, Hall, Muharemović, Silva, Manzambi, Barnes, O.Dango, Ødegaard, B.Fernandes, Haaland.",
-      "ترتيب الدكة: O'Nien ثم Delap ثم Kinsky ثم Barry."
+      "التحقق من Kostoulas فقط إذا قررت التبديل دون hit",
+      "الإبقاء على Barnes وManzambi كمرشحين للكرش والفرق",
+      "مراجعة اللاعبين ذوي mins_3 المتغير قبل الجولة القادمة"
     ],
     "events": [
-      "لا توجد إصابات أو إيقافات مؤكدة في تشكيلتك الحالية حسب آخر قراءة."
+      "الفرق -13 يترك هامض 13 للفارق الدالك Manzambi"
     ],
     "fixtures_plan": [
-      "الجولة 19: ثبّت الكابتن الآمن وراقب الجاهزية قبل الموعد النهائي.",
-      "الجولة 20 وما بعدها: راجع متوسط الصعوبة (FDR) قبل أي خصم نقاط (-4)."
+      "الجولة القادمة: BHA وMUN وNEW وCHE وLEE وEVE",
+      "الجولات التالية: BOU وAVL وMCI وTOT وBRE وHUL"
     ],
-    "chips_note": "تبقّت 1 جولات على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
+    "player_notes": {
+      "453": "Barnes: أمان قوي مع 90 و84 و90 دقائق وep_3gw 21.16",
+      "53": "Manzambi: مطاردة الفارق مع ep_3gw 14.64 وبدلات دقائق متقلبة",
+      "249": "Barry: خروج مرشح من التبديل لكن recommend_hit false",
+      "496": "Kinsky: خروج سلبي من التبديل مع Petrović",
+      "539": "O'Nien: المركز الأول على القائمة المصنفة من ep_3gw",
+      "167": "Delap: المركز الثاني على القائمة المصنفة من ep_3gw"
+    }
   }
 }
