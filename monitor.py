@@ -16,17 +16,19 @@ REPORT_FILE = "latest_report.json"
 MEMORY_FILE = "learning_memory.json"
 
 _SUMMARY_CACHE: Dict[int, List[int]] = {}
+_SUMMARY_FAILURES = 0
+_SUMMARY_DISABLED = False
 
 
-def fetch_json(url: str) -> Any:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PitchIQ/1.2"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
+def fetch_json(url: str, timeout: int = 15) -> Any:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PitchIQ/1.3"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_json_safe(url: str, default: Any) -> Any:
+def fetch_json_safe(url: str, default: Any, timeout: int = 8) -> Any:
     try:
-        return fetch_json(url)
+        return fetch_json(url, timeout=timeout)
     except Exception:
         return default
 
@@ -111,24 +113,36 @@ def build_next_3_fixtures(
     return upcoming[:3]
 
 
-def fetch_last_3_minutes(player_id: int, current_gw: int, fallback_el: Dict[str, Any]) -> List[int]:
+def fetch_last_3_minutes(player_id: int, current_gw: int, fallback_el: Dict[str, Any]) -> tuple[List[int], bool]:
+    global _SUMMARY_FAILURES, _SUMMARY_DISABLED
+
     if player_id in _SUMMARY_CACHE:
-        return _SUMMARY_CACHE[player_id]
+        cached = _SUMMARY_CACHE[player_id]
+        return cached, len(cached) == 3
 
-    data = fetch_json_safe(f"https://fantasy.premierleague.com/api/element-summary/{player_id}/", {})
-    hist = data.get("history") or []
-    recent = [h for h in hist if int(h.get("round") or 0) <= current_gw]
-    recent.sort(key=lambda h: int(h.get("round") or 0))
-    mins = [int(h.get("minutes") or 0) for h in recent[-3:]]
+    if not _SUMMARY_DISABLED:
+        data = fetch_json_safe(f"https://fantasy.premierleague.com/api/element-summary/{player_id}/", None, timeout=6)
+        if isinstance(data, dict) and isinstance(data.get("history"), list):
+            hist = data.get("history") or []
+            recent = [h for h in hist if int(h.get("round") or 0) <= current_gw]
+            recent.sort(key=lambda h: int(h.get("round") or 0))
+            mins = [int(h.get("minutes") or 0) for h in recent[-3:]]
+            if mins:
+                _SUMMARY_CACHE[player_id] = mins
+                return mins, True
+        else:
+            _SUMMARY_FAILURES += 1
+            if _SUMMARY_FAILURES >= 3:
+                _SUMMARY_DISABLED = True
 
-    if not mins:
-        total_mins = int(fallback_el.get("minutes") or 0)
-        if total_mins > 0 and current_gw > 0:
-            est = min(90, round(total_mins / max(1, current_gw)))
-            mins = [est]
-
+    total_mins = int(fallback_el.get("minutes") or 0)
+    if total_mins > 0 and current_gw > 0:
+        est = min(90, round(total_mins / max(1, current_gw)))
+        mins = [est]
+    else:
+        mins = []
     _SUMMARY_CACHE[player_id] = mins
-    return mins
+    return mins, False
 
 
 def estimate_ep_3gw(el: Dict[str, Any], next_3: List[Dict[str, Any]], weights: Dict[str, float]) -> float:
@@ -355,14 +369,14 @@ def send_telegram(text: str) -> None:
         url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
         payload = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": text}).encode("utf-8")
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-        urllib.request.urlopen(req, timeout=15)
+        urllib.request.urlopen(req, timeout=12)
     except Exception:
         pass
 
 
 def main() -> None:
-    bootstrap = fetch_json(BOOTSTRAP_URL)
-    fixtures = fetch_json(FIXTURES_URL)
+    bootstrap = fetch_json(BOOTSTRAP_URL, timeout=20)
+    fixtures = fetch_json(FIXTURES_URL, timeout=20)
 
     elements = bootstrap.get("elements", [])
     teams = bootstrap.get("teams", [])
@@ -378,13 +392,13 @@ def main() -> None:
             avg_pts = int(ev.get("average_entry_score") or 0)
             break
 
-    entry_info = fetch_json(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/")
-    rival_info = fetch_json(f"https://fantasy.premierleague.com/api/entry/{RIVAL_ID}/")
-    history_data = fetch_json_safe(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/history/", {})
-    transfers_data = fetch_json_safe(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/transfers/", [])
-    picks_data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/event/{current_gw}/picks/")
-    rival_picks_data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{RIVAL_ID}/event/{current_gw}/picks/")
-    live_data = fetch_json(f"https://fantasy.premierleague.com/api/event/{current_gw}/live/")
+    entry_info = fetch_json(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/", timeout=15)
+    rival_info = fetch_json(f"https://fantasy.premierleague.com/api/entry/{RIVAL_ID}/", timeout=15)
+    history_data = fetch_json_safe(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/history/", {}, timeout=10)
+    transfers_data = fetch_json_safe(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/transfers/", [], timeout=10)
+    picks_data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{ENTRY_ID}/event/{current_gw}/picks/", timeout=15)
+    rival_picks_data = fetch_json(f"https://fantasy.premierleague.com/api/entry/{RIVAL_ID}/event/{current_gw}/picks/", timeout=15)
+    live_data = fetch_json(f"https://fantasy.premierleague.com/api/event/{current_gw}/live/", timeout=15)
 
     live_pts = {int(el["id"]): int((el.get("stats") or {}).get("total_points") or 0) for el in live_data.get("elements", [])}
     rival_ids = {int(p["element"]) for p in rival_picks_data.get("picks", [])}
@@ -404,6 +418,7 @@ def main() -> None:
 
     squad_cards: List[Dict[str, Any]] = []
     user_diffs: List[str] = []
+    summary_ok_count = 0
 
     for pick in picks_data.get("picks", []):
         pid = int(pick["element"])
@@ -413,7 +428,9 @@ def main() -> None:
         avg_fdr = round(sum(x["fdr"] for x in next_3) / len(next_3), 2) if next_3 else 3.0
         risk = build_risk(el)
         ep_3gw = estimate_ep_3gw(el, next_3, weights)
-        mins_3 = fetch_last_3_minutes(pid, current_gw, el)
+        mins_3, mins_from_api = fetch_last_3_minutes(pid, current_gw, el)
+        if mins_from_api:
+            summary_ok_count += 1
         is_diff = pid not in rival_ids
         name = el.get("web_name", str(pid))
         if is_diff:
@@ -506,6 +523,8 @@ def main() -> None:
         "risk_count": sum(1 for c in squad_cards if c.get("risk")),
         "user_diff_count": len(user_diffs),
         "rival_diff_count": len(rival_diffs),
+        "minutes_api_players": summary_ok_count,
+        "minutes_api_disabled": _SUMMARY_DISABLED,
     }
 
     existing_report = load_json_safe(REPORT_FILE, {})
