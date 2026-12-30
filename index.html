@@ -74,6 +74,7 @@
       border-radius: 999px; padding: 3px 10px; color: var(--text);
     }
     .order-pill.warn { border-color: rgba(255, 77, 109, 0.45); color: #ff9eb0; }
+    .order-pill.ok { border-color: rgba(0, 255, 135, 0.4); color: var(--accent); }
 
     .verdict-text { font-size: 14px; font-weight: 700; }
 
@@ -235,6 +236,8 @@
           <div class="kv"><span>لاعبون تحت التنبيه</span><strong id="team-risks">-</strong></div>
           <div class="kv"><span>الرصيد المتاح</span><strong id="bank-val">-</strong></div>
           <div class="kv"><span>عدد فروقك / المنافس</span><strong id="team-diffs">-</strong></div>
+          <div class="kv"><span>مصدر الدقائق</span><strong id="minutes-src">-</strong></div>
+          <div class="kv"><span>آخر تحديث</span><strong id="generated-at">-</strong></div>
         </div>
 
         <div class="card">
@@ -445,17 +448,20 @@
       pills.innerHTML = "";
       const safeCap = plan.captain_matrix?.safe?.name || data.decision?.safe_captain || "-";
       const diffCap = plan.captain_matrix?.differential?.name || data.decision?.diff_captain || "-";
-      const benchList = (plan.bench_order || []).slice(0, 3).map((b) => `${b.order}.${b.name}`).join(" | ");
-      const addPill = (txt, warn = false) => {
+      const benchList = (plan.bench_order || []).slice(0, 3).map((b) => `${b.order} - ${b.name}`).join(" | ");
+      const addPill = (txt, cls = "") => {
         const sp = document.createElement("span");
-        sp.className = `order-pill ${warn ? "warn" : ""}`;
+        sp.className = `order-pill ${cls}`;
         sp.textContent = txt;
         pills.appendChild(sp);
       };
       addPill(`شارة: ${safeCap} (فارق: ${diffCap})`);
       if (benchList) addPill(`دكة: ${benchList}`);
-      if (ai.status) addPill(`محرك: ${ai.status}`);
-      if (plan.chips_guard?.warning) addPill(plan.chips_guard.warning, true);
+      if (ai.status) {
+        const aiLabel = ai.model ? `${ai.status} (${ai.model})` : ai.status;
+        addPill(`محرك: ${aiLabel}`, ai.status === "ok" ? "ok" : "");
+      }
+      if (plan.chips_guard?.warning) addPill(plan.chips_guard.warning, "warn");
 
       const squad = data.squad || [];
       const starters = squad.filter((p) => p.is_starter);
@@ -487,10 +493,14 @@
       renderList("ai-events", ai.events);
       renderList("ai-fixtures-plan", ai.fixtures_plan);
 
+      const srcs = summary.minutes_cache_sources || {};
+      const srcSummary = Object.entries(srcs).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`).join(", ") || "-";
       document.getElementById("team-ep").textContent = summary.ep_total_3gw ?? "-";
       document.getElementById("team-risks").textContent = summary.risk_count ?? 0;
       document.getElementById("bank-val").textContent = `£${data.user?.bank ?? 0}m`;
       document.getElementById("team-diffs").textContent = `${summary.user_diff_count ?? 0} / ${summary.rival_diff_count ?? 0}`;
+      document.getElementById("minutes-src").textContent = srcSummary;
+      document.getElementById("generated-at").textContent = data.generated_at ? new Date(data.generated_at).toLocaleString("ar-DZ") : "-";
 
       const cred = data.credibility || {};
       document.getElementById("mem-gws").textContent = cred.evaluated_gws ?? 0;
