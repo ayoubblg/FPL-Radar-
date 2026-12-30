@@ -14,6 +14,8 @@ REPORT_FILE = "latest_report.json"
 MEMORY_FILE = "learning_memory.json"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 PREFERRED_MODEL = os.environ.get("GEMINI_MODEL", "").strip()
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
 
 
 def load_json(path: str, default: Any) -> Any:
@@ -31,11 +33,19 @@ def save_json(path: str, data: Any) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def fetch_json_post(url: str, body: Dict[str, Any], timeout: int = 35) -> Dict[str, Any]:
+def fetch_json_post(
+    url: str,
+    body: Dict[str, Any],
+    timeout: int = 35,
+    headers: Dict[str, str] | None = None,
+) -> Dict[str, Any]:
+    req_headers = {"Content-Type": "application/json"}
+    if headers:
+        req_headers.update(headers)
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=req_headers,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -91,15 +101,36 @@ def build_compact_payload(report: Dict[str, Any], memory: Dict[str, Any]) -> Dic
             "next_3": p.get("next_3"),
         })
 
+    user_info = report.get("user") or {}
+    rival_info = report.get("rival") or {}
+    comp = report.get("comparison") or {}
+    plan = report.get("action_plan") or {}
+
     return {
         "gw": report.get("current_gw"),
         "next_gw": report.get("next_gw"),
-        "user_pts": (report.get("user") or {}).get("points"),
-        "rival_pts": (report.get("rival") or {}).get("points"),
         "avg_pts": report.get("average_points"),
-        "bank": (report.get("user") or {}).get("bank"),
-        "comparison": report.get("comparison"),
-        "action_plan": report.get("action_plan"),
+        "accounts": {
+            "user": {
+                "id": user_info.get("id"),
+                "name": user_info.get("name"),
+                "points": user_info.get("points"),
+                "bank": user_info.get("bank"),
+                "diffs": comp.get("user_diffs", []),
+            },
+            "rival": {
+                "id": rival_info.get("id"),
+                "name": rival_info.get("name"),
+                "points": rival_info.get("points"),
+                "diffs": comp.get("rival_diffs", []),
+            },
+            "gw_gap": comp.get("gw_gap", 0),
+            "overall_gap": comp.get("overall_gap", 0),
+        },
+        "captain_matrix": plan.get("captain_matrix"),
+        "transfer_advice": plan.get("transfer_advice"),
+        "bench_order": plan.get("bench_order"),
+        "chips_guard": plan.get("chips_guard"),
         "team_summary": report.get("team_summary"),
         "credibility": report.get("credibility"),
         "memory_lessons": {
@@ -110,6 +141,16 @@ def build_compact_payload(report: Dict[str, Any], memory: Dict[str, Any]) -> Dic
     }
 
 
+def strip_code_fences(txt: str) -> str:
+    cleaned = txt.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    return cleaned or "{}"
+
+
 def extract_json_text(raw: Dict[str, Any]) -> str:
     candidates = raw.get("candidates") or []
     if not candidates:
@@ -118,79 +159,85 @@ def extract_json_text(raw: Dict[str, Any]) -> str:
     for part in parts:
         txt = part.get("text")
         if txt:
-            cleaned = txt.strip()
-            if cleaned.startswith("```"):
-                lines = cleaned.splitlines()[1:]
-                if lines and lines[-1].strip() == "```":
-                    lines = lines[:-1]
-                cleaned = "\n".join(lines).strip()
-            return cleaned
+            return strip_code_fences(txt)
     return "{}"
+
+
+def build_prompt(payload: Dict[str, Any]) -> str:
+    return (
+        "أنت محلل فانتازي الدوري الإنجليزي الممتاز (FPL) خبير ومباشر. "
+        "قارن بين الحسابين (user و rival) وقدّم توقعاً واقعياً لكليهما في الجولة القادمة والـ 3 جولات التالية بناءً على الفارق، الفروق، الجدول (next_3)، الدقائق (mins_3)، والـ ep_3gw. "
+        "لا تكرر نفس الجملة بين الحقول، ولا تخترع إصابات أو إيقافات غير موجودة في risk. "
+        "أعد JSON صالحاً فقط بالشكل التالي:\n"
+        "{\n"
+        '  "team_verdict": "حكم مقارن مباشر بين حسابك والمنافس",\n'
+        '  "head_to_head_outlook": "توقع الجولة القادمة لكلا الحسابين (من يملك أفضلية السقف ومن يملك أفضلية الأمان)",\n'
+        '  "next_gw_plan": "أمر عملي للتبديل والشارة والدكة",\n'
+        '  "lesson_learned": "درس عملي واحد مبني على الذاكرة والفارق",\n'
+        '  "chips_note": "قراءة الخواص المتبقية وتوقيتها",\n'
+        '  "checklist": ["نقطة تنفيذية 1", "نقطة تنفيذية 2", "نقطة تنفيذية 3"],\n'
+        '  "events": ["حدث حقيقي أو تنبيه جاهزية/فروق واحد"],\n'
+        '  "fixtures_plan": ["خطة الجولة القادمة", "خطة الجولات التالية"],\n'
+        '  "player_notes": { "PLAYER_ID": "ملاحظة فنية قصيرة ومختلفة عن غيرها" }\n'
+        "}\n"
+        f"البيانات:\n{json.dumps(payload, ensure_ascii=False)}"
+    )
 
 
 def build_local_fallback_sections(report: Dict[str, Any]) -> Dict[str, Any]:
     plan = report.get("action_plan") or {}
     squad = report.get("squad") or []
+    comp = report.get("comparison") or {}
+    user_name = (report.get("user") or {}).get("name") or "فريقك"
+    rival_name = (report.get("rival") or {}).get("name") or "المنافس"
+    gw_gap = int(comp.get("gw_gap") or 0)
+    overall_gap = int(comp.get("overall_gap") or 0)
+
     gk_start = next((p["name"] for p in squad if p.get("element_type") == 1 and p.get("is_starter")), "-")
-    gk_bench = next((p["name"] for p in squad if p.get("element_type") == 1 and not p.get("is_starter")), "-")
     starters = [p["name"] for p in squad if p.get("is_starter") and p.get("element_type") != 1]
     bench_order = [b.get("name") for b in (plan.get("bench_order") or []) if b.get("name")]
 
     tr = (plan.get("transfer_advice") or {}).get("primary")
-    tr_txt = f"أخرج {tr['out_name']} ← أدخل {tr['in_name']}" if tr else "لا شيء الآن، احتفظ بالتبديل المجاني."
+    tr_txt = f"أخرج {tr['out_name']} ← أدخل {tr['in_name']}" if tr else "الاحتفاظ بالتبديل المجاني وتقييم السوق."
+
+    if overall_gap >= 0:
+        outlook = f"{user_name} متقدم إجمالياً ({overall_gap:+d})؛ {rival_name} يحتاج فروقاً هجومية لتقليص الفارق في الجولة {report.get('next_gw')}."
+    else:
+        outlook = f"{rival_name} متقدم إجمالياً ({abs(overall_gap)} نقطة)؛ {user_name} بحاجة لشارة وفروق عالية السقف للحاق به."
 
     events: List[str] = []
     for p in squad:
         if p.get("risk"):
             events.append(f"{p.get('name')}: {p['risk'].get('label')} — {p['risk'].get('detail')}")
+    user_diffs = comp.get("user_diffs") or []
+    rival_diffs = comp.get("rival_diffs") or []
+    if user_diffs or rival_diffs:
+        events.append(f"أبرز الفروق: لك ({', '.join(user_diffs[:3]) or '-'}) مقابل المنافس ({', '.join(rival_diffs[:3]) or '-'}).")
     if not events:
-        events.append("لا توجد إصابات أو إيقافات مؤكدة في تشكيلتك الحالية حسب آخر قراءة.")
+        events.append(f"فارق الجولة الحالية {gw_gap:+d}؛ التركيز على ثبات التشكيلة والشارة.")
 
     chips_warn = (plan.get("chips_guard") or {}).get("warning")
-    chips_note = chips_warn or "راجع الخواص المتبقية قبل إغلاق نصف الموسم."
+    chips_note = chips_warn or "احتفظ بالخواص للجولات ذات الجداول المزدوجة أو الحسم."
 
     return {
+        "head_to_head_outlook": outlook,
         "checklist": [
-            f"بيع وشراء: {tr_txt}",
-            f"الحارس: {gk_start} أساسي و{gk_bench} احتياط.",
-            f"الأساسي: {', '.join(starters[:10])}.",
-            f"ترتيب الدكة: {' ثم '.join(bench_order[:4])}.",
+            f"السوق: {tr_txt}",
+            f"الأساسي: {gk_start} + {', '.join(starters[:6])}",
+            f"أولوية الدكة: {' ← '.join(bench_order[:3]) or '-'}",
         ],
-        "events": events[:5],
+        "events": events[:4],
         "fixtures_plan": [
-            f"الجولة {report.get('next_gw')}: ثبّت الكابتن الآمن وراقب الجاهزية قبل الموعد النهائي.",
-            "الجولة 20 وما بعدها: راجع متوسط الصعوبة (FDR) قبل أي خصم نقاط (-4).",
+            f"GW{report.get('next_gw')}: حسم الكابتن حسب موقف {user_name} أمام {rival_name} قبل الموعد النهائي.",
+            "المدى المتوسط: مقارنة متوسط الصعوبة (FDR) والـ ep_3gw قبل أي خصم نقاط.",
         ],
         "chips_note": chips_note,
     }
 
 
-def sanitize_string_list(val: Any, fallback: List[str], limit: int = 6) -> List[str]:
-    if not isinstance(val, list):
-        return fallback
-    out = [str(x).strip() for x in val if isinstance(x, (str, int, float)) and str(x).strip()]
-    return out[:limit] if out else fallback
-
-
-def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List[str]]:
-    prompt = (
-        "أنت محلل فانتازي الدوري الإنجليزي الممتاز (FPL) صارم ومختصر. "
-        "التزم حرفياً بأسماء ومعرفات اللاعبين الموجودين في البيانات فقط، ولا تخترع لاعبين أو أندية أو إنذارات غير موجودة في JSON. "
-        "إذا كانت mins_3 فارغة أو ناقصة فاذكر ذلك بوضوح ولا تدّعِ دقائق غير مؤكدة. "
-        "كل ملاحظة لاعب يجب أن تكون حقيقة رقمية/تكتيكية واحدة مختصرة (دكة/أساسي، جدول next_3، ep_3gw، أو فارق ضد المنافس). "
-        "أعد JSON فقط بالشكل التالي:\n"
-        "{\n"
-        '  "team_verdict": "حكم مباشر مبني على الفارق والبنك والخواص",\n'
-        '  "next_gw_plan": "أمر تبديل/شارة/دكة مبني على action_plan",\n'
-        '  "lesson_learned": "درس عملي واحد قصير",\n'
-        '  "chips_note": "تنبيه الخواص المتبقية ونصف الموسم",\n'
-        '  "checklist": ["بيع وشراء: ...", "الحارس: ...", "الأساسي: ...", "الدكة: ..."],\n'
-        '  "events": ["حدث حقيقي من البيانات فقط"],\n'
-        '  "fixtures_plan": ["خطة الجولة القادمة", "خطة ما بعدها"],\n'
-        '  "player_notes": { "PLAYER_ID": "ملاحظة مختصرة ودقيقة" }\n'
-        "}\n"
-        f"البيانات:\n{json.dumps(payload, ensure_ascii=False)}"
-    )
+def call_gemini_free(prompt: str) -> Tuple[Dict[str, Any], str, List[str]]:
+    if not GEMINI_API_KEY:
+        raise RuntimeError("GEMINI_API_KEY missing")
 
     priority_models = [
         m for m in [PREFERRED_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"] if m
@@ -219,7 +266,7 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
                         raw = fetch_json_post(url, body, timeout=35)
                         parsed = json.loads(extract_json_text(raw))
                         if isinstance(parsed, dict):
-                            return parsed, f"{api_ver}/{model_name}", tried
+                            return parsed, f"gemini:{api_ver}/{model_name}", tried
                     except urllib.error.HTTPError as exc:
                         last_error = RuntimeError(f"{api_ver}/{model_name}: HTTP {exc.code}")
                         if exc.code == 400 and body is body_json:
@@ -248,11 +295,83 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
             raw = fetch_json_post(url, body_plain, timeout=35)
             parsed = json.loads(extract_json_text(raw))
             if isinstance(parsed, dict):
-                return parsed, f"v1beta/{model_name}", tried
+                return parsed, f"gemini:v1beta/{model_name}", tried
         except Exception as exc:
             last_error = RuntimeError(f"v1beta/{model_name}: {exc}")
 
     raise RuntimeError(f"{last_error} | models={','.join(tried)}")
+
+
+def call_openai_compatible(
+    url: str,
+    api_key: str,
+    model: str,
+    prompt: str,
+    label: str,
+    extra_headers: Dict[str, str] | None = None,
+) -> Dict[str, Any]:
+    headers = {"Authorization": f"Bearer {api_key}"}
+    if extra_headers:
+        headers.update(extra_headers)
+    body = {
+        "model": model,
+        "temperature": 0.35,
+        "messages": [
+            {"role": "system", "content": "أعد JSON صالحاً فقط بدون أي شرح إضافي."},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    raw = fetch_json_post(url, body, timeout=35, headers=headers)
+    content = (((raw.get("choices") or [{}])[0]).get("message") or {}).get("content") or "{}"
+    parsed = json.loads(strip_code_fences(content))
+    if not isinstance(parsed, dict):
+        raise RuntimeError(f"{label}: invalid JSON object")
+    return parsed
+
+
+def call_agent_with_fallbacks(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List[str]]:
+    prompt = build_prompt(payload)
+    tried_models: List[str] = []
+    errors: List[str] = []
+
+    if GEMINI_API_KEY:
+        try:
+            ai_out, used_model, tried = call_gemini_free(prompt)
+            tried_models.extend(tried)
+            return ai_out, used_model, tried_models
+        except Exception as exc:
+            errors.append(f"gemini({exc})")
+
+    if GROQ_API_KEY:
+        tried_models.append("groq:llama-3.3-70b-versatile")
+        try:
+            ai_out = call_openai_compatible(
+                "https://api.groq.com/openai/v1/chat/completions",
+                GROQ_API_KEY,
+                "llama-3.3-70b-versatile",
+                prompt,
+                "groq",
+            )
+            return ai_out, "groq:llama-3.3-70b-versatile", tried_models
+        except Exception as exc:
+            errors.append(f"groq({exc})")
+
+    if OPENROUTER_API_KEY:
+        tried_models.append("openrouter:free")
+        try:
+            ai_out = call_openai_compatible(
+                "https://openrouter.ai/api/v1/chat/completions",
+                OPENROUTER_API_KEY,
+                "openrouter/free",
+                prompt,
+                "openrouter",
+                extra_headers={"HTTP-Referer": "https://ayoublbg.github.io", "X-Title": "Pitch IQ"},
+            )
+            return ai_out, "openrouter:free", tried_models
+        except Exception as exc:
+            errors.append(f"openrouter({exc})")
+
+    raise RuntimeError(" | ".join(errors)[:240] or "No AI provider available")
 
 
 def main() -> None:
@@ -265,12 +384,12 @@ def main() -> None:
     valid_ids = {str(p.get("id")) for p in (report.get("squad") or []) if p.get("id") is not None}
     tried_models: List[str] = []
 
-    if not GEMINI_API_KEY:
+    if not (GEMINI_API_KEY or GROQ_API_KEY or OPENROUTER_API_KEY):
         report["ai_engine"] = {
             "status": "skipped_no_key",
             "team_verdict": report.get("decision", {}).get("headline", ""),
             "next_gw_plan": (report.get("action_plan") or {}).get("order_line", ""),
-            "lesson_learned": "أضف GEMINI_API_KEY في GitHub Secrets لتفعيل التحليل الذكي المجاني.",
+            "lesson_learned": "أضف GEMINI_API_KEY (أو GROQ_API_KEY) في GitHub Secrets لتفعيل التحليل الذكي.",
             "player_notes": {},
             **local_sections,
         }
@@ -279,7 +398,7 @@ def main() -> None:
 
     try:
         payload = build_compact_payload(report, memory)
-        ai_out, used_model, tried_models = call_gemini_free(payload)
+        ai_out, used_model, tried_models = call_agent_with_fallbacks(payload)
 
         if callable(verify_ai_output):
             verified = verify_ai_output(report, ai_out, local_sections)
@@ -287,12 +406,13 @@ def main() -> None:
             notes = ai_out.get("player_notes") or {}
             verified = {
                 "team_verdict": str(ai_out.get("team_verdict") or report.get("decision", {}).get("headline", "")).strip(),
+                "head_to_head_outlook": str(ai_out.get("head_to_head_outlook") or local_sections["head_to_head_outlook"]).strip(),
                 "next_gw_plan": str(ai_out.get("next_gw_plan") or (report.get("action_plan") or {}).get("order_line", "")).strip(),
                 "lesson_learned": str(ai_out.get("lesson_learned") or "").strip(),
                 "chips_note": str(ai_out.get("chips_note") or local_sections["chips_note"]).strip(),
-                "checklist": sanitize_string_list(ai_out.get("checklist"), local_sections["checklist"], 5),
-                "events": sanitize_string_list(ai_out.get("events"), local_sections["events"], 5),
-                "fixtures_plan": sanitize_string_list(ai_out.get("fixtures_plan"), local_sections["fixtures_plan"], 4),
+                "checklist": ai_out.get("checklist") or local_sections["checklist"],
+                "events": ai_out.get("events") or local_sections["events"],
+                "fixtures_plan": ai_out.get("fixtures_plan") or local_sections["fixtures_plan"],
                 "player_notes": {
                     str(k): str(v).strip()
                     for k, v in notes.items()
@@ -316,7 +436,7 @@ def main() -> None:
             "tried_models": tried_models,
             "team_verdict": report.get("decision", {}).get("headline", ""),
             "next_gw_plan": (report.get("action_plan") or {}).get("order_line", ""),
-            "lesson_learned": "ضغط مؤقت على المحرك المجاني (503/429)؛ تم الإبقاء على التحليل المحلي.",
+            "lesson_learned": "ضغط مؤقت على المزودات المجانية (503/429)؛ تم الإبقاء على المقارنة المحلية.",
             "player_notes": {},
             **local_sections,
         }
