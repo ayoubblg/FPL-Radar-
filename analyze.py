@@ -5,6 +5,11 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Tuple
 
+try:
+    from fact_checker import verify_ai_output
+except Exception:
+    verify_ai_output = None
+
 REPORT_FILE = "latest_report.json"
 MEMORY_FILE = "learning_memory.json"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -187,20 +192,10 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
         f"البيانات:\n{json.dumps(payload, ensure_ascii=False)}"
     )
 
-    discovered = [m for m in list_available_models() if is_text_model(m)]
-    priority = [
-        m
-        for m in [
-            PREFERRED_MODEL,
-            "gemini-flash-latest",
-            "gemini-2.5-flash",
-            "gemini-2.0-flash",
-            "gemini-2.0-flash-lite",
-            *discovered,
-        ]
-        if m and is_text_model(m)
+    priority_models = [
+        m for m in [PREFERRED_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"] if m
     ]
-    candidates: List[str] = list(dict.fromkeys(priority))[:7]
+    candidates: List[str] = list(dict.fromkeys(priority_models))
 
     body_json = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -240,6 +235,23 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
                     continue
                 break
 
+    discovered = [m for m in list_available_models() if is_text_model(m)]
+    for model_name in discovered[:4]:
+        if model_name in candidates:
+            continue
+        tried.append(model_name)
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent?key={GEMINI_API_KEY}"
+        )
+        try:
+            raw = fetch_json_post(url, body_plain, timeout=35)
+            parsed = json.loads(extract_json_text(raw))
+            if isinstance(parsed, dict):
+                return parsed, f"v1beta/{model_name}", tried
+        except Exception as exc:
+            last_error = RuntimeError(f"v1beta/{model_name}: {exc}")
+
     raise RuntimeError(f"{last_error} | models={','.join(tried)}")
 
 
@@ -268,30 +280,38 @@ def main() -> None:
     try:
         payload = build_compact_payload(report, memory)
         ai_out, used_model, tried_models = call_gemini_free(payload)
-        notes = ai_out.get("player_notes") or {}
-        clean_notes = {
-            str(k): str(v).strip()
-            for k, v in notes.items()
-            if str(k) in valid_ids and str(v).strip()
-        }
+
+        if callable(verify_ai_output):
+            verified = verify_ai_output(report, ai_out, local_sections)
+        else:
+            notes = ai_out.get("player_notes") or {}
+            verified = {
+                "team_verdict": str(ai_out.get("team_verdict") or report.get("decision", {}).get("headline", "")).strip(),
+                "next_gw_plan": str(ai_out.get("next_gw_plan") or (report.get("action_plan") or {}).get("order_line", "")).strip(),
+                "lesson_learned": str(ai_out.get("lesson_learned") or "").strip(),
+                "chips_note": str(ai_out.get("chips_note") or local_sections["chips_note"]).strip(),
+                "checklist": sanitize_string_list(ai_out.get("checklist"), local_sections["checklist"], 5),
+                "events": sanitize_string_list(ai_out.get("events"), local_sections["events"], 5),
+                "fixtures_plan": sanitize_string_list(ai_out.get("fixtures_plan"), local_sections["fixtures_plan"], 4),
+                "player_notes": {
+                    str(k): str(v).strip()
+                    for k, v in notes.items()
+                    if str(k) in valid_ids and str(v).strip()
+                },
+            }
 
         report["ai_engine"] = {
             "status": "ok",
+            "verified": bool(callable(verify_ai_output)),
             "model": used_model,
             "tried_models": tried_models,
-            "team_verdict": str(ai_out.get("team_verdict") or report.get("decision", {}).get("headline", "")).strip(),
-            "next_gw_plan": str(ai_out.get("next_gw_plan") or (report.get("action_plan") or {}).get("order_line", "")).strip(),
-            "lesson_learned": str(ai_out.get("lesson_learned") or "").strip(),
-            "chips_note": str(ai_out.get("chips_note") or local_sections["chips_note"]).strip(),
-            "checklist": sanitize_string_list(ai_out.get("checklist"), local_sections["checklist"], 6),
-            "events": sanitize_string_list(ai_out.get("events"), local_sections["events"], 6),
-            "fixtures_plan": sanitize_string_list(ai_out.get("fixtures_plan"), local_sections["fixtures_plan"], 6),
-            "player_notes": clean_notes,
+            **verified,
         }
         save_json(REPORT_FILE, report)
     except Exception as exc:
         report["ai_engine"] = {
             "status": "fallback",
+            "verified": False,
             "error": str(exc)[:240],
             "tried_models": tried_models,
             "team_verdict": report.get("decision", {}).get("headline", ""),
