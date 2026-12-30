@@ -1,22 +1,19 @@
 {
-  "generated_at": "2026-12-30T00:38:16.121280+00:00",
+  "generated_at": "2026-12-30T00:57:37.609155+00:00",
   "current_gw": 18,
   "next_gw": 19,
+  "average_points": 15,
   "user": {
-    "entry_id": 11484432,
+    "id": 11484432,
     "name": "ELJOULANI",
     "points": 14,
-    "overall_points": 14,
-    "bank": 0.1,
-    "ep_3gw_starters": 182.27
+    "bank": 0.1
   },
   "rival": {
-    "entry_id": 11497611,
+    "id": 11497611,
     "name": "joulani2",
-    "points": 15,
-    "overall_points": 15
+    "points": 15
   },
-  "average_points": 15,
   "comparison": {
     "gw_gap": -1,
     "overall_gap": -1,
@@ -30,138 +27,164 @@
       "Barry"
     ],
     "rival_diffs": [
-      "Havertz",
       "Hill",
       "Gomez",
       "Caicedo",
+      "Havertz",
       "Calvert-Lewin",
-      "Hume",
-      "Tzolakis"
+      "Tzolakis",
+      "Hume"
     ]
   },
   "decision": {
-    "headline": "انتبه لجاهزية Hall (تدوير)",
+    "headline": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
     "safe_captain": "Haaland",
     "diff_captain": "Manzambi",
     "transfer_rec": {
-      "action": "replace",
-      "out_id": 167,
-      "out_name": "Delap",
-      "out_price": 5.3,
-      "in_id": 194,
-      "in_name": "Thomas-Asante",
-      "in_price": 5.0,
-      "ep_gain_3gw": -0.35,
-      "hit": false,
-      "reason": "معالجة خطر (تدوير)"
-    },
-    "flagged_players": [
-      {
-        "id": 449,
-        "name": "Hall",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
+      "out_id": 249,
+      "out_name": "Barry",
+      "out_price": 5.6,
+      "in_id": 138,
+      "in_name": "Kostoulas",
+      "in_price": 5.4,
+      "ep_gain_3gw": 4.6,
+      "hit_net_3gw": 0.6,
+      "has_risk": false
+    }
+  },
+  "action_plan": {
+    "order_line": "أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)",
+    "stance": "balanced",
+    "captain_matrix": {
+      "stance": "balanced",
+      "safe": {
+        "id": 411,
+        "name": "Haaland",
+        "ep_3gw": 17.94,
+        "why": "أمان الدقائق والجدول"
       },
-      {
-        "id": 566,
-        "name": "Silva",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      {
+      "differential": {
         "id": 53,
         "name": "Manzambi",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
+        "ep_3gw": 12.99,
+        "why": "خيار هجومي بديل"
+      }
+    },
+    "transfer_advice": {
+      "primary": {
+        "out_id": 249,
+        "out_name": "Barry",
+        "out_price": 5.6,
+        "in_id": 138,
+        "in_name": "Kostoulas",
+        "in_price": 5.4,
+        "ep_gain_3gw": 4.6,
+        "hit_net_3gw": 0.6,
+        "has_risk": false
       },
+      "recommend_hit": false,
+      "candidates": [
+        {
+          "out_id": 249,
+          "out_name": "Barry",
+          "out_price": 5.6,
+          "in_id": 138,
+          "in_name": "Kostoulas",
+          "in_price": 5.4,
+          "ep_gain_3gw": 4.6,
+          "hit_net_3gw": 0.6,
+          "has_risk": false
+        },
+        {
+          "out_id": 167,
+          "out_name": "Delap",
+          "out_price": 5.3,
+          "in_id": 194,
+          "in_name": "Thomas-Asante",
+          "in_price": 5.0,
+          "ep_gain_3gw": 0.9,
+          "hit_net_3gw": -3.1,
+          "has_risk": false
+        },
+        {
+          "out_id": 496,
+          "out_name": "Kinsky",
+          "out_price": 4.5,
+          "in_id": 57,
+          "in_name": "Petrović",
+          "in_price": 4.5,
+          "ep_gain_3gw": -2.55,
+          "hit_net_3gw": -6.55,
+          "has_risk": false
+        }
+      ]
+    },
+    "bench_order": [
       {
-        "id": 453,
-        "name": "Barnes",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      {
-        "id": 95,
-        "name": "O.Dango",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      {
-        "id": 15,
-        "name": "Ødegaard",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      {
-        "id": 426,
-        "name": "B.Fernandes",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      {
+        "order": 1,
         "id": 539,
         "name": "O'Nien",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
+        "ep_3gw": 10.89,
+        "reason": "متوقع 3 جولات: 10.89"
       },
       {
+        "order": 2,
+        "id": 496,
+        "name": "Kinsky",
+        "ep_3gw": 7.84,
+        "reason": "متوقع 3 جولات: 7.84"
+      },
+      {
+        "order": 3,
         "id": 167,
         "name": "Delap",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
+        "ep_3gw": 7.84,
+        "reason": "متوقع 3 جولات: 7.84"
       },
       {
+        "order": 4,
         "id": 249,
         "name": "Barry",
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 11 دقيقة في آخر مباراة"
+        "ep_3gw": 7.59,
+        "reason": "متوقع 3 جولات: 7.59"
       }
-    ]
+    ],
+    "chips_guard": {
+      "half": 1,
+      "gws_left_in_half": 1,
+      "remaining_chips": [
+        "wildcard",
+        "freehit",
+        "bboost",
+        "3xc"
+      ],
+      "warning": "تبقّت 1 جولات على إغلاق النصف الأول؛ خواص متبقية: wildcard, freehit, bboost, 3xc"
+    },
+    "review_snapshot": "Pitch IQ | GW18→19\nالأمر: أخرج Barry ← أدخل Kostoulas (مجاني/تأجيل الخصم)\nالنقاط: 14 | المنافس: 15 | المتوسط: 15 | الفارق: -1\nالشارة: آمن Haaland / فارق Manzambi"
   },
   "credibility": {
     "evaluated_gws": 0,
-    "captain_accuracy": "قيد البناء",
-    "risk_alert_accuracy": "قيد البناء",
-    "transfer_regret_sum": 0.0,
-    "bench_waste_sum": 0.0,
-    "weights": {
-      "availability": 1.0,
-      "stability": 1.0,
-      "fixtures": 1.0,
-      "differential": 1.0
-    }
+    "captain_accuracy": "-",
+    "risk_alert_accuracy": "-",
+    "transfer_regret_sum": 0.0
   },
   "squad": [
     {
       "id": 109,
-      "code": 489639,
       "name": "Verbruggen",
       "team_id": 5,
       "team_short": "BHA",
       "element_type": 1,
-      "position": 1,
+      "price": 5.0,
+      "points": 2,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 2,
-      "price": 5.0,
-      "ep_3gw": 18.29,
-      "minutes_last_3": [
-        90,
-        90,
-        90
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 14.49,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -181,30 +204,24 @@
           "is_home": false,
           "fdr": 4
         }
-      ],
-      "risk": null,
-      "is_differential": false
+      ]
     },
     {
       "id": 115,
-      "code": 465730,
       "name": "De Cuyper",
       "team_id": 5,
       "team_short": "BHA",
       "element_type": 2,
-      "position": 2,
+      "price": 5.9,
+      "points": 2,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 2,
-      "price": 5.9,
-      "ep_3gw": 20.02,
-      "minutes_last_3": [
-        86,
-        80,
-        67
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 14.95,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -224,30 +241,24 @@
           "is_home": false,
           "fdr": 4
         }
-      ],
-      "risk": null,
-      "is_differential": false
+      ]
     },
     {
       "id": 449,
-      "code": 487838,
       "name": "Hall",
       "team_id": 17,
       "team_short": "NEW",
       "element_type": 2,
-      "position": 3,
+      "price": 5.3,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 5.3,
-      "ep_3gw": 12.31,
-      "minutes_last_3": [
-        90,
-        90,
-        0
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 8.51,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -267,34 +278,24 @@
           "is_home": true,
           "fdr": 2
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": false
+      ]
     },
     {
       "id": 334,
-      "code": 522047,
       "name": "Muharemović",
       "team_id": 13,
       "team_short": "LEE",
       "element_type": 2,
-      "position": 4,
+      "price": 5.5,
+      "points": 6,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 6,
-      "price": 5.5,
-      "ep_3gw": 13.72,
-      "minutes_last_3": [
-        90,
-        90,
-        90
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 9.63,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -314,30 +315,24 @@
           "is_home": false,
           "fdr": 3
         }
-      ],
-      "risk": null,
-      "is_differential": true
+      ]
     },
     {
       "id": 566,
-      "code": 483067,
       "name": "Silva",
       "team_id": 3,
       "team_short": "BOU",
       "element_type": 2,
-      "position": 5,
+      "price": 5.3,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 5.3,
-      "ep_3gw": 13.01,
-      "minutes_last_3": [
-        90,
-        90,
-        0
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 9.2,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -357,34 +352,24 @@
           "is_home": true,
           "fdr": 2
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": true
+      ]
     },
     {
       "id": 53,
-      "code": 614071,
       "name": "Manzambi",
       "team_id": 2,
       "team_short": "AVL",
       "element_type": 3,
-      "position": 6,
+      "price": 6.3,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 6.3,
-      "ep_3gw": 17.7,
-      "minutes_last_3": [
-        77,
-        90,
-        0
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 12.99,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -404,34 +389,24 @@
           "is_home": true,
           "fdr": 2
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": true
+      ]
     },
     {
       "id": 453,
-      "code": 201666,
       "name": "Barnes",
       "team_id": 17,
       "team_short": "NEW",
       "element_type": 3,
-      "position": 7,
+      "price": 6.7,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 6.7,
-      "ep_3gw": 19.02,
-      "minutes_last_3": [
-        90,
-        84,
-        0
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 15.41,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -451,34 +426,24 @@
           "is_home": true,
           "fdr": 2
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": false
+      ]
     },
     {
       "id": 95,
-      "code": 533463,
       "name": "O.Dango",
       "team_id": 4,
       "team_short": "BRE",
       "element_type": 3,
-      "position": 8,
+      "price": 6.4,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 6.4,
-      "ep_3gw": 11.94,
-      "minutes_last_3": [
-        62,
-        58,
-        0
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 9.36,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -498,34 +463,24 @@
           "is_home": true,
           "fdr": 4
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": false
+      ]
     },
     {
       "id": 15,
-      "code": 184029,
       "name": "Ødegaard",
       "team_id": 1,
       "team_short": "ARS",
       "element_type": 3,
-      "position": 9,
+      "price": 6.9,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 6.9,
-      "ep_3gw": 14.96,
-      "minutes_last_3": [
-        82,
-        90,
-        0
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 10.63,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -545,34 +500,24 @@
           "is_home": false,
           "fdr": 3
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": true
+      ]
     },
     {
       "id": 426,
-      "code": 141746,
       "name": "B.Fernandes",
       "team_id": 16,
       "team_short": "MUN",
       "element_type": 3,
-      "position": 10,
+      "price": 11.8,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": true,
       "is_captain": false,
       "is_vice_captain": true,
-      "multiplier": 1,
-      "points": 0,
-      "price": 11.8,
-      "ep_3gw": 18.25,
-      "minutes_last_3": [
-        90,
-        90,
-        0
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 15.22,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -592,34 +537,24 @@
           "is_home": false,
           "fdr": 3
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": false
+      ]
     },
     {
       "id": 411,
-      "code": 223094,
       "name": "Haaland",
       "team_id": 15,
       "team_short": "MCI",
       "element_type": 4,
-      "position": 11,
+      "price": 15.9,
+      "points": 2,
+      "multiplier": 2,
       "is_starter": true,
       "is_captain": true,
       "is_vice_captain": false,
-      "multiplier": 2,
-      "points": 2,
-      "price": 15.9,
-      "ep_3gw": 23.05,
-      "minutes_last_3": [
-        90,
-        90,
-        90
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 17.94,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -639,30 +574,24 @@
           "is_home": true,
           "fdr": 2
         }
-      ],
-      "risk": null,
-      "is_differential": false
+      ]
     },
     {
       "id": 496,
-      "code": 485055,
       "name": "Kinsky",
       "team_id": 19,
       "team_short": "TOT",
       "element_type": 1,
-      "position": 12,
+      "price": 4.5,
+      "points": 3,
+      "multiplier": 1,
       "is_starter": false,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 3,
-      "price": 4.5,
-      "ep_3gw": 10.83,
-      "minutes_last_3": [
-        90,
-        90,
-        90
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 7.84,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -682,30 +611,24 @@
           "is_home": true,
           "fdr": 3
         }
-      ],
-      "risk": null,
-      "is_differential": true
+      ]
     },
     {
       "id": 539,
-      "code": 167512,
       "name": "O'Nien",
       "team_id": 20,
       "team_short": "SUN",
       "element_type": 2,
-      "position": 13,
+      "price": 3.9,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": false,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 3.9,
-      "ep_3gw": 14.01,
-      "minutes_last_3": [
-        90,
-        90,
-        0
-      ],
+      "is_differential": false,
+      "risk": null,
+      "ep_3gw": 10.89,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -725,34 +648,24 @@
           "is_home": false,
           "fdr": 4
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": false
+      ]
     },
     {
       "id": 167,
-      "code": 463034,
       "name": "Delap",
       "team_id": 18,
       "team_short": "NFO",
       "element_type": 4,
-      "position": 14,
+      "price": 5.3,
+      "points": 0,
+      "multiplier": 1,
       "is_starter": false,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 0,
-      "price": 5.3,
-      "ep_3gw": 10.64,
-      "minutes_last_3": [
-        67,
-        90,
-        0
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 7.84,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -772,34 +685,24 @@
           "is_home": false,
           "fdr": 5
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 0 دقيقة في آخر مباراة"
-      },
-      "is_differential": true
+      ]
     },
     {
       "id": 249,
-      "code": 586309,
       "name": "Barry",
       "team_id": 9,
       "team_short": "EVE",
       "element_type": 4,
-      "position": 15,
+      "price": 5.6,
+      "points": 1,
+      "multiplier": 1,
       "is_starter": false,
       "is_captain": false,
       "is_vice_captain": false,
-      "multiplier": 1,
-      "points": 1,
-      "price": 5.6,
-      "ep_3gw": 11.35,
-      "minutes_last_3": [
-        90,
-        90,
-        11
-      ],
+      "is_differential": true,
+      "risk": null,
+      "ep_3gw": 7.59,
+      "minutes_last_3": [],
       "next_3": [
         {
           "gw": 19,
@@ -819,49 +722,7 @@
           "is_home": false,
           "fdr": 2
         }
-      ],
-      "risk": {
-        "type": "rot",
-        "label": "تدوير",
-        "detail": "لعب 11 دقيقة في آخر مباراة"
-      },
-      "is_differential": true
+      ]
     }
-  ],
-  "history": {
-    "current": [
-      {
-        "event": 18,
-        "points": 14,
-        "total_points": 0,
-        "rank": 6042279,
-        "rank_sort": 6462786,
-        "overall_rank": null,
-        "percentile_rank": 55,
-        "overall_rank_percentage": null,
-        "bank": 1,
-        "value": 1001,
-        "event_transfers": 0,
-        "event_transfers_cost": 0,
-        "points_on_bench": 4
-      }
-    ],
-    "rival_current": [
-      {
-        "event": 18,
-        "points": 15,
-        "total_points": 0,
-        "rank": 5415204,
-        "rank_sort": 5853262,
-        "overall_rank": null,
-        "percentile_rank": 50,
-        "overall_rank_percentage": null,
-        "bank": 1,
-        "value": 1000,
-        "event_transfers": 0,
-        "event_transfers_cost": 0,
-        "points_on_bench": 0
-      }
-    ]
-  }
+  ]
 }
