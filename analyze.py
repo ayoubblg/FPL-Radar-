@@ -25,7 +25,7 @@ def save_json(path: str, data: Any) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def fetch_json_post(url: str, body: Dict[str, Any], timeout: int = 45) -> Dict[str, Any]:
+def fetch_json_post(url: str, body: Dict[str, Any], timeout: int = 35) -> Dict[str, Any]:
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
@@ -42,7 +42,7 @@ def list_available_models() -> List[str]:
         url = f"https://generativelanguage.googleapis.com/{api_ver}/models?key={GEMINI_API_KEY}"
         try:
             req = urllib.request.Request(url, method="GET")
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=12) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             for m in data.get("models") or []:
                 methods = m.get("supportedGenerationMethods") or []
@@ -88,6 +88,7 @@ def build_compact_payload(report: Dict[str, Any], memory: Dict[str, Any]) -> Dic
         "bank": (report.get("user") or {}).get("bank"),
         "comparison": report.get("comparison"),
         "action_plan": report.get("action_plan"),
+        "team_summary": report.get("team_summary"),
         "credibility": report.get("credibility"),
         "memory_lessons": {
             "evaluated_gws": memory.get("evaluated_gws", 0),
@@ -161,28 +162,26 @@ def sanitize_string_list(val: Any, fallback: List[str], limit: int = 6) -> List[
 
 def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List[str]]:
     prompt = (
-        "أنت محلل فانتازي الدوري الإنجليزي الممتاز (FPL) دقيق ومباشر. "
-        "التزم التزاماً صارماً بأسماء ومعرفات اللاعبين الموجودين في البيانات فقط، ولا تخترع لاعبين أو أندية أو أرقاماً غير موجودة. "
-        "تجنب الأخطاء الإملائية أو لصق حروف زائدة بالأسماء. "
+        "أنت محلل فانتازي الدوري الإنجليزي الممتاز (FPL) صارم ومختصر. "
+        "التزم حرفياً بأسماء ومعرفات اللاعبين الموجودين في البيانات فقط، ولا تخترع لاعبين أو أندية أو إنذارات غير موجودة في JSON. "
+        "إذا كانت mins_3 فارغة أو ناقصة فاذكر ذلك بوضوح ولا تدّعِ دقائق غير مؤكدة. "
+        "كل ملاحظة لاعب يجب أن تكون حقيقة رقمية/تكتيكية واحدة مختصرة (دكة/أساسي، جدول next_3، ep_3gw، أو فارق ضد المنافس). "
         "أعد JSON فقط بالشكل التالي:\n"
         "{\n"
-        '  "team_verdict": "حكم شامل ومباشر للفريق والجولة",\n'
-        '  "next_gw_plan": "أمر تبديل/شارة/دكة واضح ومبرر",\n'
-        '  "lesson_learned": "درس واحد مستخرج من الذاكرة",\n'
-        '  "chips_note": "ملاحظة دقيقة حول الخواص ونصف الموسم",\n'
-        '  "checklist": ["نقطة 1", "نقطة 2", "نقطة 3", "نقطة 4"],\n'
-        '  "events": ["حدث مؤثر أو جاهزية 1", "حدث 2"],\n'
+        '  "team_verdict": "حكم مباشر مبني على الفارق والبنك والخواص",\n'
+        '  "next_gw_plan": "أمر تبديل/شارة/دكة مبني على action_plan",\n'
+        '  "lesson_learned": "درس عملي واحد قصير",\n'
+        '  "chips_note": "تنبيه الخواص المتبقية ونصف الموسم",\n'
+        '  "checklist": ["بيع وشراء: ...", "الحارس: ...", "الأساسي: ...", "الدكة: ..."],\n'
+        '  "events": ["حدث حقيقي من البيانات فقط"],\n'
         '  "fixtures_plan": ["خطة الجولة القادمة", "خطة ما بعدها"],\n'
-        '  "player_notes": { "PLAYER_ID": "ملاحظة خاصة ومختلفة باللاعب" }\n'
+        '  "player_notes": { "PLAYER_ID": "ملاحظة مختصرة ودقيقة" }\n'
         "}\n"
         f"البيانات:\n{json.dumps(payload, ensure_ascii=False)}"
     )
 
-    discovered = list_available_models()
-    candidates: List[str] = []
-    for m in [PREFERRED_MODEL, *discovered, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
-        if m and m not in candidates:
-            candidates.append(m)
+    priority_models = [m for m in [PREFERRED_MODEL, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"] if m]
+    candidates: List[str] = list(dict.fromkeys(priority_models))
 
     body_json = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -199,7 +198,7 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
             )
             for body in (body_json, body_plain):
                 try:
-                    raw = fetch_json_post(url, body, timeout=45)
+                    raw = fetch_json_post(url, body, timeout=35)
                     parsed = json.loads(extract_json_text(raw))
                     if isinstance(parsed, dict):
                         return parsed, f"{api_ver}/{model_name}", candidates
@@ -211,6 +210,23 @@ def call_gemini_free(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], str, List
                 except Exception as exc:
                     last_error = RuntimeError(f"{api_ver}/{model_name}: {exc}")
                     break
+
+    discovered = list_available_models()
+    for model_name in discovered[:4]:
+        if model_name in candidates:
+            continue
+        candidates.append(model_name)
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent?key={GEMINI_API_KEY}"
+        )
+        try:
+            raw = fetch_json_post(url, body_plain, timeout=35)
+            parsed = json.loads(extract_json_text(raw))
+            if isinstance(parsed, dict):
+                return parsed, f"v1beta/{model_name}", candidates
+        except Exception as exc:
+            last_error = RuntimeError(f"v1beta/{model_name}: {exc}")
 
     raise RuntimeError(f"{last_error} | models={','.join(candidates[:6])}")
 
