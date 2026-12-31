@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T23:53:05.603745+00:00",
+  "generated_at": "2026-12-31T02:11:35.801038+00:00",
   "current_gw": 18,
   "next_gw": 19,
   "average_points": 54,
@@ -303,7 +303,7 @@
           "element_type": 2,
           "price": 5.5,
           "form": 4.3,
-          "selected_by": 17.0,
+          "selected_by": 17.1,
           "avg_fdr": 3.33,
           "points": 6,
           "multiplier": 1,
@@ -347,7 +347,7 @@
           "element_type": 2,
           "price": 5.3,
           "form": 5.5,
-          "selected_by": 7.9,
+          "selected_by": 8.0,
           "avg_fdr": 3.0,
           "points": 9,
           "multiplier": 1,
@@ -389,7 +389,7 @@
           "team_id": 2,
           "team_short": "AVL",
           "element_type": 3,
-          "price": 6.3,
+          "price": 6.4,
           "form": 6.2,
           "selected_by": 12.5,
           "avg_fdr": 2.67,
@@ -433,9 +433,9 @@
           "team_id": 17,
           "team_short": "NEW",
           "element_type": 3,
-          "price": 6.7,
+          "price": 6.8,
           "form": 9.2,
-          "selected_by": 29.6,
+          "selected_by": 29.7,
           "avg_fdr": 3.0,
           "points": 15,
           "multiplier": 1,
@@ -743,7 +743,7 @@
           "element_type": 4,
           "price": 5.3,
           "form": 4.7,
-          "selected_by": 2.4,
+          "selected_by": 2.5,
           "avg_fdr": 3.33,
           "points": 7,
           "multiplier": 1,
@@ -908,7 +908,7 @@
               "out_price": 6.4,
               "in_id": 53,
               "in_name": "Manzambi",
-              "in_price": 6.3,
+              "in_price": 6.4,
               "ep_gain_3gw": 4.84,
               "hit_net_3gw": 0.84,
               "has_risk": false
@@ -1110,7 +1110,7 @@
           "element_type": 2,
           "price": 6.0,
           "form": 4.3,
-          "selected_by": 13.1,
+          "selected_by": 12.9,
           "avg_fdr": 3.0,
           "points": 0,
           "multiplier": 1,
@@ -1240,9 +1240,9 @@
           "team_id": 17,
           "team_short": "NEW",
           "element_type": 3,
-          "price": 6.7,
+          "price": 6.8,
           "form": 9.2,
-          "selected_by": 29.6,
+          "selected_by": 29.7,
           "avg_fdr": 3.0,
           "points": 15,
           "multiplier": 1,
@@ -1418,7 +1418,7 @@
           "element_type": 4,
           "price": 6.6,
           "form": 6.0,
-          "selected_by": 31.8,
+          "selected_by": 31.9,
           "avg_fdr": 3.33,
           "points": 6,
           "multiplier": 1,
@@ -1652,10 +1652,10 @@
   "team_summary": {
     "ep_total_3gw": 193.07,
     "risk_count": 0,
-    "minutes_api_players": 7,
+    "minutes_api_players": 0,
     "minutes_cache_sources": {
-      "api": 7,
-      "disk_cache": 15,
+      "api": 0,
+      "disk_cache": 22,
       "mem_cache": 8,
       "stale_cache": 0,
       "fallback": 0
@@ -1917,7 +1917,7 @@
       "element_type": 2,
       "price": 5.5,
       "form": 4.3,
-      "selected_by": 17.0,
+      "selected_by": 17.1,
       "avg_fdr": 3.33,
       "points": 6,
       "multiplier": 1,
@@ -1961,7 +1961,7 @@
       "element_type": 2,
       "price": 5.3,
       "form": 5.5,
-      "selected_by": 7.9,
+      "selected_by": 8.0,
       "avg_fdr": 3.0,
       "points": 9,
       "multiplier": 1,
@@ -2003,7 +2003,7 @@
       "team_id": 2,
       "team_short": "AVL",
       "element_type": 3,
-      "price": 6.3,
+      "price": 6.4,
       "form": 6.2,
       "selected_by": 12.5,
       "avg_fdr": 2.67,
@@ -2047,9 +2047,9 @@
       "team_id": 17,
       "team_short": "NEW",
       "element_type": 3,
-      "price": 6.7,
+      "price": 6.8,
       "form": 9.2,
-      "selected_by": 29.6,
+      "selected_by": 29.7,
       "avg_fdr": 3.0,
       "points": 15,
       "multiplier": 1,
@@ -2357,7 +2357,7 @@
       "element_type": 4,
       "price": 5.3,
       "form": 4.7,
-      "selected_by": 2.4,
+      "selected_by": 2.5,
       "avg_fdr": 3.33,
       "points": 7,
       "multiplier": 1,
@@ -2441,103 +2441,64 @@
   "ai_engine": {
     "status": "ok",
     "verified": true,
-    "model": "gemini:v1beta/gemini-flash-lite-latest",
+    "model": "openrouter:free",
     "tried_models": [
-      "gemini-flash-latest",
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-2.0-flash-lite",
-      "gemma-4-26b-a4b-it",
-      "gemma-4-31b-it",
-      "gemini-flash-lite-latest"
+      "openrouter:free"
     ],
     "user_analysis": {
-      "team_verdict": "تشكيلة ممتازة وموزونة تعتمد على قوة الهجوم بقيادة Haaland وBarnes مع استقرار واضح في الدقائق وحراسة المرمى",
-      "next_gw_plan": "تنفيذ التبديل المخطط بإخراج Barry وإدخال Kostoulas لتعزيز الهجوم، مع منح شارة القيادة الآمنة لـ Barnes والاعتماد على O'Nien من الدكة عند الحاجة",
-      "lesson_learned": "التخطيط المسبق للتبديل المجاني يحافظ على الميزانية ويهيئ الفريق لجدول المباريات القادم دون خسارة نقاط",
+      "team_verdict": "ELJOULANI يملك 193.07 نقطة متوقعة لـ 3 جولات و0.1m في البنك.",
+      "next_gw_plan": "أخرج Barry ← أدخل Kostoulas | الشارة الآمنة: Barnes | الدكة: O'Nien ← Delap ← Kinsky.",
+      "lesson_learned": "إعطاء الأولوية للدقائق المؤكدة والجدول السهل قبل أي خصم نقاط.",
       "chips_note": "تبقّت جولة واحدة على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
       "checklist": [
-        "تأكيد انتقال Kostoulas",
-        "تثبيت شارة القيادة على Barnes",
-        "ترتيب دكة الاحتياط بوجود O'Nien أولاً",
-        "السوق: أخرج Barry ← أدخل Kostoulas"
+        "السوق: أخرج Barry ← أدخل Kostoulas",
+        "الأساسي: Verbruggen + De Cuyper, Hall, Muharemović, Silva, Manzambi",
+        "ترتيب الدكة: O'Nien ← Delap ← Kinsky"
       ],
       "events": [
-        "الاستعداد للجولة 19 بتركيز على المواجهات المباشرة",
-        "إدارة رصيد البنك المتبقي البالغ 0.1",
         "لا توجد إصابات أو إيقافات معلنة في التشكيلة الحالية"
       ],
       "fixtures_plan": [
-        "استثمار سهولة مباريات BHA في الجولة 19",
-        "التعامل مع صعوبة مباريات بعض اللاعبين في الجولات القادمة",
-        "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين"
+        "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين",
+        "الجولات التالية: متابعة متوسط الصعوبة (FDR) قبل أي تبديل"
       ],
-      "player_notes": {
-        "411": "Haaland يظل الخيار الأقوى في الهجوم بدقائق كاملة 90 وخطورة مستمرة",
-        "453": "Barnes يقدم أداءً تصاعدياً ممتازاً بنقاط متوقعة عالية يجعله خياراً ممتازاً للقيادة",
-        "426": "B.Fernandes يضمن الاستمرارية ودقائق كاملة في خط الوسط",
-        "109": "Verbruggen يثبت أقدامه في حراسة المرمى بدقائق 90 ثابتة وخيارات دفاعية جيدة",
-        "249": "Barry يغادر التشكيلة لإتاحة المجال لـ Kostoulas وتحسين العائد الهجومي المتوقع",
-        "539": "O'Nien بديل قوي على دكة الاحتياط بنقاط متوقعة جولة تلو الأخرى"
-      }
+      "player_notes": {}
     },
     "rival_analysis": {
-      "team_verdict": "تشكيلة قوية تنافسية تحظى بنقاط عالية حتى الآن مع توازن رائع بين الخطوط ودقائق لعب مستقرة للاعبين الأساسيين",
-      "next_gw_plan": "تنفيذ التبديل المستهدف بإخراج Hill وإدخال Elvedi لتعزيز الخط الخلفي، ومنح شارة القيادة لـ Barnes مع الاعتماد على Hume كخيار أول في الدكة",
-      "lesson_learned": "تعزيز الدفاع بأسماء ذات كفاءة وملاءمة جدول المباريات يرفع من معدل العوائد الصافية",
+      "team_verdict": "joulani2 يملك 206.52 نقطة متوقعة لـ 3 جولات و0.1m في البنك.",
+      "next_gw_plan": "أخرج Hill ← أدخل Elvedi | الشارة الآمنة: Barnes | الدكة: Hume ← O'Nien ← Tzolakis.",
+      "lesson_learned": "إعطاء الأولوية للدقائق المؤكدة والجدول السهل قبل أي خصم نقاط.",
       "chips_note": "تبقّت جولة واحدة على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
       "checklist": [
-        "إتمام التبديل المجاني بإدخال Elvedi",
-        "تثبيت شارة القيادة الآمنة على Barnes",
-        "مراجعة ترتيب دكة البدلاء بدءاً من Hume",
-        "السوق: أخرج Hill ← أدخل Elvedi"
+        "السوق: أخرج Hill ← أدخل Elvedi",
+        "الأساسي: Verbruggen + De Cuyper, Hall, Hill, Gomez, B.Fernandes",
+        "ترتيب الدكة: Hume ← O'Nien ← Tzolakis"
       ],
       "events": [
-        "مواجهة تحديات الجولة 19 برصيد نقاط تراكمي ممتاز",
-        "الاستفادة من الميزانية المتبقية 0.1 بدقة",
         "لا توجد إصابات أو إيقافات معلنة في التشكيلة الحالية"
       ],
       "fixtures_plan": [
-        "الاستفادة من مواجهات BHA السهلة نسبياً في الجولة القادمة",
-        "التحضير للمباريات ذات الصعوبة المتوسطة والعالية لاحقاً",
-        "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين"
+        "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين",
+        "الجولات التالية: متابعة متوسط الصعوبة (FDR) قبل أي تبديل"
       ],
-      "player_notes": {
-        "453": "Barnes يقود المنظومة الهجومية بنقاط متوقعة مرتفعة ودقائق لعب شبه كاملة",
-        "426": "B.Fernandes يحمل شارة القيادة البديلة ويقدم أداءً ثابتاً ومستقراً",
-        "411": "Haaland عنصر أساسي لا غنى عنه في الهجوم بثبات تام في الدقائق",
-        "159": "Caicedo يمثل خياراً ديفرنشالاً ممتازاً بعوائد متوقعة قوية ومساهمات فعالة",
-        "60": "Hill يغادر التسيير الأساسي لصالح بديل أكثر أماناً واستقراراً مثل Elvedi",
-        "534": "Hume يبرز كخيار قوي جداً على الدكة برقم نقاط متوقع يمنح مرونة كبرى"
-      }
+      "player_notes": {}
     },
-    "team_verdict": "تشكيلة ممتازة وموزونة تعتمد على قوة الهجوم بقيادة Haaland وBarnes مع استقرار واضح في الدقائق وحراسة المرمى",
-    "next_gw_plan": "تنفيذ التبديل المخطط بإخراج Barry وإدخال Kostoulas لتعزيز الهجوم، مع منح شارة القيادة الآمنة لـ Barnes والاعتماد على O'Nien من الدكة عند الحاجة",
-    "lesson_learned": "التخطيط المسبق للتبديل المجاني يحافظ على الميزانية ويهيئ الفريق لجدول المباريات القادم دون خسارة نقاط",
+    "team_verdict": "ELJOULANI يملك 193.07 نقطة متوقعة لـ 3 جولات و0.1m في البنك.",
+    "next_gw_plan": "أخرج Barry ← أدخل Kostoulas | الشارة الآمنة: Barnes | الدكة: O'Nien ← Delap ← Kinsky.",
+    "lesson_learned": "إعطاء الأولوية للدقائق المؤكدة والجدول السهل قبل أي خصم نقاط.",
     "chips_note": "تبقّت جولة واحدة على إغلاق النصف؛ المتبقي: wildcard, freehit, bboost, 3xc.",
     "checklist": [
-      "تأكيد انتقال Kostoulas",
-      "تثبيت شارة القيادة على Barnes",
-      "ترتيب دكة الاحتياط بوجود O'Nien أولاً",
-      "السوق: أخرج Barry ← أدخل Kostoulas"
+      "السوق: أخرج Barry ← أدخل Kostoulas",
+      "الأساسي: Verbruggen + De Cuyper, Hall, Muharemović, Silva, Manzambi",
+      "ترتيب الدكة: O'Nien ← Delap ← Kinsky"
     ],
     "events": [
-      "الاستعداد للجولة 19 بتركيز على المواجهات المباشرة",
-      "إدارة رصيد البنك المتبقي البالغ 0.1",
       "لا توجد إصابات أو إيقافات معلنة في التشكيلة الحالية"
     ],
     "fixtures_plan": [
-      "استثمار سهولة مباريات BHA في الجولة 19",
-      "التعامل مع صعوبة مباريات بعض اللاعبين في الجولات القادمة",
-      "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين"
+      "الجولة 19: تثبيت الكابتن ومراجعة جاهزية الأساسيين",
+      "الجولات التالية: متابعة متوسط الصعوبة (FDR) قبل أي تبديل"
     ],
-    "player_notes": {
-      "411": "Haaland يظل الخيار الأقوى في الهجوم بدقائق كاملة 90 وخطورة مستمرة",
-      "453": "Barnes يقدم أداءً تصاعدياً ممتازاً بنقاط متوقعة عالية يجعله خياراً ممتازاً للقيادة",
-      "426": "B.Fernandes يضمن الاستمرارية ودقائق كاملة في خط الوسط",
-      "109": "Verbruggen يثبت أقدامه في حراسة المرمى بدقائق 90 ثابتة وخيارات دفاعية جيدة",
-      "249": "Barry يغادر التشكيلة لإتاحة المجال لـ Kostoulas وتحسين العائد الهجومي المتوقع",
-      "539": "O'Nien بديل قوي على دكة الاحتياط بنقاط متوقعة جولة تلو الأخرى"
-    }
+    "player_notes": {}
   }
 }
